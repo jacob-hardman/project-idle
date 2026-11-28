@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://bx15iddev4kem"]
+
+[ext_resource type="Script" uid="uid://rlfnfgghp7aq" path="res://scenes/enemy/enemy.gd" id="1_sjakr"]
+
+[node name="Enemy" type="Node2D"]
+script = ExtResource("1_sjakr")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

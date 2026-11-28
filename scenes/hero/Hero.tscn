@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://fry5j6qxumsy"]
+
+[ext_resource type="Script" uid="uid://bobhl40k72qp8" path="res://scenes/hero/hero.gd" id="1_exyl0"]
+
+[node name="Hero" type="Node2D"]
+script = ExtResource("1_exyl0")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
