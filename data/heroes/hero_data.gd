@@ -1,11 +1,23 @@
-# hero_data.gd
 class_name HeroData
-extends Resource
+extends CombatantData
 
 @export var id: StringName
 @export var display_name: String
 @export var sprite_frames: SpriteFrames
-@export var max_health: float = 30.0
-@export var attack_damage: float = 5.0
-@export var attack_range: float = 30.0
+@export var portrait: Texture2D
+
+@export_group("Growth Per Level")
+@export var health_per_level: float = 8.0
+@export var defense_per_level: float = 0.5
+@export var primary_per_level: float = 2.0   # applied to this hero's primary stat
+
+@export var primary_stat: StatBlock.Stat = StatBlock.Stat.STRENGTH
+
+@export var attack_range: float = 40.0
 @export var attack_cooldown: float = 1.0
+
+@export var is_ranged: bool = false
+@export var stop_distance: float = 18.0
+@export var move_speed: float = 60.0
+@export var body_radius: float = 10.0
+@export var hit_frame: int = 2

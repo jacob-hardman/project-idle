@@ -1,13 +1,16 @@
 class_name EnemyData
-extends Resource
+extends CombatantData
 
 @export var id: StringName
 @export var display_name: String
 @export var sprite_frames: SpriteFrames   # idle / run / attack / death
 @export var faces_right: bool = false     # true if the art faces right (gets flipped)
-@export var max_health: float = 20.0
-@export var attack_damage: float = 2.0
+
 @export var attack_range: float = 24.0
 @export var attack_cooldown: float = 1.5
 @export var move_speed: float = 20.0
 @export var reward: float = 5.0
+@export var is_ranged: bool = false
+@export var stop_distance: float = 18.0
+@export var body_radius: float = 10.0
+@export var hit_frame: int = 2

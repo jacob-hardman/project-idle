@@ -1,92 +1,88 @@
 class_name Hero
-extends Node2D
+extends Combatant
 
-enum State { RUN, ATTACK }
+# Must stay below the world's scroll_speed so returning heroes still look like they move forward.
+const RETURN_SPEED := 40.0
 
 @export var data: HeroData
 
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
-
-var attack_range: float
-var attack_damage: float
-var attack_cooldown: float
-var max_health: float
-var health: float
-
-var state: State = State.RUN
-var target: Enemy = null
-var _cooldown: float = 0.0
-
+var slot_x: float   # formation position, set by World
+var progress: HeroProgress
 
 func _ready() -> void:
 	if data == null:
 		push_error("Hero '%s' has no HeroData (path: %s)" % [name, get_path()])
 		queue_free()
 		return
+	facing = 1
+	ally_group = &"heroes"
+	enemy_group = &"enemies"
 	
-	add_to_group("heroes")
 	sprite.sprite_frames = data.sprite_frames
-	attack_range = data.attack_range
-	attack_damage = data.attack_damage
-	attack_cooldown = data.attack_cooldown
-	max_health = data.max_health
+	if sprite.sprite_frames.has_animation(&"attack"):
+		sprite.sprite_frames.set_animation_loop(&"attack", false)
+	
+	_setup_combat_signals()
+	_setup_health_bar(Color("4cd964"))
+	_setup_flash()
+	body_radius = data.body_radius
+	hit_frame = data.hit_frame
+	
+	progress = GameState.get_progress(data.id)
+	GameState.progress_changed.connect(_on_progress_changed)
+	
+	stats = data.build_stats()
+	primary_stat = data.primary_stat
+	base_attack_cooldown = data.attack_cooldown
+	apply_progression()
 	health = max_health
-	sprite.animation_finished.connect(_on_animation_finished)
-	_set_state(State.RUN)
+	
+	attack_range = data.attack_range
+	move_speed = data.move_speed
+	stop_distance = data.stop_distance
+	is_ranged = data.is_ranged
+	add_to_group("heroes")
+	sprite.play(&"run")
 
 
 func _process(delta: float) -> void:
+	if is_dead:
+		return
 	_cooldown = maxf(0.0, _cooldown - delta)
 	
-	match state:
-		State.RUN:
-			target = _find_target()
-			if target != null:
-				_set_state(State.ATTACK)
-		State.ATTACK:
-			if not is_instance_valid(target) or target.is_dead:
-				target = null
-				_set_state(State.RUN)
-			elif _cooldown <= 0.0:
-				_attack()
-
-
-func _find_target() -> Enemy:
-	var nearest: Enemy = null
-	var nearest_dist: float = attack_range
+	target = _find_target()
+	target_in_range = target != null and _distance_to(target) <= attack_range
 	
-	for node in get_tree().get_nodes_in_group("enemies"):
-		var enemy := node as Enemy
-		if enemy == null or enemy.is_dead:
-			continue
-		
-		var dist: float = enemy.global_position.x - global_position.x
-		if dist >= 0.0 and dist <= nearest_dist:
-			nearest = enemy
-			nearest_dist = dist
-	return nearest
+	if GameState.in_combat:
+		if target != null:
+			_fight(delta)
+		else:
+			_play(&"idle")
+	else:
+		position.x = move_toward(position.x, slot_x, RETURN_SPEED * delta)
+		_play(&"run")
 
 
-func _attack() -> void:
-	_cooldown = attack_cooldown
-	sprite.play("attack")
-	target.take_damage(attack_damage, self)
+func _die() -> void:
+	pass   # TODO: downed / revive logic
 
 
-func _set_state(new_state: State) -> void:
-	state = new_state
-	match state:
-		State.RUN:
-			sprite.play("run")
-		State.ATTACK:
-			sprite.play("idle")
+func apply_progression() -> void:
+	stats.remove_source(&"level")
+	var lv: float = float(progress.level - 1)
+	stats.add_modifier(&"level", StatBlock.Stat.HEALTH, data.health_per_level * lv)
+	stats.add_modifier(&"level", StatBlock.Stat.DEFENSE, data.defense_per_level * lv)
+	stats.add_modifier(&"level", primary_stat, data.primary_per_level * lv)
+
+	for slot in GearItem.Slot.values():
+		var source := StringName("gear_%d" % slot)
+		stats.remove_source(source)
+		if progress.equipment.has(slot):
+			(progress.equipment[slot] as GearItem).apply_to(stats, source)
+
+	refresh_stats()
 
 
-func _on_animation_finished() -> void:
-	# After an attack swing, drop back to idle until the next cooldown.
-	if state == State.ATTACK and sprite.animation == "attack":
-		sprite.play("idle")
-
-
-func take_damage(amount: float) -> void:
-	health = maxf(0.0, health - amount)
+func _on_progress_changed(id: StringName) -> void:
+	if id == data.id:
+		apply_progression()

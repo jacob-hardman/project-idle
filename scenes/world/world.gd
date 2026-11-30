@@ -1,14 +1,11 @@
 extends Node2D
 
-@export var scroll_speed: float = 100.0
-@export var chunk_width: float = 480.0
+@export var scroll_speed: float = 135.0
+@export var chunk_width: float = 320.0
 @export var enemy_scene: PackedScene
 @export var spawn_gap: Vector2 = Vector2(160.0, 320.0)  # min/max px between enemies
-@export var path_y: float = 200.0
 @export var hero_scene: PackedScene
-@export var front_x: float = 140.0       # x of the lead hero
-@export var slot_spacing: float = 28.0   # gap between heroes
-@export var slot_y_stagger: float = 3.0  # tiny y offset so they don't look stacked
+@export var slot_spacing: float = 40.0   # gap between heroes
 @export var enemy_pool: Array[EnemyData] = []
 
 @onready var heroes: Node2D = $Heroes
@@ -29,7 +26,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	GameState.is_scrolling = _should_scroll()
+	_update_combat_state()
 	if not GameState.is_scrolling:
 		return
 	
@@ -50,12 +47,21 @@ func _process(delta: float) -> void:
 		_spawn_enemy()
 
 
-func _should_scroll() -> bool:
+func _update_combat_state() -> void:
+	var fighting := false
 	for node in get_tree().get_nodes_in_group("heroes"):
 		var hero := node as Hero
-		if hero != null and hero.state == Hero.State.ATTACK:
-			return false
-	return true
+		if hero != null and hero.target_in_range:
+			fighting = true
+			break
+	if not fighting:
+		for node in get_tree().get_nodes_in_group("enemies"):
+			var enemy := node as Enemy
+			if enemy != null and enemy.engaged and not enemy.is_dead:
+				fighting = true
+				break
+	GameState.in_combat = fighting
+	GameState.is_scrolling = not fighting
 
 
 func _spawn_party() -> void:
@@ -68,8 +74,10 @@ func _spawn_party() -> void:
 	for i in count:
 		var hero: Hero = hero_scene.instantiate()
 		hero.data = GameState.party[i]
-		hero.position = hero_anchor.position + Vector2(-i * slot_spacing, (i % 2) * slot_y_stagger)
-		hero.z_index = count - i   # front hero draws on top
+		var slot_pos: Vector2 = hero_anchor.position + Vector2(-i * slot_spacing, 0.0)
+		hero.slot_x = slot_pos.x
+		hero.position = slot_pos
+		hero.z_index = count - i
 		heroes.add_child(hero)
 
 

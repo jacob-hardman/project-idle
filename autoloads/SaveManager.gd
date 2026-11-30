@@ -1,38 +1,86 @@
 extends Node
 
 const SAVE_PATH := "user://save.json"
+const SAVE_VERSION := 1
+const AUTOSAVE_SECONDS := 30.0
+
+
+func _ready() -> void:
+	load_game()
+	var timer := Timer.new()
+	timer.wait_time = AUTOSAVE_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(save_game)
+	add_child(timer)
 
 
 func save_game() -> void:
+	var progress_data: Dictionary = {}
+	for id in GameState.progress:
+		progress_data[str(id)] = (GameState.progress[id] as HeroProgress).to_dict()
+	
+	var inv: Array = []
+	for item in GameState.inventory:
+		inv.append(item.to_dict())
+	
 	var data := {
-		"currency": GameState.currency,
+		"version": SAVE_VERSION,
 		"last_saved": Time.get_unix_time_from_system(),
+		"currency": GameState.currency,
+		"roster": GameState.roster.map(func(h: HeroData): return str(h.id)),
+		"party": GameState.party.map(func(h: HeroData): return str(h.id)),
+		"progress": progress_data,
+		"inventory": inv,
 	}
 	
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not write save file")
+		return
 	file.store_string(JSON.stringify(data))
 
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
-	
 	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	var data: Variant = JSON.parse_string(file.get_as_text())
-	
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	
-	GameState.currency = data.get("currency", 0.0)
+	GameState.currency = float(data.get("currency", 0.0))
+	
+	# Progress and inventory first, so heroes spawn with the right data
+	GameState.progress.clear()
+	var prog: Dictionary = data.get("progress", {})
+	for key in prog:
+		var id := StringName(key)
+		GameState.progress[id] = HeroProgress.from_dict(id, prog[key])
+	
+	GameState.inventory.clear()
+	for d in data.get("inventory", []):
+		GameState.inventory.append(GearItem.from_dict(d))
+	
+	# Roster and party are saved as ids, then looked up
+	var roster: Array[HeroData] = _ids_to_heroes(data.get("roster", []))
+	if not roster.is_empty():
+		GameState.roster = roster
+	var party: Array[HeroData] = _ids_to_heroes(data.get("party", []))
+	if not party.is_empty():
+		GameState.party = party
 	
 	var now: float = Time.get_unix_time_from_system()
-	var away: float = now - data.get("last_saved", now)
-	
+	var away: float = maxf(0.0, now - float(data.get("last_saved", now)))
 	GameState.add_currency(GameState.income_per_second * away)
 
 
-func _ready() -> void:
-	load_game()
+func _ids_to_heroes(ids: Array) -> Array[HeroData]:
+	var out: Array[HeroData] = []
+	for id in ids:
+		var hd: HeroData = GameState.hero_db.get(StringName(id))
+		if hd != null:
+			out.append(hd)
+	return out
 
 
 func _notification(what: int) -> void:

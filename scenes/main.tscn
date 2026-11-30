@@ -1,7 +1,11 @@
-[gd_scene load_steps=2 format=3 uid="uid://bkwvcsck4wsv3"]
+[gd_scene load_steps=3 format=3 uid="uid://bkwvcsck4wsv3"]
 
 [ext_resource type="PackedScene" uid="uid://c0a3lo7e4clk3" path="res://scenes/world/World.tscn" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://dsc0s5b8f2h4p" path="res://scenes/hud/HUD.tscn" id="2_0wfyh"]
 
 [node name="Main" type="Node2D"]
+
+[node name="Hud" parent="." node_paths=PackedStringArray("world") instance=ExtResource("2_0wfyh")]
+world = NodePath("../World")
 
 [node name="World" parent="." instance=ExtResource("1_o5qli")]
