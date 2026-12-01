@@ -790,7 +790,7 @@ tile_set = SubResource("TileSet_252at")
 [node name="Heroes" type="Node2D" parent="."]
 
 [node name="HeroAnchor" type="Marker2D" parent="."]
-position = Vector2(136, 240)
+position = Vector2(136, 232)
 
 [node name="EnemyAnchor" type="Marker2D" parent="."]
-position = Vector2(336, 240)
+position = Vector2(336, 232)

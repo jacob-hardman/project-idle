@@ -7,6 +7,7 @@ signal died(enemy: Enemy)
 
 var reward: float
 var engaged: bool = false
+var stat_mult: float = 1.0
 
 
 func _ready() -> void:
@@ -32,10 +33,13 @@ func _ready() -> void:
 	sprite.flip_h = data.faces_right
 	
 	stats = data.build_stats()
+	stats.add_modifier(&"stage", StatBlock.Stat.HEALTH, 0.0, stat_mult - 1.0)
+	stats.add_modifier(&"stage", StatBlock.Stat.ATTACK, 0.0, stat_mult - 1.0)
 	base_attack_cooldown = data.attack_cooldown
 	refresh_stats()
 	health = max_health
 	
+	queue_gap = data.queue_gap
 	attack_range = data.attack_range
 	move_speed = data.move_speed
 	stop_distance = data.stop_distance

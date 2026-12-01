@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=3 format=3 uid="uid://bum43jh07yg4x"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_ste7s"]
+[ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="2_6lwrm"]
+
+[resource]
+script = ExtResource("2_6lwrm")
+id = &"flame_strike"
+display_name = "Flame Strike"
+description = ""
+color = Color(0.957182, 0.40261, 0.298508, 1)
+max_level = 6
+augments = Array[ExtResource("1_ste7s")]([])
+attacks_to_charge = 10
+metadata/_custom_type_script = "uid://dhqpfof3lfrtb"

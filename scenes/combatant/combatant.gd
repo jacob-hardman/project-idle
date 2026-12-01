@@ -5,6 +5,7 @@ extends Node2D
 #region Constants
 const QUEUE_GAP := 22.0          # how close a unit may stand behind the ally in front
 const HEALTH_BAR_Y := -25.0
+const ABILITY_BAR_Y := -30.0
 
 # Stat conversion tuning
 const HP_PER_STRENGTH := 5.0
@@ -22,6 +23,8 @@ void fragment() {
 	COLOR.rgb = mix(COLOR.rgb, flash_color.rgb, flash);
 }
 """
+
+const BURN_TICK := 0.5
 #endregion
 
 static var _flash_shader: Shader
@@ -30,6 +33,7 @@ static var _flash_shader: Shader
 var facing: int = 1              # +1 faces right (heroes), -1 faces left (enemies)
 var ally_group: StringName
 var enemy_group: StringName
+var _burns: Dictionary = {}   # id -> { damage, remaining, timer, source }
 #endregion
 
 #region Stats
@@ -52,6 +56,7 @@ var stop_distance: float
 var body_radius: float = 10.0
 var hit_frame: int = 2
 var is_ranged: bool = false
+var queue_gap: float = QUEUE_GAP
 #endregion
 
 #region Runtime state
@@ -62,10 +67,13 @@ var target_in_range: bool = false
 var _cooldown: float = 0.0
 var _pending_hit: bool = false
 var _swing_target: Combatant = null
+var abilities: Array[AbilityState] = []
+var _attack_buffs: Dictionary = {}   # source name -> attacks remaining
 #endregion
 
 #region Visual state
 var health_bar: HealthBar
+var ability_bar: AbilityBar
 var _flash_mat: ShaderMaterial
 var _flash_tween: Tween
 #endregion
@@ -99,7 +107,7 @@ func refresh_stats() -> void:
 
 
 #region Damage and death
-func take_damage(amount: float, source: Combatant, _is_crit: bool = false) -> void:
+func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_dot: bool = false) -> void:
 	if is_dead:
 		return
 	
@@ -113,10 +121,20 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false) -> vo
 	_flash()
 	_on_damaged(source)
 	
+	if is_dot:
+		_flash(0.08, Color("ff8a3d"))
+	else:
+		_flash()
+	_on_damaged(source)
+	
 	if health <= 0.0:
 		_pending_hit = false
+		_burns.clear()
+		
 		if health_bar != null:
 			health_bar.hide()
+		if ability_bar != null:
+			ability_bar.hide()
 		_die()
 
 
@@ -139,9 +157,13 @@ func _distance_to(other: Node2D) -> float:
 func _find_target() -> Combatant:
 	var best: Combatant = null
 	var best_dist: float = INF
+	var view_w: float = get_viewport_rect().size.x
 	for node in get_tree().get_nodes_in_group(enemy_group):
 		var c := node as Combatant
 		if c == null or c.is_dead:
+			continue
+		# Units that haven't entered the screen yet can't be targeted
+		if c.global_position.x > view_w or c.global_position.x < 0.0:
 			continue
 		var d: float = _distance_to(c)
 		if d >= -4.0 and d < best_dist:
@@ -180,7 +202,7 @@ func _hold_distance() -> float:
 		if (ally.global_position.x - global_position.x) * facing < 0.0:
 			behind += 1
 	
-	return maxf(stop_distance, attack_range - behind * QUEUE_GAP)
+	return maxf(stop_distance, attack_range - behind * queue_gap)
 
 
 func _step_forward(delta: float) -> bool:
@@ -202,7 +224,7 @@ func _blocker_limit() -> float:
 		if ally == null or ally == self or ally.is_dead:
 			continue
 		if (ally.global_position.x - global_position.x) * facing > 0.0:
-			var l: float = ally.global_position.x - facing * QUEUE_GAP
+			var l: float = ally.global_position.x - facing * queue_gap
 			limit = minf(limit, l) if facing > 0 else maxf(limit, l)
 	
 	# Opponents in front: never overlap their body
@@ -241,16 +263,18 @@ func _resolve_hit() -> void:
 	if not _pending_hit:
 		return
 	_pending_hit = false
-
+	
 	if is_dead:
 		return
-
+	
 	if is_instance_valid(_swing_target) and not _swing_target.is_dead:
 		var dmg: float = attack_damage
 		var crit: bool = randf() < crit_chance
 		if crit:
 			dmg *= crit_damage
 		_swing_target.take_damage(dmg, self, crit)
+		_tick_attack_buffs()
+		_charge_abilities()
 #endregion
 
 
@@ -262,6 +286,80 @@ func _play(anim: StringName) -> void:
 	if sprite.animation != anim:
 		sprite.play(anim)
 #endregion
+
+func _setup_abilities(list: Array[AbilityData]) -> void:
+	for d in list:
+		var s := AbilityState.new()
+		s.data = d
+		abilities.append(s)
+	ability_bar = AbilityBar.new()
+	
+	if health_bar != null:
+		ability_bar.total_width = health_bar.bar_size.x
+	
+	ability_bar.position = Vector2(0.0, ABILITY_BAR_Y)
+	ability_bar.z_index = 10
+	add_child(ability_bar)
+	ability_bar.setup(abilities)
+
+
+func heal(amount: float) -> void:
+	if is_dead:
+		return
+	health = minf(max_health, health + amount)
+	if health_bar != null:
+		health_bar.set_ratio(health / max_health)
+	_flash(0.2, Color("7dff9a"))
+
+
+# A stat buff that lasts for a number of attacks. Recasting refreshes it instead of stacking.
+func add_attack_buff(id: StringName, stat: StatBlock.Stat, flat: float, percent: float, attacks: int) -> void:
+	var source := StringName("buff_%s" % id)
+	stats.remove_source(source)
+	stats.add_modifier(source, stat, flat, percent)
+	_attack_buffs[source] = attacks
+	refresh_stats()
+
+
+func _tick_attack_buffs() -> void:
+	var expired: Array[StringName] = []
+	for source in _attack_buffs:
+		_attack_buffs[source] -= 1
+		if _attack_buffs[source] <= 0:
+			expired.append(source)
+	for source in expired:
+		_attack_buffs.erase(source)
+		stats.remove_source(source)
+	if not expired.is_empty():
+		refresh_stats()
+
+
+func _charge_abilities() -> void:
+	for s in abilities:
+		s.charge = minf(s.charge + 1.0, s.needed())
+		if s.charge >= s.needed():
+			if resolve_targets(int(s.params["targets"])).is_empty():
+				continue   # stay full until there's a target
+			s.charge = 0.0
+			s.data.cast(self, s.params)
+	if ability_bar != null:
+		ability_bar.refresh()
+
+
+func resolve_targets(mode: int) -> Array[Combatant]:
+	var out: Array[Combatant] = []
+	match mode:
+		AbilityData.Targets.PARTY:
+			for n in get_tree().get_nodes_in_group(ally_group):
+				var c := n as Combatant
+				if c != null and not c.is_dead:
+					out.append(c)
+		AbilityData.Targets.TARGET:
+			if is_instance_valid(_swing_target) and not _swing_target.is_dead:
+				out.append(_swing_target)
+		_:
+			out.append(self)
+	return out
 
 
 #region Setup helpers (call from Hero / Enemy _ready)
@@ -294,12 +392,45 @@ func _setup_flash() -> void:
 
 
 #region Visual feedback
-func _flash(duration: float = 0.12) -> void:
+func _flash(duration: float = 0.12, color: Color = Color.WHITE) -> void:
 	if _flash_mat == null:
 		return
 	if _flash_tween != null and _flash_tween.is_valid():
 		_flash_tween.kill()
+	_flash_mat.set_shader_parameter("flash_color", color)
 	_flash_mat.set_shader_parameter("flash", 1.0)
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_flash_mat, "shader_parameter/flash", 0.0, duration)
 #endregion
+
+
+# Recasting refreshes the burn instead of stacking it.
+func apply_burn(id: StringName, damage_per_tick: float, duration: float, source: Combatant) -> void:
+	if is_dead:
+		return
+	_burns[id] = {"damage": damage_per_tick, "remaining": duration,
+		"timer": BURN_TICK, "source": source}
+	sprite.self_modulate = Color(1.0, 0.65, 0.45)   # orange tint while burning
+
+
+# Not _process, because Hero and Enemy override that and return early.
+func _physics_process(delta: float) -> void:
+	if _burns.is_empty() or is_dead:
+		return
+	var finished: Array[StringName] = []
+	for id in _burns:
+		var b: Dictionary = _burns[id]
+		b["remaining"] -= delta
+		b["timer"] -= delta
+		if b["timer"] <= 0.0:
+			b["timer"] += BURN_TICK
+			var src: Combatant = b["source"] if is_instance_valid(b["source"]) else null
+			take_damage(b["damage"], src, false, true)
+			if is_dead:
+				return
+		if b["remaining"] <= 0.0:
+			finished.append(id)
+	for id in finished:
+		_burns.erase(id)
+	if _burns.is_empty():
+		sprite.self_modulate = Color.WHITE

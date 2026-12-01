@@ -6,6 +6,7 @@ signal progress_changed(hero_id: StringName)
 signal inventory_changed
 
 const MAX_PARTY_SIZE := 4
+const STAGES_PER_CHAPTER := 10
 
 var roster: Array[HeroData] = [] # every hero the player owns
 var party: Array[HeroData] = [] # selected heroes, index 0 = front
@@ -16,14 +17,21 @@ var in_combat: bool = false
 var hero_db: Dictionary = {}                 # StringName -> HeroData
 var progress: Dictionary = {}                # StringName -> HeroProgress
 var inventory: Array[GearItem] = []
+var chapter: int = 1
+var stage: int = 1
 
 
 func _ready() -> void:
 	_load_hero_db()
-	# Temporary test setup: replace once you have unlock/selection flow
-	if hero_db.has(&"knight"):
-		roster = [hero_db[&"knight"]]
-		party = [hero_db[&"knight"]]
+	print("hero_db keys: ", hero_db.keys())
+	var ids: Array[StringName] = [&"knight", &"archer"]
+	roster.clear()
+	for id in ids:
+		if hero_db.has(id):
+			roster.append(hero_db[id])
+		else:
+			push_error("Missing hero '%s'. Keys: %s" % [id, hero_db.keys()])
+	party = roster.duplicate()
 
 
 func _process(delta: float) -> void:
@@ -109,3 +117,18 @@ func set_party(new_party: Array[HeroData]) -> void:
 func add_currency(amount: float) -> void:
 	currency += amount
 	currency_changed.emit(currency)
+
+
+func get_stage_data() -> StageData:
+	var path := "res://data/stages/stage_%d_%d.tres" % [chapter, stage]
+	if ResourceLoader.exists(path):
+		return load(path) as StageData
+	push_warning("Missing %s, falling back to stage 1-1" % path)
+	return load("res://data/stages/stage_1_1.tres") as StageData
+
+
+func advance_stage() -> void:
+	stage += 1
+	if stage > STAGES_PER_CHAPTER:
+		stage = 1
+		chapter += 1

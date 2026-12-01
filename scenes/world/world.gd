@@ -1,11 +1,12 @@
 extends Node2D
 
+signal stage_cleared
+
 @export var scroll_speed: float = 135.0
 @export var chunk_width: float = 320.0
 @export var enemy_scene: PackedScene
-@export var spawn_gap: Vector2 = Vector2(160.0, 320.0)  # min/max px between enemies
 @export var hero_scene: PackedScene
-@export var slot_spacing: float = 40.0   # gap between heroes
+@export var slot_spacing: float = 40.0
 @export var enemy_pool: Array[EnemyData] = []
 
 @onready var heroes: Node2D = $Heroes
@@ -14,50 +15,48 @@ extends Node2D
 @onready var hero_anchor: Marker2D = $HeroAnchor
 @onready var enemy_anchor: Marker2D = $EnemyAnchor
 
-var _distance: float = 0.0
-var _next_spawn: float = 0.0
 var _scroll_offset: float = 0.0
+var stage_data: StageData
+var _spawned: int = 0
+var _alive: int = 0
+var _spawn_timer: float = 0.0
+var _stage_active: bool = false
 
 
 func _ready() -> void:
-	_next_spawn = randf_range(spawn_gap.x, spawn_gap.y)
 	GameState.party_changed.connect(_spawn_party)
 	_spawn_party()
+	stage_cleared.connect(_on_stage_cleared)
+	start_stage(GameState.get_stage_data())
 
 
 func _process(delta: float) -> void:
 	_update_combat_state()
+	_update_spawner(delta)     # runs even during fights, so enemies can pile up
 	if not GameState.is_scrolling:
 		return
 	
 	var dx: float = scroll_speed * delta
 	_scroll_offset = fposmod(_scroll_offset + dx, chunk_width)
-	
 	var x: float = -floorf(_scroll_offset)
 	chunks[0].position.x = x
 	chunks[1].position.x = x + chunk_width
 	
 	for enemy in enemies.get_children():
 		enemy.position.x -= dx
-	
-	_distance += dx
-	if _distance >= _next_spawn:
-		_distance = 0.0
-		_next_spawn = randf_range(spawn_gap.x, spawn_gap.y)
-		_spawn_enemy()
 
 
 func _update_combat_state() -> void:
 	var fighting := false
 	for node in get_tree().get_nodes_in_group("heroes"):
 		var hero := node as Hero
-		if hero != null and hero.target_in_range:
+		if hero != null and not hero.is_dead and hero.target_in_range:
 			fighting = true
 			break
 	if not fighting:
 		for node in get_tree().get_nodes_in_group("enemies"):
 			var enemy := node as Enemy
-			if enemy != null and enemy.engaged and not enemy.is_dead:
+			if enemy != null and not enemy.is_dead and enemy.target_in_range:
 				fighting = true
 				break
 	GameState.in_combat = fighting
@@ -81,10 +80,58 @@ func _spawn_party() -> void:
 		heroes.add_child(hero)
 
 
-func _spawn_enemy() -> void:
-	if enemy_pool.is_empty():
+func start_stage(data: StageData) -> void:
+	for e in enemies.get_children():
+		enemies.remove_child(e)
+		e.queue_free()
+	stage_data = data
+	_spawned = 0
+	_alive = 0
+	_spawn_timer = data.first_spawn_delay
+	_stage_active = true
+
+
+func _on_stage_cleared() -> void:
+	GameState.advance_stage()
+	await get_tree().create_timer(1.5).timeout   # breather between stages
+	start_stage(GameState.get_stage_data())
+
+
+func _update_spawner(delta: float) -> void:
+	if not _stage_active:
 		return
+	if _spawned < stage_data.enemy_count:
+		_spawn_timer -= delta
+		# If the cap is reached, the timer waits at 0 and fires as soon as one dies
+		if _spawn_timer <= 0.0 and _alive < stage_data.max_alive:
+			_spawn_enemy()
+			_spawn_timer = randf_range(stage_data.spawn_interval.x, stage_data.spawn_interval.y)
+	elif _alive == 0:
+		_stage_active = false
+		stage_cleared.emit()
+
+
+func _spawn_enemy() -> void:
+	if stage_data.enemy_pool.is_empty():
+		return
+	
 	var enemy: Enemy = enemy_scene.instantiate()
-	enemy.data = enemy_pool.pick_random()
+	enemy.data = stage_data.enemy_pool.pick_random()
+	enemy.stat_mult = stage_data.stat_mult
+	enemy.engaged = true
+	enemy.died.connect(_on_enemy_died)
 	enemies.add_child(enemy)
-	enemy.position = enemy_anchor.position
+	
+	var spawn_x: float = enemy_anchor.global_position.x
+	for e in enemies.get_children():
+		var other := e as Enemy
+		if other != null and other != enemy and not other.is_dead:
+			spawn_x = maxf(spawn_x, other.global_position.x + enemy.queue_gap)
+	enemy.global_position = Vector2(spawn_x, enemy_anchor.global_position.y)
+	
+	_spawned += 1
+	_alive += 1
+
+
+func _on_enemy_died(_enemy: Enemy) -> void:
+	_alive -= 1

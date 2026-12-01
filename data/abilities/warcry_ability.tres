@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=3 format=3 uid="uid://b88s00xdg3axp"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_7rwde"]
+[ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="2_b50la"]
+
+[resource]
+script = ExtResource("2_b50la")
+id = &"warcry"
+display_name = "Warcry"
+description = ""
+color = Color(0.364706, 0.623529, 0.870588, 1)
+max_level = 10
+augments = Array[ExtResource("1_7rwde")]([])
+attacks_to_charge = 5
+metadata/_custom_type_script = "uid://dhqpfof3lfrtb"

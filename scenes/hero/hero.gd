@@ -24,6 +24,7 @@ func _ready() -> void:
 	
 	_setup_combat_signals()
 	_setup_health_bar(Color("4cd964"))
+	_setup_abilities(data.abilities)
 	_setup_flash()
 	body_radius = data.body_radius
 	hit_frame = data.hit_frame
@@ -73,13 +74,16 @@ func apply_progression() -> void:
 	stats.add_modifier(&"level", StatBlock.Stat.HEALTH, data.health_per_level * lv)
 	stats.add_modifier(&"level", StatBlock.Stat.DEFENSE, data.defense_per_level * lv)
 	stats.add_modifier(&"level", primary_stat, data.primary_per_level * lv)
-
+	
 	for slot in GearItem.Slot.values():
 		var source := StringName("gear_%d" % slot)
 		stats.remove_source(source)
 		if progress.equipment.has(slot):
 			(progress.equipment[slot] as GearItem).apply_to(stats, source)
-
+	
+	for s in abilities:
+		s.rebuild(progress.get_ability_level(s.data.id), progress.augments.get(s.data.id, []))
+	
 	refresh_stats()
 
 

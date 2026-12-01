@@ -1,7 +1,10 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=16 format=3 uid="uid://d13wikjkoo1ci"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=19 format=3 uid="uid://d13wikjkoo1ci"]
 
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="1_d08f7"]
+[ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_fibtj"]
+[ext_resource type="Resource" uid="uid://b88s00xdg3axp" path="res://data/abilities/warcry_ability.tres" id="2_atr1p"]
 [ext_resource type="Texture2D" uid="uid://dofwl0vskvov3" path="res://art/sprites/heros/knight/attack/knight-attack1.png" id="2_pb4jf"]
+[ext_resource type="Resource" uid="uid://bum43jh07yg4x" path="res://data/abilities/flame_strike_ability.tres" id="3_fibtj"]
 [ext_resource type="Texture2D" uid="uid://bty1xhdpp5a8b" path="res://art/sprites/heros/knight/attack/knight-attack2.png" id="3_jqtvh"]
 [ext_resource type="Texture2D" uid="uid://p70p53sccmmw" path="res://art/sprites/heros/knight/attack/knight-attack3.png" id="4_vgg05"]
 [ext_resource type="Texture2D" uid="uid://bls1egmsxdyg5" path="res://art/sprites/heros/knight/attack/knight-attack4.png" id="5_atr1p"]
@@ -89,6 +92,7 @@ health_per_level = 8.0
 defense_per_level = 0.5
 primary_per_level = 2.0
 primary_stat = 6
+abilities = Array[ExtResource("1_fibtj")]([ExtResource("2_atr1p"), ExtResource("3_fibtj")])
 attack_range = 60.0
 attack_cooldown = 1.0
 is_ranged = false

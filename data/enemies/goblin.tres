@@ -87,11 +87,11 @@ animations = [{
 
 [resource]
 script = ExtResource("1_4y8k2")
-id = &"2"
+id = &"goblin"
 display_name = "Goblin"
 sprite_frames = SubResource("SpriteFrames_3jhyh")
 faces_right = true
-attack_range = 40.0
+attack_range = 60.0
 attack_cooldown = 1.5
 move_speed = 20.0
 reward = 5.0
@@ -99,6 +99,7 @@ is_ranged = false
 stop_distance = 40.0
 body_radius = 16.0
 hit_frame = 3
+queue_gap = 10.0
 health = 30.0
 attack = 5.0
 defense = 0.0

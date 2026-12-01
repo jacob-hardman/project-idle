@@ -13,6 +13,8 @@ extends CombatantData
 
 @export var primary_stat: StatBlock.Stat = StatBlock.Stat.STRENGTH
 
+@export var abilities: Array[AbilityData] = []
+
 @export var attack_range: float = 40.0
 @export var attack_cooldown: float = 1.0
 

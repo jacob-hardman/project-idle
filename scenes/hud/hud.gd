@@ -49,7 +49,7 @@ func set_panel_open(open: bool) -> void:
 	
 	var win := get_window()
 	if _px == 0:
-		_px = maxi(1, int(win.size.x / win.content_scale_size.x))   # captured once
+		_px = maxi(1, roundi(float(win.size.x) / win.content_scale_size.x))
 	
 	var old_h: int = win.content_scale_size.y
 	var new_h: int = ACTION_H + (PANEL_H if open else 0)
