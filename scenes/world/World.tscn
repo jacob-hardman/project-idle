@@ -790,7 +790,10 @@ tile_set = SubResource("TileSet_252at")
 [node name="Heroes" type="Node2D" parent="."]
 
 [node name="HeroAnchor" type="Marker2D" parent="."]
-position = Vector2(136, 232)
+position = Vector2(136, 240)
 
 [node name="EnemyAnchor" type="Marker2D" parent="."]
 position = Vector2(336, 232)
+
+[node name="Projectiles" type="Node2D" parent="." groups=["projectile_layer"]]
+z_index = 5

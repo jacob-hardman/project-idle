@@ -12,6 +12,11 @@ extends Resource
 @export var intelligence: float = 0.0
 @export var agility: float = 0.0
 
+@export_group("Projectile")
+@export var projectile_scene: PackedScene     # leave empty for melee
+@export var projectile_speed: float = 260.0
+@export var muzzle_offset: Vector2 = Vector2(10.0, -20.0)   # from the feet, in facing direction
+
 
 func build_stats() -> StatBlock:
 	var s := StatBlock.new()

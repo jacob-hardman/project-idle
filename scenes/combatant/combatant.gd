@@ -3,7 +3,7 @@ extends Node2D
 ## Shared base for Hero and Enemy: stats, targeting, movement, attacking, and visual feedback.
 
 #region Constants
-const QUEUE_GAP := 22.0          # how close a unit may stand behind the ally in front
+const QUEUE_GAP := 24.0          # how close a unit may stand behind the ally in front
 const HEALTH_BAR_Y := -25.0
 const ABILITY_BAR_Y := -30.0
 
@@ -60,6 +60,9 @@ var queue_gap: float = QUEUE_GAP
 #endregion
 
 #region Runtime state
+var projectile_scene: PackedScene
+var projectile_speed: float = 260.0
+var muzzle_offset: Vector2 = Vector2(10.0, -20.0)
 var health: float
 var is_dead: bool = false
 var target: Combatant = null
@@ -266,15 +269,40 @@ func _resolve_hit() -> void:
 	
 	if is_dead:
 		return
+	if not is_instance_valid(_swing_target) or _swing_target.is_dead:
+		return
 	
-	if is_instance_valid(_swing_target) and not _swing_target.is_dead:
-		var dmg: float = attack_damage
-		var crit: bool = randf() < crit_chance
-		if crit:
-			dmg *= crit_damage
+	var dmg: float = attack_damage
+	var crit: bool = randf() < crit_chance
+	if crit:
+		dmg *= crit_damage
+	
+	if projectile_scene != null:
+		_fire_projectile(dmg, crit)
+	else:
 		_swing_target.take_damage(dmg, self, crit)
-		_tick_attack_buffs()
-		_charge_abilities()
+	
+	# Buffs and charge count when the attack is made, not when the arrow lands
+	_tick_attack_buffs()
+	_charge_abilities()
+
+
+func _fire_projectile(dmg: float, crit: bool) -> void:
+	var p := projectile_scene.instantiate() as Projectile
+	p.damage = dmg
+	p.is_crit = crit
+	p.speed = projectile_speed
+	p.facing = facing
+	p.enemy_group = enemy_group
+	p.shooter = self
+	
+	var layer: Node = get_tree().get_first_node_in_group(&"projectile_layer")
+	if layer == null:
+		layer = get_parent()
+	layer.add_child(p)
+	
+	p.global_position = global_position + Vector2(muzzle_offset.x * facing, muzzle_offset.y)
+	p.scale.x = facing   # mirror the art for enemies shooting left
 #endregion
 
 

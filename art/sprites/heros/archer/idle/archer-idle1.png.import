@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2ypmx0067ee6"
-path="res://.godot/imported/aracher_attack2.png-57695542af6a174bd0c695660c889ac3.ctex"
+uid="uid://cvxvivijhe6qg"
+path="res://.godot/imported/archer-idle1.png-ebde926c83ddd68e24286b3eb7eefe81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/heros/archer/attack/aracher_attack2.png"
-dest_files=["res://.godot/imported/aracher_attack2.png-57695542af6a174bd0c695660c889ac3.ctex"]
+source_file="res://art/sprites/heros/archer/idle/archer-idle1.png"
+dest_files=["res://.godot/imported/archer-idle1.png-ebde926c83ddd68e24286b3eb7eefe81.ctex"]
 
 [params]
 

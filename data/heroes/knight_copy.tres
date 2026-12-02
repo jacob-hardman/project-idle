@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=16 format=3 uid="uid://0qylnkcseelo"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=18 format=3 uid="uid://0qylnkcseelo"]
 
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="1_qa5gt"]
+[ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_ss0m0"]
 [ext_resource type="Texture2D" uid="uid://dofwl0vskvov3" path="res://art/sprites/heros/knight/attack/knight-attack1.png" id="2_1lukl"]
 [ext_resource type="Texture2D" uid="uid://bty1xhdpp5a8b" path="res://art/sprites/heros/knight/attack/knight-attack2.png" id="3_ss0m0"]
 [ext_resource type="Texture2D" uid="uid://p70p53sccmmw" path="res://art/sprites/heros/knight/attack/knight-attack3.png" id="4_nxa6r"]
 [ext_resource type="Texture2D" uid="uid://bls1egmsxdyg5" path="res://art/sprites/heros/knight/attack/knight-attack4.png" id="5_a3hwa"]
 [ext_resource type="Texture2D" uid="uid://cdyf1g7fay864" path="res://art/sprites/heros/knight/attack/knight-attack5.png" id="6_853c3"]
 [ext_resource type="Texture2D" uid="uid://02plh3wxl7oi" path="res://art/sprites/heros/knight/attack/knight-attack6.png" id="7_cs82x"]
-[ext_resource type="Texture2D" uid="uid://3ftohbn1xr5b" path="res://art/sprites/heros/knight/knight-idle-pose.png" id="8_q0wjf"]
-[ext_resource type="Texture2D" uid="uid://bhhcja2vth8sm" path="res://art/sprites/heros/knight/run/knight-run1.png" id="9_ihqrn"]
-[ext_resource type="Texture2D" uid="uid://cf1smhi0r8ota" path="res://art/sprites/heros/knight/run/knight-run2.png" id="10_prcm7"]
-[ext_resource type="Texture2D" uid="uid://dqctsvr3bwkqx" path="res://art/sprites/heros/knight/run/knight-run3.png" id="11_tx84c"]
-[ext_resource type="Texture2D" uid="uid://bdvqknvi4ryo4" path="res://art/sprites/heros/knight/run/knight-run4.png" id="12_13n2f"]
-[ext_resource type="Texture2D" uid="uid://pp0r0n7t7bs0" path="res://art/sprites/heros/knight/run/knight-run5.png" id="13_ul1de"]
-[ext_resource type="Texture2D" uid="uid://dg6qbwev6fpu8" path="res://art/sprites/heros/knight/run/knight-run6.png" id="14_1yh6a"]
+[ext_resource type="Texture2D" uid="uid://c8qe1m36160ws" path="res://art/sprites/heros/warrior/idle/warior-idle1.png" id="9_nxa6r"]
+[ext_resource type="Texture2D" uid="uid://cl55kl5u5ujq8" path="res://art/sprites/heros/warrior/idle/warior-idle2.png" id="10_a3hwa"]
+[ext_resource type="Texture2D" uid="uid://bm4x5rmw6200k" path="res://art/sprites/heros/warrior/run/warrior-run1.png" id="11_853c3"]
+[ext_resource type="Texture2D" uid="uid://c4c0r08ls8ju2" path="res://art/sprites/heros/warrior/run/warrior-run2.png" id="12_cs82x"]
+[ext_resource type="Texture2D" uid="uid://b6ide77cbo484" path="res://art/sprites/heros/warrior/run/warrior-run3.png" id="13_q0wjf"]
+[ext_resource type="Texture2D" uid="uid://bjiyc1dy2dq5c" path="res://art/sprites/heros/warrior/run/warrior-run4.png" id="14_ihqrn"]
+[ext_resource type="Texture2D" uid="uid://d1jsrn5l5jwbq" path="res://art/sprites/heros/warrior/run/warrior-run5.png" id="15_prcm7"]
+[ext_resource type="Texture2D" uid="uid://c4cip5dskvqpr" path="res://art/sprites/heros/warrior/run/warrior-run6.png" id="16_tx84c"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_n3nf4"]
 animations = [{
@@ -42,7 +44,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_q0wjf")
+"texture": ExtResource("9_nxa6r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_a3hwa")
 }],
 "loop": true,
 "name": &"default",
@@ -50,7 +55,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_q0wjf")
+"texture": ExtResource("9_nxa6r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_a3hwa")
 }],
 "loop": true,
 "name": &"idle",
@@ -58,22 +66,22 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_ihqrn")
+"texture": ExtResource("11_853c3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("10_prcm7")
+"texture": ExtResource("12_cs82x")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_tx84c")
+"texture": ExtResource("13_q0wjf")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_13n2f")
+"texture": ExtResource("14_ihqrn")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_ul1de")
+"texture": ExtResource("15_prcm7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_1yh6a")
+"texture": ExtResource("16_tx84c")
 }],
 "loop": true,
 "name": &"run",
@@ -82,14 +90,28 @@ animations = [{
 
 [resource]
 script = ExtResource("1_qa5gt")
-id = &"1"
-display_name = "Knight Cp[y"
+id = &"warrior"
+display_name = "Warrior"
 sprite_frames = SubResource("SpriteFrames_n3nf4")
-max_health = 30.0
-attack_damage = 5.0
+health_per_level = 8.0
+defense_per_level = 0.5
+primary_per_level = 2.0
+primary_stat = 6
+abilities = Array[ExtResource("1_ss0m0")]([])
 attack_range = 120.0
 attack_cooldown = 1.0
 is_ranged = true
 stop_distance = 18.0
 move_speed = 60.0
+body_radius = 10.0
+hit_frame = 2
+health = 30.0
+attack = 5.0
+defense = 0.0
+crit_chance = 0.05
+crit_damage = 1.5
+attack_speed = 1.0
+strength = 0.0
+intelligence = 0.0
+agility = 0.0
 metadata/_custom_type_script = "uid://cfhoxc6urm0k3"

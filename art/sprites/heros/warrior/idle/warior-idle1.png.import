@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnv07ai123lf5"
-path="res://.godot/imported/aracher_attack4.png-b4f72cad42ab1a3081ebd1a977b356fe.ctex"
+uid="uid://c8qe1m36160ws"
+path="res://.godot/imported/warior-idle1.png-bc9322bafd1c585605d21e9589e9cbf8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/sprites/heros/archer/attack/aracher_attack4.png"
-dest_files=["res://.godot/imported/aracher_attack4.png-b4f72cad42ab1a3081ebd1a977b356fe.ctex"]
+source_file="res://art/sprites/heros/warrior/idle/warior-idle1.png"
+dest_files=["res://.godot/imported/warior-idle1.png-bc9322bafd1c585605d21e9589e9cbf8.ctex"]
 
 [params]
 

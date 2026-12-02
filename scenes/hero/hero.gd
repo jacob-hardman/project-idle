@@ -42,6 +42,9 @@ func _ready() -> void:
 	move_speed = data.move_speed
 	stop_distance = data.stop_distance
 	is_ranged = data.is_ranged
+	projectile_scene = data.projectile_scene
+	projectile_speed = data.projectile_speed
+	muzzle_offset = data.muzzle_offset
 	add_to_group("heroes")
 	sprite.play(&"run")
 
