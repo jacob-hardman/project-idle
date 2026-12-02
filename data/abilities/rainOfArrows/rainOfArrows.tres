@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RainOfArrowsAbility" load_steps=3 format=3 uid="uid://tw4ybi6evr71"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_nbwwa"]
+[ext_resource type="Script" uid="uid://dk8r2uug0dmly" path="res://data/abilities/rainOfArrows/rain_of_arrows.gd" id="2_a1t74"]
+
+[resource]
+script = ExtResource("2_a1t74")
+damage_mult = 0.5
+waves = 3
+wave_interval = 0.25
+max_targets = 0
+id = &"rainOfArrows"
+display_name = "Rain of Arrows"
+description = ""
+color = Color(0.364706, 0.623529, 0.870588, 1)
+max_level = 10
+augments = Array[ExtResource("1_nbwwa")]([])
+attacks_to_charge = 8
+metadata/_custom_type_script = "uid://dk8r2uug0dmly"

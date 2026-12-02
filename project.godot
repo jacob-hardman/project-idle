@@ -29,6 +29,13 @@ window/size/viewport_height=288
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
 
+[gui]
+
+theme/custom="uid://bo3mhm6ygboxi"
+theme/default_font_antialiasing=0
+theme/default_font_hinting=0
+theme/default_font_subpixel_positioning=0
+
 [input]
 
 test_inventory={

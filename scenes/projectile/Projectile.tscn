@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://bid74dyj2c8ul"]
 
 [ext_resource type="Script" uid="uid://buxcx4hd5lrqo" path="res://scenes/projectile/projectile.gd" id="1_nskuf"]
-[ext_resource type="Texture2D" uid="uid://blreo0ypg1j25" path="res://art/sprites/heros/archer/arrow.png" id="2_cm8q0"]
+[ext_resource type="Texture2D" uid="uid://blreo0ypg1j25" path="res://assets/art/sprites/heros/archer/arrow.png" id="2_cm8q0"]
 
 [node name="Projectile" type="Node2D"]
 script = ExtResource("1_nskuf")

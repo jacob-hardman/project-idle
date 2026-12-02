@@ -109,6 +109,39 @@ func level_up(id: StringName) -> bool:
 	return true
 
 
+func ability_rank_cost(hero_id: StringName, ability_id: StringName) -> float:
+	return floorf(25.0 * pow(1.35, get_progress(hero_id).get_ability_level(ability_id) - 1))
+
+
+func upgrade_ability(hero_id: StringName, data: AbilityData) -> bool:
+	var p: HeroProgress = get_progress(hero_id)
+	var rank: int = p.get_ability_level(data.id)
+	var cost: float = ability_rank_cost(hero_id, data.id)
+	if rank >= data.max_level or currency < cost:
+		return false
+	currency -= cost
+	currency_changed.emit(currency)
+	p.ability_levels[data.id] = rank + 1
+	progress_changed.emit(hero_id)
+	return true
+
+
+func choose_augment(hero_id: StringName, data: AbilityData, aug: AbilityAugment) -> bool:
+	var p: HeroProgress = get_progress(hero_id)
+	if p.get_ability_level(data.id) < aug.required_level:
+		return false
+	var chosen: Array = p.augments.get(data.id, [])
+	if chosen.has(aug.id):
+		return false
+	for other in data.augments:
+		if aug.group != &"" and other.group == aug.group and chosen.has(other.id):
+			return false   # a sibling is already chosen
+	chosen.append(aug.id)
+	p.augments[data.id] = chosen
+	progress_changed.emit(hero_id)
+	return true
+
+
 func set_party(new_party: Array[HeroData]) -> void:
 	party = new_party.slice(0, MAX_PARTY_SIZE)
 	party_changed.emit()

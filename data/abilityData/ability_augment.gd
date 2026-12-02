@@ -4,6 +4,7 @@ extends Resource
 enum Mode { ADD, MULTIPLY, SET }
 
 @export var id: StringName
+@export var group: StringName
 @export var display_name: String
 @export_multiline var description: String
 @export var required_level: int = 1

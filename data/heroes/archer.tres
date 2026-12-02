@@ -1,22 +1,23 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=19 format=3 uid="uid://ctppaw7j2k62f"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=20 format=3 uid="uid://ctppaw7j2k62f"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_ejxpk"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_37rqw"]
+[ext_resource type="Resource" uid="uid://tw4ybi6evr71" path="res://data/abilities/rainOfArrows/rainOfArrows.tres" id="2_ncvpd"]
 [ext_resource type="PackedScene" uid="uid://bid74dyj2c8ul" path="res://scenes/projectile/Projectile.tscn" id="2_sy7wx"]
-[ext_resource type="Texture2D" uid="uid://dwfbi376xxewd" path="res://art/sprites/heros/archer/attack/archer-attack1.png" id="3_hlh1h"]
-[ext_resource type="Texture2D" uid="uid://b14jx3a4m4vd3" path="res://art/sprites/heros/archer/attack/archer-attack2.png" id="4_sy7wx"]
-[ext_resource type="Texture2D" uid="uid://cmmb1syssoxj" path="res://art/sprites/heros/archer/attack/archer-attack3.png" id="5_ncvpd"]
-[ext_resource type="Texture2D" uid="uid://c4x71hcw81y0b" path="res://art/sprites/heros/archer/attack/archer-attack4.png" id="6_gmoqm"]
-[ext_resource type="Texture2D" uid="uid://d0llua08vuk17" path="res://art/sprites/heros/archer/attack/archer-attack5.png" id="7_l6pen"]
-[ext_resource type="Texture2D" uid="uid://bg6kq7goxw4ji" path="res://art/sprites/heros/archer/attack/archer-attack6.png" id="8_l6kho"]
-[ext_resource type="Texture2D" uid="uid://cvxvivijhe6qg" path="res://art/sprites/heros/archer/idle/archer-idle1.png" id="9_l7tdo"]
-[ext_resource type="Texture2D" uid="uid://br3xejc3kqe3p" path="res://art/sprites/heros/archer/run/archer-run1.png" id="10_l7tdo"]
-[ext_resource type="Texture2D" uid="uid://lw55kdsn86ro" path="res://art/sprites/heros/archer/idle/archer-idle2.png" id="10_s3wgr"]
-[ext_resource type="Texture2D" uid="uid://lc04icy12v4i" path="res://art/sprites/heros/archer/run/archer-run2.png" id="11_s3wgr"]
-[ext_resource type="Texture2D" uid="uid://c6nr5kv51tgb8" path="res://art/sprites/heros/archer/run/archer-run3.png" id="12_7ite6"]
-[ext_resource type="Texture2D" uid="uid://c5ortcmpube0s" path="res://art/sprites/heros/archer/run/archer-run4.png" id="13_ejbes"]
-[ext_resource type="Texture2D" uid="uid://buutwlyag8o8h" path="res://art/sprites/heros/archer/run/archer-run5.png" id="14_esaei"]
-[ext_resource type="Texture2D" uid="uid://cllp2h7gwvq2q" path="res://art/sprites/heros/archer/run/archer-run6.png" id="15_764m3"]
+[ext_resource type="Texture2D" uid="uid://dwfbi376xxewd" path="res://assets/art/sprites/heros/archer/attack/archer-attack1.png" id="3_hlh1h"]
+[ext_resource type="Texture2D" uid="uid://b14jx3a4m4vd3" path="res://assets/art/sprites/heros/archer/attack/archer-attack2.png" id="4_sy7wx"]
+[ext_resource type="Texture2D" uid="uid://cmmb1syssoxj" path="res://assets/art/sprites/heros/archer/attack/archer-attack3.png" id="5_ncvpd"]
+[ext_resource type="Texture2D" uid="uid://c4x71hcw81y0b" path="res://assets/art/sprites/heros/archer/attack/archer-attack4.png" id="6_gmoqm"]
+[ext_resource type="Texture2D" uid="uid://d0llua08vuk17" path="res://assets/art/sprites/heros/archer/attack/archer-attack5.png" id="7_l6pen"]
+[ext_resource type="Texture2D" uid="uid://bg6kq7goxw4ji" path="res://assets/art/sprites/heros/archer/attack/archer-attack6.png" id="8_l6kho"]
+[ext_resource type="Texture2D" uid="uid://cvxvivijhe6qg" path="res://assets/art/sprites/heros/archer/idle/archer-idle1.png" id="9_l7tdo"]
+[ext_resource type="Texture2D" uid="uid://br3xejc3kqe3p" path="res://assets/art/sprites/heros/archer/run/archer-run1.png" id="10_l7tdo"]
+[ext_resource type="Texture2D" uid="uid://lw55kdsn86ro" path="res://assets/art/sprites/heros/archer/idle/archer-idle2.png" id="10_s3wgr"]
+[ext_resource type="Texture2D" uid="uid://lc04icy12v4i" path="res://assets/art/sprites/heros/archer/run/archer-run2.png" id="11_s3wgr"]
+[ext_resource type="Texture2D" uid="uid://c6nr5kv51tgb8" path="res://assets/art/sprites/heros/archer/run/archer-run3.png" id="12_7ite6"]
+[ext_resource type="Texture2D" uid="uid://c5ortcmpube0s" path="res://assets/art/sprites/heros/archer/run/archer-run4.png" id="13_ejbes"]
+[ext_resource type="Texture2D" uid="uid://buutwlyag8o8h" path="res://assets/art/sprites/heros/archer/run/archer-run5.png" id="14_esaei"]
+[ext_resource type="Texture2D" uid="uid://cllp2h7gwvq2q" path="res://assets/art/sprites/heros/archer/run/archer-run6.png" id="15_764m3"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_tj55y"]
 animations = [{
@@ -98,8 +99,8 @@ health_per_level = 8.0
 defense_per_level = 0.5
 primary_per_level = 2.0
 primary_stat = 8
-abilities = Array[ExtResource("1_ejxpk")]([])
-attack_range = 120.0
+abilities = Array[ExtResource("1_ejxpk")]([ExtResource("2_ncvpd")])
+attack_range = 160.0
 attack_cooldown = 1.0
 is_ranged = true
 stop_distance = 18.0
@@ -114,7 +115,7 @@ crit_damage = 1.5
 attack_speed = 1.0
 strength = 0.0
 intelligence = 0.0
-agility = 0.0
+agility = 5.0
 projectile_scene = ExtResource("2_sy7wx")
 projectile_speed = 260.0
 muzzle_offset = Vector2(10, 4)

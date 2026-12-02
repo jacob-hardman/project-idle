@@ -241,6 +241,10 @@ func _blocker_limit() -> float:
 			limit = minf(limit, l) if facing > 0 else maxf(limit, l)
 	
 	return limit
+
+func is_on_screen() -> bool:
+	var x: float = global_position.x
+	return x >= 0.0 and x <= get_viewport_rect().size.x
 #endregion
 
 
@@ -385,6 +389,11 @@ func resolve_targets(mode: int) -> Array[Combatant]:
 		AbilityData.Targets.TARGET:
 			if is_instance_valid(_swing_target) and not _swing_target.is_dead:
 				out.append(_swing_target)
+		AbilityData.Targets.ALL_ENEMIES:
+			for n in get_tree().get_nodes_in_group(enemy_group):
+				var c := n as Combatant
+				if c != null and not c.is_dead and c.is_on_screen():
+					out.append(c)
 		_:
 			out.append(self)
 	return out

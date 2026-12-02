@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+enum Mode { STATS, SKILLS }
+
 const VIEW_W := 320
 const ACTION_H := 144
 const PANEL_H := 144
@@ -9,6 +11,9 @@ const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG"]
 const RARITY_COLORS := [
 	Color("c8c8c8"), Color("4cd964"), Color("4a90e2"), Color("b45ce6"), Color("f5a623"),
 ]
+const BG_DARK := Color("1a1c2c")
+const BG_BUTTON := Color("333c57")
+const BG_HOVER := Color("41496b")
 
 @export var world: Node2D
 
@@ -21,31 +26,49 @@ const RARITY_COLORS := [
 @onready var stats_label: Label = %StatsLabel
 @onready var gear_slots: VBoxContainer = %GearSlots
 @onready var inventory_grid: GridContainer = %InventoryGrid
+@onready var inventory_scroll: ScrollContainer = %InventoryScroll
+@onready var detail_popup: PanelContainer = %DetailPopup
 @onready var detail_label: Label = %DetailLabel
+@onready var stats_tab: Button = %StatsTab
+@onready var skills_tab: Button = %SkillsTab
+@onready var skill_list: VBoxContainer = %SkillList
+@onready var skill_view: VBoxContainer = %SkillView
+@onready var skill_title: Label = %SkillTitle
+@onready var skill_desc: Label = %SkillDesc
+@onready var upgrade_button: Button = %UpgradeButton
+@onready var augment_list: VBoxContainer = %CapstoneList
 
+var mode: Mode = Mode.STATS
+var selected_skill: StringName = &"basic"
 var selected_id: StringName = &""
 var _px: int = 0
 var _open: bool = true
 
 func _ready() -> void:
-	var t := Theme.new()
-	t.default_font_size = 8
-	panel.theme = t
-	
-	toggle_button.pressed.connect(func(): set_panel_open(not panel.visible))
+	toggle_button.pressed.connect(func(): set_panel_open(not _open))
 	level_button.pressed.connect(func(): GameState.level_up(selected_id))
+	inventory_scroll.resized.connect(_update_columns)
+	stats_tab.pressed.connect(set_mode.bind(Mode.STATS))
+	skills_tab.pressed.connect(set_mode.bind(Mode.SKILLS))
+	upgrade_button.pressed.connect(_on_upgrade_pressed)
+	stats_tab.button_pressed = true
+	set_mode(Mode.STATS)
+	
 	GameState.party_changed.connect(_rebuild_tabs)
+	
 	# Deferred so Hero nodes re-apply their stats before we read them
 	GameState.progress_changed.connect(func(_id): _refresh_hero.call_deferred())
 	GameState.inventory_changed.connect(_refresh_inventory)
 	GameState.currency_changed.connect(_update_level_button)
 	_rebuild_tabs()
+	_update_toggle_icon()
 	#set_panel_open.call_deferred(true)
 
 
 func set_panel_open(open: bool) -> void:
 	_open = open
 	panel.visible = open
+	_update_toggle_icon()
 	
 	var win := get_window()
 	if _px == 0:
@@ -86,8 +109,16 @@ func _rebuild_tabs() -> void:
 	_refresh_hero.call_deferred()
 
 
+func _update_columns() -> void:
+	var sep: int = inventory_grid.get_theme_constant("h_separation")
+	var usable: float = inventory_scroll.size.x - 6.0   # leave room for the scrollbar
+	var step: float = SLOT_SIZE.x + sep
+	inventory_grid.columns = maxi(1, int(usable / step))
+
+
 func _select(id: StringName) -> void:
 	selected_id = id
+	selected_skill = &"basic"
 	_refresh_hero()
 
 
@@ -109,6 +140,9 @@ func _refresh_hero() -> void:
 	_refresh_stats()
 	_refresh_slots()
 	_refresh_inventory()
+	
+	if mode == Mode.SKILLS:
+		_refresh_skills()
 
 
 # Connected to currency_changed, which fires every frame, so only touch the button when needed.
@@ -143,6 +177,8 @@ func _find_hero(id: StringName) -> Hero:
 
 
 func _refresh_slots() -> void:
+	_hide_detail()
+	
 	for c in gear_slots.get_children():
 		c.queue_free()
 	var p: HeroProgress = GameState.get_progress(selected_id)
@@ -153,15 +189,17 @@ func _refresh_slots() -> void:
 		if p.equipment.has(slot):
 			var item: GearItem = p.equipment[slot]
 			b.self_modulate = RARITY_COLORS[item.rarity]
-			b.mouse_entered.connect(_show_detail.bind(item.describe()))
+			_hook_hover(b, item.describe())
 			b.pressed.connect(GameState.unequip_slot.bind(selected_id, slot))
 		else:
 			b.self_modulate = Color(1, 1, 1, 0.4)
-			b.mouse_entered.connect(_show_detail.bind("Empty %s slot" % GearItem.SLOT_NAMES[slot]))
+			_hook_hover(b, "Empty %s slot" % GearItem.SLOT_NAMES[slot])
 		gear_slots.add_child(b)
 
 
 func _refresh_inventory() -> void:
+	_hide_detail()
+	
 	for c in inventory_grid.get_children():
 		c.queue_free()
 	for item in GameState.inventory:
@@ -170,10 +208,171 @@ func _refresh_inventory() -> void:
 		b.text = SLOT_SHORT[item.slot]
 		b.self_modulate = RARITY_COLORS[item.rarity]
 		b.disabled = not GameState.can_equip(selected_id, item)
-		b.mouse_entered.connect(_show_detail.bind(item.describe()))
+		_hook_hover(b, item.describe())
 		b.pressed.connect(GameState.equip_item.bind(selected_id, item))
 		inventory_grid.add_child(b)
 
 
-func _show_detail(text: String) -> void:
+func set_mode(m: Mode) -> void:
+	mode = m
+	var skills: bool = m == Mode.SKILLS
+	stats_label.visible = not skills
+	inventory_scroll.visible = not skills
+	skill_list.visible = skills
+	skill_view.visible = skills
+	_hide_detail()
+	if skills:
+		_refresh_skills()
+
+
+func _selected_hero_data() -> HeroData:
+	return GameState.hero_db.get(selected_id)
+
+
+func _refresh_skills() -> void:
+	_clear(skill_list)
+	var hd: HeroData = _selected_hero_data()
+	if hd == null:
+		return
+	_add_skill_row("basic", "ATK", "BASIC")
+	for a in hd.abilities:
+		var rank: int = GameState.get_progress(selected_id).get_ability_level(a.id)
+		var tag: String = "ULT" if a.slot == AbilityData.Slot.ULT else "SKL"
+		_add_skill_row(a.id, "%s R%d" % [tag, rank], a.display_name)
+	_refresh_skill_view()
+
+
+func _add_skill_row(id: StringName, label: String, tooltip: String) -> void:
+	var b := Button.new()
+	b.text = label
+	b.focus_mode = Control.FOCUS_NONE
+	b.toggle_mode = true
+	b.button_pressed = (id == selected_skill)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.pressed.connect(func():
+		selected_skill = id
+		_refresh_skills())
+	skill_list.add_child(b)
+
+
+func _refresh_skill_view() -> void:
+	_clear(augment_list)
+	var hd: HeroData = _selected_hero_data()
+	var hero := _find_hero(selected_id)
+	if hd == null or hero == null:
+		return
+
+	if selected_skill == &"basic":
+		skill_title.text = "BASIC ATTACK"
+		skill_desc.text = "DMG %d  SPD %.2f\nCRIT %d%% x%.2f\nScales with level and gear." % [
+			roundi(hero.attack_damage), hero.attack_speed,
+			roundi(hero.crit_chance * 100.0), hero.crit_damage]
+		upgrade_button.hide()
+		return
+
+	var data: AbilityData = null
+	var state: AbilityState = null
+	for s in hero.abilities:
+		if s.data.id == selected_skill:
+			data = s.data
+			state = s
+	if data == null:
+		return
+
+	var p: HeroProgress = GameState.get_progress(selected_id)
+	var rank: int = p.get_ability_level(data.id)
+	skill_title.text = "%s  R%d/%d" % [data.display_name.to_upper(), rank, data.max_level]
+	skill_desc.text = data.describe(state.params)
+
+	upgrade_button.show()
+	var cost: float = GameState.ability_rank_cost(selected_id, data.id)
+	upgrade_button.text = "MAX" if rank >= data.max_level else "RANK UP (%d)" % int(cost)
+	upgrade_button.disabled = rank >= data.max_level or GameState.currency < cost
+
+	var chosen: Array = p.augments.get(data.id, [])
+	for aug in data.augments:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var blocked: bool = false
+		for other in data.augments:
+			if aug.group != &"" and other != aug and other.group == aug.group and chosen.has(other.id):
+				blocked = true
+		if chosen.has(aug.id):
+			b.text = "* " + aug.display_name
+			_style_slot(b, RARITY_COLORS[4])
+		elif rank < aug.required_level:
+			b.text = "R%d: ???" % aug.required_level
+			b.disabled = true
+		else:
+			b.text = aug.display_name
+			b.disabled = blocked
+		if not b.disabled and not chosen.has(aug.id):
+			b.pressed.connect(func(): GameState.choose_augment(selected_id, data, aug))
+		_hook_hover(b, aug.description)
+		augment_list.add_child(b)
+
+
+func _on_upgrade_pressed() -> void:
+	var data: AbilityData = null
+	for a in _selected_hero_data().abilities:
+		if a.id == selected_skill:
+			data = a
+	if data != null:
+		GameState.upgrade_ability(selected_id, data)
+
+
+func _clear(container: Node) -> void:
+	for c in container.get_children():
+		container.remove_child(c)
+		c.queue_free()
+
+
+func _box(bg: Color, border: Color, margin: int = 1) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(0)
+	sb.anti_aliasing = false
+	sb.set_content_margin_all(margin)
+	return sb
+
+
+func _style_slot(b: Button, border: Color, dim: bool = false) -> void:
+	var bg: Color = BG_DARK if dim else BG_BUTTON
+	b.add_theme_stylebox_override("normal", _box(bg, border))
+	b.add_theme_stylebox_override("hover", _box(BG_HOVER, border.lightened(0.3)))
+	b.add_theme_stylebox_override("pressed", _box(BG_DARK, border))
+	b.add_theme_stylebox_override("disabled", _box(BG_DARK, border.darkened(0.6)))
+
+
+func _update_toggle_icon() -> void:
+	toggle_button.text = "-" if _open else "+"
+
+
+func _show_detail(anchor: Control, text: String) -> void:
 	detail_label.text = text
+	detail_popup.reset_size()
+	detail_popup.show()
+	
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var r: Rect2 = anchor.get_global_rect()
+	var sz: Vector2 = detail_popup.get_combined_minimum_size()
+	
+	# Below the slot if it fits, otherwise above, so the hovered slot is never covered
+	var pos := Vector2(r.position.x, r.end.y + 2.0)
+	if pos.y + sz.y > view.y:
+		pos.y = r.position.y - sz.y - 2.0
+	pos.x = clampf(pos.x, 0.0, view.x - sz.x)
+	pos.y = maxf(pos.y, 0.0)
+	detail_popup.position = pos
+
+
+func _hide_detail() -> void:
+	detail_popup.hide()
+
+
+func _hook_hover(b: Button, text: String) -> void:
+	b.mouse_entered.connect(_show_detail.bind(b, text))
+	b.mouse_exited.connect(_hide_detail)

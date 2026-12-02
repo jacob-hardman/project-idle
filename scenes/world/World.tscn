@@ -1,7 +1,7 @@
 [gd_scene load_steps=11 format=4 uid="uid://c0a3lo7e4clk3"]
 
 [ext_resource type="Script" uid="uid://b4qdd6iegyotu" path="res://scenes/world/world.gd" id="1_1oml7"]
-[ext_resource type="Texture2D" uid="uid://ckyyem7ioj8xj" path="res://art/tilemaps/castle-02.png" id="2_6eebf"]
+[ext_resource type="Texture2D" uid="uid://ckyyem7ioj8xj" path="res://assets/art/tilemaps/castle-02.png" id="2_6eebf"]
 [ext_resource type="PackedScene" uid="uid://bx15iddev4kem" path="res://scenes/enemy/Enemy.tscn" id="2_gbddb"]
 [ext_resource type="PackedScene" uid="uid://fry5j6qxumsy" path="res://scenes/hero/Hero.tscn" id="3_6eebf"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="4_i1jm3"]
@@ -790,10 +790,10 @@ tile_set = SubResource("TileSet_252at")
 [node name="Heroes" type="Node2D" parent="."]
 
 [node name="HeroAnchor" type="Marker2D" parent="."]
-position = Vector2(136, 240)
+position = Vector2(136, 241)
 
 [node name="EnemyAnchor" type="Marker2D" parent="."]
-position = Vector2(336, 232)
+position = Vector2(336, 234)
 
 [node name="Projectiles" type="Node2D" parent="." groups=["projectile_layer"]]
 z_index = 5
