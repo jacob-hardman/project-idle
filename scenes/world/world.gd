@@ -1,6 +1,7 @@
 extends Node2D
 
 signal stage_cleared
+signal stage_progress(killed: int, total: int)
 
 @export var scroll_speed: float = 135.0
 @export var chunk_width: float = 320.0
@@ -21,6 +22,8 @@ var _spawned: int = 0
 var _alive: int = 0
 var _spawn_timer: float = 0.0
 var _stage_active: bool = false
+var _wiping: bool = false
+var _killed: int = 0
 
 
 func _ready() -> void:
@@ -31,6 +34,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _wiping:
+		return
+	
 	_update_combat_state()
 	_update_spawner(delta)     # runs even during fights, so enemies can pile up
 	if not GameState.is_scrolling:
@@ -77,6 +83,7 @@ func _spawn_party() -> void:
 		hero.slot_x = slot_pos.x
 		hero.position = slot_pos
 		hero.z_index = count - i
+		hero.died.connect(_on_hero_died)
 		heroes.add_child(hero)
 
 
@@ -89,11 +96,13 @@ func start_stage(data: StageData) -> void:
 	_alive = 0
 	_spawn_timer = data.first_spawn_delay
 	_stage_active = true
+	_killed = 0
+	stage_progress.emit(0, data.enemy_count)
 
 
 func _on_stage_cleared() -> void:
-	GameState.advance_stage()
-	await get_tree().create_timer(1.5).timeout   # breather between stages
+	GameState.complete_stage()
+	await get_tree().create_timer(1.5).timeout
 	start_stage(GameState.get_stage_data())
 
 
@@ -135,3 +144,29 @@ func _spawn_enemy() -> void:
 
 func _on_enemy_died(_enemy: Enemy) -> void:
 	_alive -= 1
+	_killed += 1
+	stage_progress.emit(_killed, stage_data.enemy_count)
+
+
+func _on_hero_died(_hero: Hero) -> void:
+	if _wiping:
+		return
+	for n in get_tree().get_nodes_in_group("heroes"):
+		var h := n as Hero
+		if h != null and not h.is_dead:
+			return   # someone is still standing
+	_on_party_wiped()
+
+
+func _on_party_wiped() -> void:
+	_wiping = true
+	_stage_active = false            # stop spawning
+	GameState.in_combat = false
+	GameState.is_scrolling = false   # freeze the ground while the party is down
+	
+	await get_tree().create_timer(2.0).timeout
+	
+	_spawn_party()
+	GameState.fall_back()
+	start_stage(GameState.get_stage_data())
+	_wiping = false

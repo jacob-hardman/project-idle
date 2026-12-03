@@ -31,6 +31,11 @@ func save_game() -> void:
 		"party": GameState.party.map(func(h: HeroData): return str(h.id)),
 		"progress": progress_data,
 		"inventory": inv,
+		"chapter": GameState.chapter,
+		"stage": GameState.stage,
+		"best_chapter": GameState.best_chapter,
+		"best_stage": GameState.best_stage,
+		"auto_advance": GameState.auto_advance,
 	}
 	
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -60,6 +65,12 @@ func load_game() -> void:
 	GameState.inventory.clear()
 	for d in data.get("inventory", []):
 		GameState.inventory.append(GearItem.from_dict(d))
+	
+	GameState.chapter = maxi(1, int(data.get("chapter", 1)))
+	GameState.stage = clampi(int(data.get("stage", 1)), 1, GameState.STAGES_PER_CHAPTER)
+	GameState.best_chapter = maxi(1, int(data.get("best_chapter", GameState.chapter)))
+	GameState.best_stage = clampi(int(data.get("best_stage", GameState.stage)), 1, GameState.STAGES_PER_CHAPTER)
+	GameState.auto_advance = bool(data.get("auto_advance", true))
 	
 	# Roster and party are saved as ids, then looked up
 	var roster: Array[HeroData] = _ids_to_heroes(data.get("roster", []))

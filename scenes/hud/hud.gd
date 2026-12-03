@@ -37,12 +37,17 @@ const BG_HOVER := Color("41496b")
 @onready var skill_desc: Label = %SkillDesc
 @onready var upgrade_button: Button = %UpgradeButton
 @onready var augment_list: VBoxContainer = %CapstoneList
+@onready var stage_label: Label = %StageLabel
+@onready var push_button: Button = %PushButton
 
 var mode: Mode = Mode.STATS
 var selected_skill: StringName = &"basic"
 var selected_id: StringName = &""
 var _px: int = 0
 var _open: bool = true
+var _killed: int = 0
+var _total: int = 0
+
 
 func _ready() -> void:
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
@@ -53,6 +58,14 @@ func _ready() -> void:
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	stats_tab.button_pressed = true
 	set_mode(Mode.STATS)
+	push_button.focus_mode = Control.FOCUS_NONE
+	push_button.pressed.connect(GameState.resume_push)
+	GameState.stage_changed.connect(_refresh_stage)
+	world.stage_progress.connect(func(k: int, t: int):
+		_killed = k
+		_total = t
+		_refresh_stage())
+	_refresh_stage()
 	
 	GameState.party_changed.connect(_rebuild_tabs)
 	
@@ -91,6 +104,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		var weapon_stat: StatBlock.Stat = [StatBlock.Stat.STRENGTH,
 			StatBlock.Stat.INTELLIGENCE, StatBlock.Stat.AGILITY].pick_random()
 		GameState.add_to_inventory(GearItem.roll(slot, rarity, 1, weapon_stat))
+
+
+func _refresh_stage() -> void:
+	var text := "%d-%d" % [GameState.chapter, GameState.stage]
+	if GameState.is_boss_stage():
+		text += " BOSS"
+	if not GameState.auto_advance:
+		text += " FARM"
+	if _total > 0:
+		text += "  %d/%d" % [_killed, _total]
+	stage_label.text = text
+	push_button.visible = not GameState.auto_advance
 
 
 func _rebuild_tabs() -> void:

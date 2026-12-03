@@ -4,6 +4,7 @@ signal currency_changed(new_amount: float)
 signal party_changed
 signal progress_changed(hero_id: StringName)
 signal inventory_changed
+signal stage_changed
 
 const MAX_PARTY_SIZE := 4
 const STAGES_PER_CHAPTER := 10
@@ -19,12 +20,15 @@ var progress: Dictionary = {}                # StringName -> HeroProgress
 var inventory: Array[GearItem] = []
 var chapter: int = 1
 var stage: int = 1
+var best_chapter: int = 1    # furthest stage reached
+var best_stage: int = 1
+var auto_advance: bool = true
 
 
 func _ready() -> void:
 	_load_hero_db()
 	print("hero_db keys: ", hero_db.keys())
-	var ids: Array[StringName] = [&"warrior", &"archer", &"mage", &"warrior"]
+	var ids: Array[StringName] = [&"warrior", &"mage"]
 	roster.clear()
 	for id in ids:
 		if hero_db.has(id):
@@ -165,3 +169,34 @@ func advance_stage() -> void:
 	if stage > STAGES_PER_CHAPTER:
 		stage = 1
 		chapter += 1
+
+
+func stage_index(c: int, s: int) -> int:
+	return (c - 1) * STAGES_PER_CHAPTER + s
+
+
+func is_boss_stage() -> bool:
+	return stage == STAGES_PER_CHAPTER
+
+
+func complete_stage() -> void:
+	if auto_advance:
+		advance_stage()
+	if stage_index(chapter, stage) > stage_index(best_chapter, best_stage):
+		best_chapter = chapter
+		best_stage = stage
+	stage_changed.emit()
+
+
+# Called on a party wipe. Never leaves the current chapter.
+func fall_back() -> void:
+	if auto_advance and stage > 1:
+		stage -= 1
+		auto_advance = false
+	stage_changed.emit()
+
+
+# Resume pushing: the next clear advances again.
+func resume_push() -> void:
+	auto_advance = true
+	stage_changed.emit()

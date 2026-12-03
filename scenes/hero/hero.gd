@@ -1,6 +1,8 @@
 class_name Hero
 extends Combatant
 
+signal died(hero: Hero)
+
 # Must stay below the world's scroll_speed so returning heroes still look like they move forward.
 const RETURN_SPEED := 40.0
 
@@ -70,7 +72,31 @@ func _process(delta: float) -> void:
 
 
 func _die() -> void:
-	pass   # TODO: downed / revive logic
+	is_dead = true
+	target = null
+	target_in_range = false
+	_attack_buffs.clear()
+	sprite.self_modulate = Color.WHITE   # clear any burn tint
+	
+	var fade_time: float = 0.6
+	if sprite.sprite_frames.has_animation(&"death"):
+		sprite.sprite_frames.set_animation_loop(&"death", false)
+		sprite.play(&"death")            # holds on the last frame
+		var speed: float = sprite.sprite_frames.get_animation_speed(&"death")
+		if speed > 0.0:
+			var anim_time: float = float(sprite.sprite_frames.get_frame_count(&"death")) / speed
+			fade_time = maxf(fade_time, anim_time)
+	else:
+		sprite.play(&"idle")
+		sprite.pause()
+	
+	# Let the death animation play for the first half, then fade out completely
+	var tween: Tween = create_tween()
+	tween.tween_interval(fade_time * 0.5)
+	tween.tween_property(sprite, "modulate:a", 0.0, fade_time * 0.5)
+	tween.tween_callback(hide)
+	
+	died.emit(self)
 
 
 func apply_progression() -> void:

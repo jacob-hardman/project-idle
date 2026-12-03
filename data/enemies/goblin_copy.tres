@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3 uid="uid://de3ldl4cqyofa"]
+
+[ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_xyhjo"]
+[ext_resource type="Texture2D" uid="uid://dofwl0vskvov3" path="res://assets/art/sprites/heros/knight/attack/knight-attack1.png" id="2_tbtjj"]
+[ext_resource type="Texture2D" uid="uid://bty1xhdpp5a8b" path="res://assets/art/sprites/heros/knight/attack/knight-attack2.png" id="3_qjh7w"]
+[ext_resource type="Texture2D" uid="uid://p70p53sccmmw" path="res://assets/art/sprites/heros/knight/attack/knight-attack3.png" id="4_7pfj8"]
+[ext_resource type="Texture2D" uid="uid://bls1egmsxdyg5" path="res://assets/art/sprites/heros/knight/attack/knight-attack4.png" id="5_64l8o"]
+[ext_resource type="Texture2D" uid="uid://cdyf1g7fay864" path="res://assets/art/sprites/heros/knight/attack/knight-attack5.png" id="6_rwgpt"]
+[ext_resource type="Texture2D" uid="uid://02plh3wxl7oi" path="res://assets/art/sprites/heros/knight/attack/knight-attack6.png" id="7_532k4"]
+[ext_resource type="Texture2D" uid="uid://3ftohbn1xr5b" path="res://assets/art/sprites/heros/knight/knight-idle-pose.png" id="8_oanip"]
+[ext_resource type="Texture2D" uid="uid://bhhcja2vth8sm" path="res://assets/art/sprites/heros/knight/run/knight-run1.png" id="9_weelw"]
+[ext_resource type="Texture2D" uid="uid://cf1smhi0r8ota" path="res://assets/art/sprites/heros/knight/run/knight-run2.png" id="10_il1uw"]
+[ext_resource type="Texture2D" uid="uid://dqctsvr3bwkqx" path="res://assets/art/sprites/heros/knight/run/knight-run3.png" id="11_5248e"]
+[ext_resource type="Texture2D" uid="uid://bdvqknvi4ryo4" path="res://assets/art/sprites/heros/knight/run/knight-run4.png" id="12_vo8kr"]
+[ext_resource type="Texture2D" uid="uid://pp0r0n7t7bs0" path="res://assets/art/sprites/heros/knight/run/knight-run5.png" id="13_sqgmt"]
+[ext_resource type="Texture2D" uid="uid://dg6qbwev6fpu8" path="res://assets/art/sprites/heros/knight/run/knight-run6.png" id="14_lql2v"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_3jhyh"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_tbtjj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_qjh7w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_7pfj8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_64l8o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_rwgpt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_532k4")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_oanip")
+}],
+"loop": true,
+"name": &"death",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_oanip")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_weelw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_il1uw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_5248e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_vo8kr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_sqgmt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_lql2v")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+}]
+
+[resource]
+script = ExtResource("1_xyhjo")
+id = &"goblin"
+display_name = "Goblin"
+sprite_frames = SubResource("SpriteFrames_3jhyh")
+faces_right = true
+attack_range = 60.0
+attack_cooldown = 1.5
+move_speed = 20.0
+reward = 5.0
+is_ranged = false
+stop_distance = 40.0
+body_radius = 16.0
+hit_frame = 3
+queue_gap = 10.0
+health = 80.0
+attack = 5.0
+defense = 0.0
+crit_chance = 0.05
+crit_damage = 1.5
+attack_speed = 1.0
+strength = 0.0
+intelligence = 0.0
+agility = 0.0
+projectile_speed = 260.0
+muzzle_offset = Vector2(10, -20)
+metadata/_custom_type_script = "uid://dviywmo1xcsc1"

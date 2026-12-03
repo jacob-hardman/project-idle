@@ -21,12 +21,12 @@ border_width_bottom = 1
 border_color = Color(0.580392, 0.627451, 0.815686, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3aif0"]
-bg_color = Color(0.2, 0.235294, 0.341176, 1)
+bg_color = Color(0.619608, 0.227451, 0.14902, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.360784, 0.396078, 0.564706, 1)
+border_color = Color(1, 0.690196, 0.631373, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7m738"]
 bg_color = Color(0.101961, 0.109804, 0.172549, 1)
@@ -44,24 +44,24 @@ content_margin_left = 3.0
 content_margin_top = 3.0
 content_margin_right = 3.0
 content_margin_bottom = 3.0
-bg_color = Color(0.14902, 0.168627, 0.266667, 1)
+bg_color = Color(0.270588, 0.0980392, 0.0666667, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.360784, 0.396078, 0.564706, 1)
+border_color = Color(0.619608, 0.227451, 0.14902, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pwjpm"]
 content_margin_left = 3.0
 content_margin_top = 3.0
 content_margin_right = 3.0
 content_margin_bottom = 3.0
-bg_color = Color(0.14902, 0.168627, 0.266667, 1)
+bg_color = Color(0.270588, 0.0980392, 0.0666667, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.360784, 0.396078, 0.564706, 1)
+border_color = Color(0.619608, 0.227451, 0.14902, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m8y1l"]
 bg_color = Color(0.360784, 0.396078, 0.564706, 1)
