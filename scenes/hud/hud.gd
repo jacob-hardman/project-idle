@@ -242,7 +242,7 @@ func _refresh_skills() -> void:
 	_refresh_skill_view()
 
 
-func _add_skill_row(id: StringName, label: String, tooltip: String) -> void:
+func _add_skill_row(id: StringName, label: String, _tooltip: String) -> void:
 	var b := Button.new()
 	b.text = label
 	b.focus_mode = Control.FOCUS_NONE

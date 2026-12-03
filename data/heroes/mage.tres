@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="HeroData" load_steps=19 format=3 uid="uid://c0ua3t7iona3i"]
+
+[ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_kkco4"]
+[ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_gdagi"]
+[ext_resource type="PackedScene" uid="uid://bnrss7mkynd50" path="res://scenes/projectile/MageBasic.tscn" id="2_h2stu"]
+[ext_resource type="Texture2D" uid="uid://0ys8anylkqq0" path="res://assets/art/sprites/heros/mage/attack/mage-attack1.png" id="3_gar6n"]
+[ext_resource type="Texture2D" uid="uid://uhvu246eyiw4" path="res://assets/art/sprites/heros/mage/idle/mage-idle1.png" id="3_ij7mj"]
+[ext_resource type="Texture2D" uid="uid://cqnwurtjtbrp2" path="res://assets/art/sprites/heros/mage/idle/mage-idle2.png" id="4_duldw"]
+[ext_resource type="Texture2D" uid="uid://pxinkajfjro0" path="res://assets/art/sprites/heros/mage/attack/mage-attack2.png" id="4_h2stu"]
+[ext_resource type="Texture2D" uid="uid://bsdym03elw8od" path="res://assets/art/sprites/heros/mage/attack/mage-attack3.png" id="5_04y1t"]
+[ext_resource type="Texture2D" uid="uid://bjtjqqyny5xak" path="res://assets/art/sprites/heros/mage/run/mage-run1.png" id="5_byjel"]
+[ext_resource type="Texture2D" uid="uid://c4uh5ugxcalwt" path="res://assets/art/sprites/heros/mage/run/mage-run2.png" id="6_kxq5p"]
+[ext_resource type="Texture2D" uid="uid://d2p6b12y1nh0l" path="res://assets/art/sprites/heros/mage/attack/mage-attack4.png" id="6_pwbj7"]
+[ext_resource type="Texture2D" uid="uid://bd374k11444cu" path="res://assets/art/sprites/heros/mage/run/mage-run3.png" id="7_d18nk"]
+[ext_resource type="Texture2D" uid="uid://dx32uwikjw8pk" path="res://assets/art/sprites/heros/mage/attack/mage-attack5.png" id="7_hfpi5"]
+[ext_resource type="Texture2D" uid="uid://crdiq54ajyj55" path="res://assets/art/sprites/heros/mage/run/mage-run4.png" id="8_4rtry"]
+[ext_resource type="Texture2D" uid="uid://dl5tejaxrh7d2" path="res://assets/art/sprites/heros/mage/attack/mage-attack6.png" id="8_d0ct0"]
+[ext_resource type="Texture2D" uid="uid://cvsdualkl7iud" path="res://assets/art/sprites/heros/mage/run/mage-run5.png" id="9_gar6n"]
+[ext_resource type="Texture2D" uid="uid://bgr38n8gq3pe2" path="res://assets/art/sprites/heros/mage/run/mage-run6.png" id="10_h2stu"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_04y1t"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_gar6n")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_h2stu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_04y1t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_pwbj7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_hfpi5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_d0ct0")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ij7mj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_duldw")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ij7mj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_duldw")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_byjel")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_kxq5p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_d18nk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_4rtry")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_gar6n")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_h2stu")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+}]
+
+[resource]
+script = ExtResource("2_gdagi")
+id = &"mage"
+display_name = "Mage"
+sprite_frames = SubResource("SpriteFrames_04y1t")
+health_per_level = 8.0
+defense_per_level = 0.5
+primary_per_level = 2.0
+primary_stat = 7
+abilities = Array[ExtResource("1_kkco4")]([])
+attack_range = 160.0
+attack_cooldown = 1.0
+is_ranged = true
+stop_distance = 18.0
+move_speed = 60.0
+body_radius = 10.0
+hit_frame = 4
+health = 30.0
+attack = 5.0
+defense = 0.0
+crit_chance = 0.05
+crit_damage = 1.5
+attack_speed = 1.0
+strength = 0.0
+intelligence = 0.0
+agility = 0.0
+projectile_scene = ExtResource("2_h2stu")
+projectile_speed = 260.0
+muzzle_offset = Vector2(10, 4)
+metadata/_custom_type_script = "uid://cfhoxc6urm0k3"

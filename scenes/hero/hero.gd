@@ -8,6 +8,8 @@ const RETURN_SPEED := 40.0
 
 var slot_x: float   # formation position, set by World
 var progress: HeroProgress
+var leash: float
+
 
 func _ready() -> void:
 	if data == null:
@@ -37,7 +39,7 @@ func _ready() -> void:
 	base_attack_cooldown = data.attack_cooldown
 	apply_progression()
 	health = max_health
-	
+	leash = data.leash
 	attack_range = data.attack_range
 	move_speed = data.move_speed
 	stop_distance = data.stop_distance
@@ -93,3 +95,13 @@ func apply_progression() -> void:
 func _on_progress_changed(id: StringName) -> void:
 	if id == data.id:
 		apply_progression()
+
+
+func _step_forward(delta: float) -> bool:
+	var max_x: float = slot_x + leash
+	if global_position.x >= max_x:
+		return false
+	var old_x: float = global_position.x
+	var moved: bool = super._step_forward(delta)
+	global_position.x = minf(global_position.x, max_x)   # never overshoot the leash
+	return moved and global_position.x > old_x

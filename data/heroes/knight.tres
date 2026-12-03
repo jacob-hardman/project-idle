@@ -109,4 +109,6 @@ attack_speed = 1.0
 strength = 10.0
 intelligence = 0.0
 agility = 0.0
+projectile_speed = 260.0
+muzzle_offset = Vector2(10, -20)
 metadata/_custom_type_script = "uid://cfhoxc6urm0k3"

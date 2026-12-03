@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3 uid="uid://bnrss7mkynd50"]
+
+[ext_resource type="Script" uid="uid://buxcx4hd5lrqo" path="res://scenes/projectile/projectile.gd" id="1_dmtlu"]
+[ext_resource type="Texture2D" uid="uid://cjldnchy2ojql" path="res://assets/art/sprites/heros/mage/attack/mage-projectile.png" id="2_dmtlu"]
+
+[node name="Projectile" type="Node2D"]
+script = ExtResource("1_dmtlu")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_dmtlu")

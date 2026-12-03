@@ -23,3 +23,4 @@ extends CombatantData
 @export var move_speed: float = 60.0
 @export var body_radius: float = 10.0
 @export var hit_frame: int = 2
+@export var leash: float = 80.0   # max px a hero will advance from their formation slot

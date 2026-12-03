@@ -24,7 +24,7 @@ var stage: int = 1
 func _ready() -> void:
 	_load_hero_db()
 	print("hero_db keys: ", hero_db.keys())
-	var ids: Array[StringName] = [&"archer"]
+	var ids: Array[StringName] = [&"warrior", &"archer", &"mage", &"warrior"]
 	roster.clear()
 	for id in ids:
 		if hero_db.has(id):

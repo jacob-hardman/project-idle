@@ -52,5 +52,5 @@ func cast(caster: Combatant, p: Dictionary) -> void:
 			await caster.get_tree().create_timer(interval).timeout
 
 
-func describe(p: Dictionary) -> String:
+func describe(_p: Dictionary) -> String:
 	return "Arrows rain down on every enemy on screen."
