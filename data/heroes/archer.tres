@@ -107,6 +107,7 @@ stop_distance = 18.0
 move_speed = 60.0
 body_radius = 10.0
 hit_frame = 4
+leash = 80.0
 health = 30.0
 attack = 5.0
 defense = 0.0

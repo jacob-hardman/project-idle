@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="HeroData" load_steps=18 format=3 uid="uid://c4r7x6c5najy4"]
+
+[ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_n7vcb"]
+[ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_1gmxv"]
+[ext_resource type="Texture2D" uid="uid://5cexmxydqyan" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack1.png" id="3_yr35r"]
+[ext_resource type="Texture2D" uid="uid://bh2lrph4udr8b" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack2.png" id="4_pbpnm"]
+[ext_resource type="Texture2D" uid="uid://cnik1ysy1qme7" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack3.png" id="5_51j0r"]
+[ext_resource type="Texture2D" uid="uid://birt0on0gys55" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack4.png" id="6_1vfrw"]
+[ext_resource type="Texture2D" uid="uid://dj1i6yeckoyfa" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack5.png" id="7_grsaw"]
+[ext_resource type="Texture2D" uid="uid://8l4d0nphtr40" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack6.png" id="8_7xbko"]
+[ext_resource type="Texture2D" uid="uid://crnn4oh2mdaew" path="res://assets/art/sprites/heros/cleric/idle/cleric-idle1.png" id="9_4p2od"]
+[ext_resource type="Texture2D" uid="uid://6yd7cb0vi7s2" path="res://assets/art/sprites/heros/cleric/idle/cleric-idle2.png" id="10_1rdmi"]
+[ext_resource type="Texture2D" uid="uid://dyeyvc403o5pa" path="res://assets/art/sprites/heros/cleric/run/cleric-run1.png" id="11_358pe"]
+[ext_resource type="Texture2D" uid="uid://cmsb2vekvopyn" path="res://assets/art/sprites/heros/cleric/run/cleric-run2.png" id="12_5bs3l"]
+[ext_resource type="Texture2D" uid="uid://bi2m7cqxkfyfq" path="res://assets/art/sprites/heros/cleric/run/cleric-run3.png" id="13_om8a7"]
+[ext_resource type="Texture2D" uid="uid://2jiab64gm23o" path="res://assets/art/sprites/heros/cleric/run/cleric-run4.png" id="14_hipkh"]
+[ext_resource type="Texture2D" uid="uid://dj5i1bnnqyi3n" path="res://assets/art/sprites/heros/cleric/run/cleric-run5.png" id="15_u47qy"]
+[ext_resource type="Texture2D" uid="uid://cjfrlw8sqnski" path="res://assets/art/sprites/heros/cleric/run/cleric-run6.png" id="16_3cya2"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_8y0cu"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_yr35r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_pbpnm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_51j0r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_1vfrw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_grsaw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_7xbko")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_4p2od")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_1rdmi")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_4p2od")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_1rdmi")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_358pe")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_5bs3l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_om8a7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_hipkh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_u47qy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_3cya2")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+}]
+
+[resource]
+script = ExtResource("2_1gmxv")
+id = &"cleric"
+display_name = "Cleric"
+sprite_frames = SubResource("SpriteFrames_8y0cu")
+health_per_level = 8.0
+defense_per_level = 0.5
+primary_per_level = 2.0
+primary_stat = 7
+abilities = Array[ExtResource("1_n7vcb")]([])
+attack_range = 60.0
+attack_cooldown = 1.0
+is_ranged = false
+stop_distance = 18.0
+move_speed = 60.0
+body_radius = 10.0
+hit_frame = 4
+leash = 80.0
+health = 30.0
+attack = 5.0
+defense = 0.0
+crit_chance = 0.05
+crit_damage = 1.5
+attack_speed = 1.0
+strength = 0.0
+intelligence = 5.0
+agility = 0.0
+projectile_speed = 260.0
+muzzle_offset = Vector2(10, -20)
+metadata/_custom_type_script = "uid://cfhoxc6urm0k3"
