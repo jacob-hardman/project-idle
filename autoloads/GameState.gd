@@ -28,7 +28,7 @@ var auto_advance: bool = true
 func _ready() -> void:
 	_load_hero_db()
 	print("hero_db keys: ", hero_db.keys())
-	var ids: Array[StringName] = [&"warrior", &"cleric", &"mage", &"archer"]
+	var ids: Array[StringName] = [&"cleric"]
 	roster.clear()
 	for id in ids:
 		if hero_db.has(id):

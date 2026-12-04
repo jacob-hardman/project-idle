@@ -286,7 +286,7 @@ func _refresh_skill_view() -> void:
 	var hero := _find_hero(selected_id)
 	if hd == null or hero == null:
 		return
-
+	
 	if selected_skill == &"basic":
 		skill_title.text = "BASIC ATTACK"
 		skill_desc.text = "DMG %d  SPD %.2f\nCRIT %d%% x%.2f\nScales with level and gear." % [
@@ -294,7 +294,7 @@ func _refresh_skill_view() -> void:
 			roundi(hero.crit_chance * 100.0), hero.crit_damage]
 		upgrade_button.hide()
 		return
-
+	
 	var data: AbilityData = null
 	var state: AbilityState = null
 	for s in hero.abilities:
@@ -303,17 +303,17 @@ func _refresh_skill_view() -> void:
 			state = s
 	if data == null:
 		return
-
+	
 	var p: HeroProgress = GameState.get_progress(selected_id)
 	var rank: int = p.get_ability_level(data.id)
 	skill_title.text = "%s  R%d/%d" % [data.display_name.to_upper(), rank, data.max_level]
 	skill_desc.text = data.describe(state.params)
-
+	
 	upgrade_button.show()
 	var cost: float = GameState.ability_rank_cost(selected_id, data.id)
 	upgrade_button.text = "MAX" if rank >= data.max_level else "RANK UP (%d)" % int(cost)
 	upgrade_button.disabled = rank >= data.max_level or GameState.currency < cost
-
+	
 	var chosen: Array = p.augments.get(data.id, [])
 	for aug in data.augments:
 		var b := Button.new()
