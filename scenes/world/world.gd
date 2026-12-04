@@ -28,6 +28,7 @@ var _killed: int = 0
 
 func _ready() -> void:
 	GameState.party_changed.connect(_spawn_party)
+	GameState.party_changed.connect(_sync_party)
 	_spawn_party()
 	stage_cleared.connect(_on_stage_cleared)
 	start_stage(GameState.get_stage_data())
@@ -69,6 +70,16 @@ func _update_combat_state() -> void:
 	GameState.is_scrolling = not fighting
 
 
+func _make_hero(hd: HeroData, pos: Vector2) -> Hero:
+	var hero: Hero = hero_scene.instantiate()
+	hero.data = hd
+	hero.slot_x = pos.x
+	hero.position = pos
+	hero.died.connect(_on_hero_died)
+	heroes.add_child(hero)
+	return hero
+
+
 func _spawn_party() -> void:
 	for child in heroes.get_children():
 		heroes.remove_child(child)
@@ -85,6 +96,35 @@ func _spawn_party() -> void:
 		hero.z_index = count - i
 		hero.died.connect(_on_hero_died)
 		heroes.add_child(hero)
+
+
+func _sync_party() -> void:
+	if _wiping:
+		return   # the wipe respawn rebuilds from GameState.party anyway
+	
+	var wanted: Array[HeroData] = GameState.party
+	var existing: Dictionary = {}
+	for child in heroes.get_children():
+		var h := child as Hero
+		if h == null:
+			continue
+		if wanted.has(h.data):
+			existing[h.data.id] = h
+		else:
+			heroes.remove_child(h)   # leaves the groups immediately
+			h.queue_free()
+	
+	var count: int = wanted.size()
+	for i in count:
+		var hd: HeroData = wanted[i]
+		var slot_pos: Vector2 = hero_anchor.position + Vector2(-i * slot_spacing, 0.0)
+		var hero: Hero = existing.get(hd.id)
+		if hero == null:
+			hero = _make_hero(hd, slot_pos)   # new heroes appear in their slot
+		hero.slot_x = slot_pos.x              # existing heroes walk to the new slot
+		hero.z_index = count - i
+	
+	_on_hero_died(null)   # if only dead heroes remain, this triggers the wipe
 
 
 func start_stage(data: StageData) -> void:

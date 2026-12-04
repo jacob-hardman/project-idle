@@ -8,6 +8,7 @@ signal stage_changed
 
 const MAX_PARTY_SIZE := 4
 const STAGES_PER_CHAPTER := 10
+const REMOVE_COOLDOWN := 5.0
 
 var roster: Array[HeroData] = [] # every hero the player owns
 var party: Array[HeroData] = [] # selected heroes, index 0 = front
@@ -23,12 +24,13 @@ var stage: int = 1
 var best_chapter: int = 1    # furthest stage reached
 var best_stage: int = 1
 var auto_advance: bool = true
+var _removed_at: Dictionary = {}
 
 
 func _ready() -> void:
 	_load_hero_db()
 	print("hero_db keys: ", hero_db.keys())
-	var ids: Array[StringName] = [&"cleric"]
+	var ids: Array[StringName] = [&"cleric", &"mage"]
 	roster.clear()
 	for id in ids:
 		if hero_db.has(id):
@@ -40,6 +42,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	add_currency(income_per_second * delta)
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 
 func _load_hero_db() -> void:
@@ -151,6 +157,54 @@ func set_party(new_party: Array[HeroData]) -> void:
 	party_changed.emit()
 
 
+func add_to_party(hd: HeroData, index: int = -1) -> bool:
+	if party.size() >= MAX_PARTY_SIZE or party.has(hd) or not roster.has(hd):
+		return false
+	if readd_cooldown_left(hd) > 0.0:
+		return false
+	if party.size() >= MAX_PARTY_SIZE or party.has(hd) or not roster.has(hd):
+		return false
+	var np: Array[HeroData] = party.duplicate()
+	if index < 0 or index >= np.size():
+		np.append(hd)
+	else:
+		np.insert(index, hd)
+	set_party(np)
+	return true
+
+
+func remove_from_party(hd: HeroData) -> bool:
+	if party.size() <= 1 or not party.has(hd):
+		return false
+	_removed_at[hd.id] = _now()
+	
+	if party.size() <= 1 or not party.has(hd):   # always keep at least one hero
+		return false
+	var np: Array[HeroData] = party.duplicate()
+	np.erase(hd)
+	set_party(np)
+	return true
+
+
+# dir -1 = toward the front (index 0), +1 = toward the back
+func move_in_party(hd: HeroData, dir: int) -> bool:
+	var i: int = party.find(hd)
+	var j: int = i + dir
+	if i < 0 or j < 0 or j >= party.size():
+		return false
+	var np: Array[HeroData] = party.duplicate()
+	np[i] = party[j]
+	np[j] = party[i]
+	set_party(np)
+	return true
+
+
+func unlock_hero(id: StringName) -> void:
+	var hd: HeroData = hero_db.get(id)
+	if hd != null and not roster.has(hd):
+		roster.append(hd)
+
+
 func add_currency(amount: float) -> void:
 	currency += amount
 	currency_changed.emit(currency)
@@ -200,3 +254,9 @@ func fall_back() -> void:
 func resume_push() -> void:
 	auto_advance = true
 	stage_changed.emit()
+
+
+func readd_cooldown_left(hd: HeroData) -> float:
+	if not _removed_at.has(hd.id):
+		return 0.0
+	return maxf(0.0, REMOVE_COOLDOWN - (_now() - float(_removed_at[hd.id])))

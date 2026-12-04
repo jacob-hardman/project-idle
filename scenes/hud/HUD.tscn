@@ -17,9 +17,17 @@ grow_horizontal = 2
 [node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
 
-[node name="HeroTabs" type="HBoxContainer" parent="Panel/VBoxContainer"]
+[node name="TopMenuTab" type="HBoxContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="HeroTabs" type="HBoxContainer" parent="Panel/VBoxContainer/TopMenuTab"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="PartyTab" type="Button" parent="Panel/VBoxContainer/TopMenuTab"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Party"
 
 [node name="Body" type="HBoxContainer" parent="Panel/VBoxContainer"]
 layout_mode = 2
@@ -76,45 +84,80 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/VBoxContainer/Body"]
+[node name="RightColumn" type="VBoxContainer" parent="Panel/VBoxContainer/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="InventoryScroll" type="ScrollContainer" parent="Panel/VBoxContainer/Body/VBoxContainer"]
+[node name="InventoryScroll" type="ScrollContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="InventoryGrid" type="GridContainer" parent="Panel/VBoxContainer/Body/VBoxContainer/InventoryScroll"]
+[node name="InventoryGrid" type="GridContainer" parent="Panel/VBoxContainer/Body/RightColumn/InventoryScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 5
 
-[node name="SkillView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/VBoxContainer"]
+[node name="SkillView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 2
 
-[node name="SkillTitle" type="Label" parent="Panel/VBoxContainer/Body/VBoxContainer/SkillView"]
+[node name="SkillTitle" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillView"]
 unique_name_in_owner = true
 layout_mode = 2
 clip_text = true
 text_overrun_behavior = 4
 
-[node name="SkillDesc" type="Label" parent="Panel/VBoxContainer/Body/VBoxContainer/SkillView"]
+[node name="SkillDesc" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillView"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 2
 
-[node name="UpgradeButton" type="Button" parent="Panel/VBoxContainer/Body/VBoxContainer/SkillView"]
+[node name="UpgradeButton" type="Button" parent="Panel/VBoxContainer/Body/RightColumn/SkillView"]
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 2
 
-[node name="CapstoneList" type="VBoxContainer" parent="Panel/VBoxContainer/Body/VBoxContainer/SkillView"]
+[node name="CapstoneList" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillView"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="PartyView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FormationRow" type="HBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/PartyView"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ActionRow" type="HBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/PartyView"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RemoveButton" type="Button" parent="Panel/VBoxContainer/Body/RightColumn/PartyView/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(15, 0)
+layout_mode = 2
+text = "-"
+
+[node name="MoveBackButton" type="Button" parent="Panel/VBoxContainer/Body/RightColumn/PartyView/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(15, 0)
+layout_mode = 2
+text = "<"
+
+[node name="MoveFrontButton" type="Button" parent="Panel/VBoxContainer/Body/RightColumn/PartyView/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(15, 0)
+layout_mode = 2
+text = ">"
+
+[node name="RosterGrid" type="GridContainer" parent="Panel/VBoxContainer/Body/RightColumn/PartyView"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 5
 
 [node name="ToggleButton" type="Button" parent="."]
 unique_name_in_owner = true
@@ -130,10 +173,10 @@ unique_name_in_owner = true
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -20.0
-offset_top = 3.0
-offset_right = 20.0
-offset_bottom = 19.0
+offset_left = -16.0
+offset_top = 144.0
+offset_right = 24.0
+offset_bottom = 163.0
 grow_horizontal = 2
 mouse_filter = 2
 

@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-enum Mode { STATS, SKILLS }
+enum Mode { STATS, SKILLS, PARTY }
 
 const VIEW_W := 320
 const ACTION_H := 144
@@ -39,6 +39,13 @@ const BG_HOVER := Color("41496b")
 @onready var augment_list: VBoxContainer = %CapstoneList
 @onready var stage_label: Label = %StageLabel
 @onready var push_button: Button = %PushButton
+@onready var party_tab: Button = %PartyTab
+@onready var party_view: VBoxContainer = %PartyView
+@onready var formation_row: HBoxContainer = %FormationRow
+@onready var roster_grid: GridContainer = %RosterGrid
+@onready var move_front_button: Button = %MoveFrontButton
+@onready var move_back_button: Button = %MoveBackButton
+@onready var remove_button: Button = %RemoveButton
 
 var mode: Mode = Mode.STATS
 var selected_skill: StringName = &"basic"
@@ -47,6 +54,7 @@ var _px: int = 0
 var _open: bool = true
 var _killed: int = 0
 var _total: int = 0
+var _cd_timer: Timer
 
 
 func _ready() -> void:
@@ -57,6 +65,10 @@ func _ready() -> void:
 	skills_tab.pressed.connect(set_mode.bind(Mode.SKILLS))
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	stats_tab.button_pressed = true
+	party_tab.pressed.connect(set_mode.bind(Mode.PARTY))
+	move_front_button.pressed.connect(func(): GameState.move_in_party(_selected_hero_data(), -1))
+	move_back_button.pressed.connect(func(): GameState.move_in_party(_selected_hero_data(), 1))
+	remove_button.pressed.connect(func(): GameState.remove_from_party(_selected_hero_data()))
 	set_mode(Mode.STATS)
 	push_button.focus_mode = Control.FOCUS_NONE
 	push_button.pressed.connect(GameState.resume_push)
@@ -75,6 +87,7 @@ func _ready() -> void:
 	GameState.currency_changed.connect(_update_level_button)
 	_rebuild_tabs()
 	_update_toggle_icon()
+	_ready_cooldown_timer()
 	#set_panel_open.call_deferred(true)
 
 
@@ -131,7 +144,10 @@ func _rebuild_tabs() -> void:
 	if not GameState.party.is_empty() \
 			and not GameState.party.any(func(h: HeroData): return h.id == selected_id):
 		selected_id = GameState.party[0].id
+	
 	_refresh_hero.call_deferred()
+	if _cd_timer != null and _cd_timer.is_stopped():
+		_cd_timer.start()
 
 
 func _update_columns() -> void:
@@ -168,6 +184,9 @@ func _refresh_hero() -> void:
 	
 	if mode == Mode.SKILLS:
 		_refresh_skills()
+	
+	if mode == Mode.PARTY:
+		_refresh_party_view()
 
 
 # Connected to currency_changed, which fires every frame, so only touch the button when needed.
@@ -240,18 +259,82 @@ func _refresh_inventory() -> void:
 
 func set_mode(m: Mode) -> void:
 	mode = m
-	var skills: bool = m == Mode.SKILLS
-	stats_label.visible = not skills
-	inventory_scroll.visible = not skills
-	skill_list.visible = skills
-	skill_view.visible = skills
+	stats_label.visible = m == Mode.STATS
+	inventory_scroll.visible = m == Mode.STATS
+	skill_list.visible = m == Mode.SKILLS
+	skill_view.visible = m == Mode.SKILLS
+	party_view.visible = m == Mode.PARTY
 	_hide_detail()
-	if skills:
+	if m == Mode.SKILLS:
 		_refresh_skills()
+	elif m == Mode.PARTY:
+		_refresh_party_view()
 
 
 func _selected_hero_data() -> HeroData:
 	return GameState.hero_db.get(selected_id)
+
+
+func _ready_cooldown_timer() -> void:
+	_cd_timer = Timer.new()
+	_cd_timer.wait_time = 1.0
+	_cd_timer.timeout.connect(_on_cd_tick)
+	add_child(_cd_timer)
+
+
+func _on_cd_tick() -> void:
+	if mode == Mode.PARTY:
+		_refresh_party_view()
+	var any_left := false
+	for hd in GameState.roster:
+		if GameState.readd_cooldown_left(hd) > 0.0:
+			any_left = true
+	if not any_left:
+		_cd_timer.stop()
+
+
+func _refresh_party_view() -> void:
+	_hide_detail()
+	_clear(formation_row)
+	for i in range(GameState.MAX_PARTY_SIZE - 1, -1, -1):
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(26, 26)
+		b.focus_mode = Control.FOCUS_NONE
+		b.toggle_mode = true
+		if i < GameState.party.size():
+			var hd: HeroData = GameState.party[i]
+			b.icon = _portrait_for(hd)
+			b.expand_icon = true
+			b.button_pressed = hd.id == selected_id
+			b.pressed.connect(_select.bind(hd.id))
+			_hook_hover(b, "%d. %s" % [i + 1, hd.display_name])
+		else:
+			b.text = "+"
+			b.disabled = true
+		formation_row.add_child(b)
+	
+	_clear(roster_grid)
+	
+	for hd in GameState.roster:
+		if GameState.party.has(hd):
+			continue
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(26, 26)
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon = _portrait_for(hd)
+		b.expand_icon = true
+		var left: float = GameState.readd_cooldown_left(hd)
+		b.disabled = GameState.party.size() >= GameState.MAX_PARTY_SIZE or left > 0.0
+		if left > 0.0:
+			b.text = str(ceili(left))
+		b.pressed.connect(func(): GameState.add_to_party(hd))
+		_hook_hover(b, hd.display_name)
+		roster_grid.add_child(b)
+	
+	var idx: int = GameState.party.find(_selected_hero_data())
+	move_front_button.disabled = idx <= 0
+	move_back_button.disabled = idx < 0 or idx >= GameState.party.size() - 1
+	remove_button.disabled = GameState.party.size() <= 1
 
 
 func _refresh_skills() -> void:
