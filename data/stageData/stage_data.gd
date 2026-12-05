@@ -9,3 +9,9 @@ extends Resource
 @export var max_alive: int = 4                         # cap on simultaneous enemies
 @export var first_spawn_delay: float = 1.0
 @export var stat_mult: float = 1.0                     # scales enemy health and attack
+
+@export_group("Rewards")
+@export var gold_mult: float = 1.0       # scales every enemy's gold in this stage
+@export var clear_bonus_gold: float = 0.0   # flat bonus on stage clear (nice for bosses)
+@export var gear_drop_mult: float = 1.0
+@export var gear_tier: int = 1           # item level / tier for later gear drops

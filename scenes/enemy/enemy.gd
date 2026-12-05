@@ -8,6 +8,7 @@ signal died(enemy: Enemy)
 var reward: float
 var engaged: bool = false
 var stat_mult: float = 1.0
+var gold_mult: float = 1.0
 
 
 func _ready() -> void:
@@ -73,7 +74,7 @@ func _on_damaged(_source: Combatant) -> void:
 func _die() -> void:
 	is_dead = true
 	remove_from_group("enemies")
-	GameState.add_currency(reward)
+	GameState.award_gold(data.reward * gold_mult, global_position)
 	died.emit(self)
 	
 	var duration: float = 0.6  # fallback if there's no death animation

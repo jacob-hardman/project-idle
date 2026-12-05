@@ -1,10 +1,19 @@
 class_name HeroData
 extends CombatantData
 
+enum Unlock { STARTER, GOLD, DLC, REWARD }
+
 @export var id: StringName
 @export var display_name: String
 @export var sprite_frames: SpriteFrames
 @export var portrait: Texture2D
+
+@export_group("Unlock")
+@export var unlock: Unlock = Unlock.GOLD
+@export var cost: float = 100.0          # used when unlock is GOLD
+@export var dlc_id: StringName           # used when unlock is DLC (Steam DLC id later)
+@export var sort_order: int = 0          # position in the roster grid
+@export_multiline var bio: String
 
 @export_group("Growth Per Level")
 @export var health_per_level: float = 8.0

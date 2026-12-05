@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-enum Mode { STATS, SKILLS, PARTY }
+enum Mode { STATS, SKILLS, PARTY, WORLD }
 
 const VIEW_W := 320
 const ACTION_H := 144
@@ -14,8 +14,17 @@ const RARITY_COLORS := [
 const BG_DARK := Color("1a1c2c")
 const BG_BUTTON := Color("333c57")
 const BG_HOVER := Color("41496b")
+const CURRENCIES := [
+	[&"gold", "GOLD", false],
+	[&"keys", "KEYS", true],
+	#[&"gems", "GM", true],
+]
 
 @export var world: Node2D
+
+@onready var starter_picker: PanelContainer = %StarterPicker
+@onready var starter_row: HBoxContainer = %StarterRow
+@onready var roster_action: Button = %RosterActionButton
 
 @onready var panel: Control = %Panel
 @onready var toggle_button: Button = %ToggleButton
@@ -27,6 +36,7 @@ const BG_HOVER := Color("41496b")
 @onready var gear_slots: VBoxContainer = %GearSlots
 @onready var inventory_grid: GridContainer = %InventoryGrid
 @onready var inventory_scroll: ScrollContainer = %InventoryScroll
+@onready var currency_bar: HBoxContainer = %CurrencyBar
 @onready var detail_popup: PanelContainer = %DetailPopup
 @onready var detail_label: Label = %DetailLabel
 @onready var stats_tab: Button = %StatsTab
@@ -39,13 +49,20 @@ const BG_HOVER := Color("41496b")
 @onready var augment_list: VBoxContainer = %CapstoneList
 @onready var stage_label: Label = %StageLabel
 @onready var push_button: Button = %PushButton
-@onready var party_tab: Button = %PartyTab
+
 @onready var party_view: VBoxContainer = %PartyView
 @onready var formation_row: HBoxContainer = %FormationRow
 @onready var roster_grid: GridContainer = %RosterGrid
 @onready var move_front_button: Button = %MoveFrontButton
 @onready var move_back_button: Button = %MoveBackButton
 @onready var remove_button: Button = %RemoveButton
+
+@onready var party_button: Button = %PartyButton
+@onready var bags_button: Button = %BagsButton
+@onready var world_button: Button = %WorldButton
+@onready var world_view: VBoxContainer = %WorldView
+@onready var world_title: Label = %WorldTitle
+@onready var stage_grid: GridContainer = %StageGrid
 
 var mode: Mode = Mode.STATS
 var selected_skill: StringName = &"basic"
@@ -55,9 +72,15 @@ var _open: bool = true
 var _killed: int = 0
 var _total: int = 0
 var _cd_timer: Timer
+var roster_pick: HeroData = null
+var _currency_labels: Dictionary = {}   # id -> Label
 
 
 func _ready() -> void:
+	roster_action.focus_mode = Control.FOCUS_NONE
+	roster_action.pressed.connect(_on_roster_action)
+	GameState.roster_changed.connect(func(): if mode == Mode.PARTY: _refresh_party_view())
+	GameState.currency_changed.connect(func(_a): if mode == Mode.PARTY: _update_roster_action())
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
 	level_button.pressed.connect(func(): GameState.level_up(selected_id))
 	inventory_scroll.resized.connect(_update_columns)
@@ -65,7 +88,10 @@ func _ready() -> void:
 	skills_tab.pressed.connect(set_mode.bind(Mode.SKILLS))
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	stats_tab.button_pressed = true
-	party_tab.pressed.connect(set_mode.bind(Mode.PARTY))
+	party_button.pressed.connect(set_mode.bind(Mode.PARTY))
+	bags_button.pressed.connect(_show_bags)
+	world_button.pressed.connect(set_mode.bind(Mode.WORLD))
+	GameState.stage_changed.connect(func(): if mode == Mode.WORLD: _refresh_world_view())
 	move_front_button.pressed.connect(func(): GameState.move_in_party(_selected_hero_data(), -1))
 	move_back_button.pressed.connect(func(): GameState.move_in_party(_selected_hero_data(), 1))
 	remove_button.pressed.connect(func(): GameState.remove_from_party(_selected_hero_data()))
@@ -80,7 +106,9 @@ func _ready() -> void:
 	_refresh_stage()
 	
 	GameState.party_changed.connect(_rebuild_tabs)
-	
+	_build_currency_bar()
+	GameState.wallet_changed.connect(_update_currency_bar)
+	GameState.currency_changed.connect(func(_a): _update_currency_bar())
 	# Deferred so Hero nodes re-apply their stats before we read them
 	GameState.progress_changed.connect(func(_id): _refresh_hero.call_deferred())
 	GameState.inventory_changed.connect(_refresh_inventory)
@@ -88,7 +116,28 @@ func _ready() -> void:
 	_rebuild_tabs()
 	_update_toggle_icon()
 	_ready_cooldown_timer()
+	
+	starter_picker.visible = GameState.roster.is_empty()
+	if starter_picker.visible:
+		_build_starter_picker()
 	#set_panel_open.call_deferred(true)
+
+
+func _build_starter_picker() -> void:
+	_clear(starter_row)
+	for hd in GameState.all_heroes_sorted():
+		if hd.unlock != HeroData.Unlock.STARTER:
+			continue
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(44, 44)
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon = _portrait_for(hd)
+		b.expand_icon = true
+		b.pressed.connect(func():
+			GameState.choose_starter(hd)
+			starter_picker.hide())
+		_hook_hover(b, "%s\n%s" % [hd.display_name, hd.bio])
+		starter_row.add_child(b)
 
 
 func set_panel_open(open: bool) -> void:
@@ -119,6 +168,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		GameState.add_to_inventory(GearItem.roll(slot, rarity, 1, weapon_stat))
 
 
+func _refresh_world_view() -> void:
+	_clear(stage_grid)
+	world_title.text = "CHAPTER %d" % GameState.chapter
+	var frontier: int = GameState.stage_index(GameState.best_chapter, GameState.best_stage)
+	for s in range(1, GameState.STAGES_PER_CHAPTER + 1):
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(26, 20)
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = "B" if s == GameState.STAGES_PER_CHAPTER else str(s)
+		b.disabled = GameState.stage_index(GameState.chapter, s) > frontier
+		if s == GameState.stage:
+			_style_slot(b, RARITY_COLORS[4])   # gold frame on the current stage
+		b.pressed.connect(func(): GameState.travel_to(GameState.chapter, s))
+		stage_grid.add_child(b)
+
+
 func _refresh_stage() -> void:
 	var text := "%d-%d" % [GameState.chapter, GameState.stage]
 	if GameState.is_boss_stage():
@@ -133,14 +198,28 @@ func _refresh_stage() -> void:
 
 func _rebuild_tabs() -> void:
 	for c in hero_tabs.get_children():
+		hero_tabs.remove_child(c)
 		c.queue_free()
-	for hd in GameState.party:
+	
+	# Empty slots on the left, matching open slots at the back of the line
+	for i in range(GameState.party.size(), GameState.MAX_PARTY_SIZE):
+		var empty := Button.new()
+		empty.custom_minimum_size = Vector2(26, 26)
+		empty.disabled = true
+		empty.focus_mode = Control.FOCUS_NONE
+		hero_tabs.add_child(empty)
+	
+	# Heroes back to front, so index 0 (the front hero) is the rightmost tab
+	for i in range(GameState.party.size() - 1, -1, -1):
+		var hd: HeroData = GameState.party[i]
 		var b := Button.new()
 		b.icon = _portrait_for(hd)
 		b.expand_icon = true
 		b.custom_minimum_size = Vector2(26, 26)
+		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_select.bind(hd.id))
 		hero_tabs.add_child(b)
+	
 	if not GameState.party.is_empty() \
 			and not GameState.party.any(func(h: HeroData): return h.id == selected_id):
 		selected_id = GameState.party[0].id
@@ -187,6 +266,9 @@ func _refresh_hero() -> void:
 	
 	if mode == Mode.PARTY:
 		_refresh_party_view()
+	
+	if mode == Mode.WORLD:
+		_refresh_world_view()
 
 
 # Connected to currency_changed, which fires every frame, so only touch the button when needed.
@@ -255,20 +337,67 @@ func _refresh_inventory() -> void:
 		_hook_hover(b, item.describe())
 		b.pressed.connect(GameState.equip_item.bind(selected_id, item))
 		inventory_grid.add_child(b)
+	
+	var empty_count: int = maxi(0, GameState.INVENTORY_CAPACITY - GameState.inventory.size())
+	for i in empty_count:
+		var e := Button.new()
+		e.custom_minimum_size = SLOT_SIZE
+		e.focus_mode = Control.FOCUS_NONE
+		e.disabled = true
+		e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_style_slot(e, BG_BUTTON.lightened(0.1), true)
+		inventory_grid.add_child(e)
+
+
+func _show_bags() -> void:
+	set_mode(Mode.STATS)   # STATS mode is the bag page
+
+
+func _build_currency_bar() -> void:
+	_clear(currency_bar)
+	_currency_labels.clear()
+	for c in CURRENCIES:
+		var l := Label.new()
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		currency_bar.add_child(l)
+		_currency_labels[c[0]] = l
+	_update_currency_bar()
+
+
+func _format_amount(v: float) -> String:
+	if v >= 1.0e9: return "%.1fB" % (v / 1.0e9)
+	if v >= 1.0e6: return "%.1fM" % (v / 1.0e6)
+	if v >= 1.0e3: return "%.1fK" % (v / 1.0e3)
+	return str(int(v))
+
+
+func _update_currency_bar() -> void:
+	for c in CURRENCIES:
+		var id: StringName = c[0]
+		var amount: float = GameState.currency if id == &"gold" else float(GameState.get_wallet(id))
+		var l: Label = _currency_labels[id]
+		l.visible = not (c[2] and amount <= 0.0)
+		var text := "%s %s" % [c[1], _format_amount(amount)]
+		if l.text != text:      # gold changes every frame, so only write on change
+			l.text = text
 
 
 func set_mode(m: Mode) -> void:
 	mode = m
-	stats_label.visible = m == Mode.STATS
+	stats_label.visible = m != Mode.SKILLS
 	inventory_scroll.visible = m == Mode.STATS
+	currency_bar.visible = m == Mode.STATS
 	skill_list.visible = m == Mode.SKILLS
 	skill_view.visible = m == Mode.SKILLS
 	party_view.visible = m == Mode.PARTY
+	world_view.visible = m == Mode.WORLD
+	stats_tab.set_pressed_no_signal(m == Mode.STATS)
+	skills_tab.set_pressed_no_signal(m == Mode.SKILLS)
 	_hide_detail()
-	if m == Mode.SKILLS:
-		_refresh_skills()
-	elif m == Mode.PARTY:
-		_refresh_party_view()
+	match m:
+		Mode.SKILLS: _refresh_skills()
+		Mode.PARTY: _refresh_party_view()
+		Mode.WORLD: _refresh_world_view()
 
 
 func _selected_hero_data() -> HeroData:
@@ -314,27 +443,83 @@ func _refresh_party_view() -> void:
 		formation_row.add_child(b)
 	
 	_clear(roster_grid)
-	
-	for hd in GameState.roster:
+	for hd in GameState.all_heroes_sorted():
 		if GameState.party.has(hd):
-			continue
+			continue   # already shown in the formation row
+		var st: GameState.BuyState = GameState.buy_state(hd)
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(26, 26)
 		b.focus_mode = Control.FOCUS_NONE
+		b.toggle_mode = true
+		b.button_pressed = hd == roster_pick
 		b.icon = _portrait_for(hd)
 		b.expand_icon = true
-		var left: float = GameState.readd_cooldown_left(hd)
-		b.disabled = GameState.party.size() >= GameState.MAX_PARTY_SIZE or left > 0.0
-		if left > 0.0:
-			b.text = str(ceili(left))
-		b.pressed.connect(func(): GameState.add_to_party(hd))
-		_hook_hover(b, hd.display_name)
+		if st != GameState.BuyState.OWNED:
+			b.self_modulate = Color(0.4, 0.4, 0.5)   # locked heroes look dimmed
+		b.pressed.connect(func():
+			roster_pick = hd
+			_refresh_party_view())
+		_hook_hover(b, _hero_blurb(hd, st))
 		roster_grid.add_child(b)
+	_update_roster_action()
 	
 	var idx: int = GameState.party.find(_selected_hero_data())
 	move_front_button.disabled = idx <= 0
 	move_back_button.disabled = idx < 0 or idx >= GameState.party.size() - 1
 	remove_button.disabled = GameState.party.size() <= 1
+
+
+func _hero_blurb(hd: HeroData, st: GameState.BuyState) -> String:
+	var status := "OWNED"
+	match st:
+		GameState.BuyState.BUYABLE, GameState.BuyState.TOO_POOR:
+			status = "COST %d" % int(hd.cost)
+		GameState.BuyState.DLC_LOCKED:
+			status = "DLC"
+		GameState.BuyState.REWARD_LOCKED:
+			status = "REWARD"
+	return "%s\n%s\n%s" % [hd.display_name, status, hd.bio]
+
+
+func _update_roster_action() -> void:
+	var text := "SELECT A HERO"
+	var disabled := true
+	if roster_pick != null:
+		match GameState.buy_state(roster_pick):
+			GameState.BuyState.OWNED:
+				var left: float = GameState.readd_cooldown_left(roster_pick)
+				if left > 0.0:
+					text = "WAIT %ds" % ceili(left)
+				elif GameState.party.size() >= GameState.MAX_PARTY_SIZE:
+					text = "PARTY FULL"
+				else:
+					text = "ADD TO PARTY"
+					disabled = false
+			GameState.BuyState.BUYABLE:
+				text = "BUY (%d)" % int(roster_pick.cost)
+				disabled = false
+			GameState.BuyState.TOO_POOR:
+				text = "NEED %d" % int(roster_pick.cost)
+			GameState.BuyState.DLC_LOCKED:
+				text = "GET DLC"
+				disabled = false
+			GameState.BuyState.REWARD_LOCKED:
+				text = "LOCKED"
+	if roster_action.text != text:   # currency fires every frame, so only touch it on change
+		roster_action.text = text
+	roster_action.disabled = disabled
+
+
+func _on_roster_action() -> void:
+	if roster_pick == null:
+		return
+	match GameState.buy_state(roster_pick):
+		GameState.BuyState.OWNED:
+			GameState.add_to_party(roster_pick)
+		GameState.BuyState.BUYABLE:
+			GameState.buy_hero(roster_pick)
+		GameState.BuyState.DLC_LOCKED:
+			pass   # later: OS.shell_open("steam://store/<app id>") or the Steam overlay
 
 
 func _refresh_skills() -> void:

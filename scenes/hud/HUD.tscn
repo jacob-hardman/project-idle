@@ -19,15 +19,41 @@ layout_mode = 2
 
 [node name="TopMenuTab" type="HBoxContainer" parent="Panel/VBoxContainer"]
 layout_mode = 2
+theme_override_constants/separation = 22
 
 [node name="HeroTabs" type="HBoxContainer" parent="Panel/VBoxContainer/TopMenuTab"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 15)
 layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 2
 
-[node name="PartyTab" type="Button" parent="Panel/VBoxContainer/TopMenuTab"]
+[node name="MenuButtons" type="HBoxContainer" parent="Panel/VBoxContainer/TopMenuTab"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 2
+
+[node name="BagsButton" type="Button" parent="Panel/VBoxContainer/TopMenuTab/MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(35, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Bag"
+
+[node name="PartyButton" type="Button" parent="Panel/VBoxContainer/TopMenuTab/MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(35, 0)
+layout_mode = 2
+focus_mode = 0
 text = "Party"
+
+[node name="WorldButton" type="Button" parent="Panel/VBoxContainer/TopMenuTab/MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(35, 0)
+layout_mode = 2
+focus_mode = 0
+text = "World"
 
 [node name="Body" type="HBoxContainer" parent="Panel/VBoxContainer"]
 layout_mode = 2
@@ -45,6 +71,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Panel/VBoxContainer/Body/HeroColumn"]
+custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 
 [node name="NameLabel" type="Label" parent="Panel/VBoxContainer/Body/HeroColumn/HBoxContainer"]
@@ -96,7 +123,14 @@ size_flags_vertical = 3
 [node name="InventoryGrid" type="GridContainer" parent="Panel/VBoxContainer/Body/RightColumn/InventoryScroll"]
 unique_name_in_owner = true
 layout_mode = 2
-columns = 5
+columns = 4
+
+[node name="CurrencyBar" type="HBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 6
 
 [node name="SkillView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
 unique_name_in_owner = true
@@ -159,6 +193,23 @@ unique_name_in_owner = true
 layout_mode = 2
 columns = 5
 
+[node name="RosterActionButton" type="Button" parent="Panel/VBoxContainer/Body/RightColumn/PartyView"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WorldView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="WorldTitle" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/WorldView"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StageGrid" type="GridContainer" parent="Panel/VBoxContainer/Body/RightColumn/WorldView"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 5
+
 [node name="ToggleButton" type="Button" parent="."]
 unique_name_in_owner = true
 offset_left = 301.0
@@ -170,14 +221,13 @@ text = "-"
 
 [node name="StageBar" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -16.0
-offset_top = 144.0
-offset_right = 24.0
-offset_bottom = 163.0
-grow_horizontal = 2
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -138.0
+offset_right = 31.0
+offset_bottom = -125.0
+grow_vertical = 0
 mouse_filter = 2
 
 [node name="StageLabel" type="Label" parent="StageBar"]
@@ -203,3 +253,24 @@ mouse_filter = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+
+[node name="StarterPicker" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="StarterPicker"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="StarterPicker/VBoxContainer"]
+layout_mode = 2
+text = "Choose your hero"
+
+[node name="StarterRow" type="HBoxContainer" parent="StarterPicker/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1

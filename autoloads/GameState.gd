@@ -5,6 +5,14 @@ signal party_changed
 signal progress_changed(hero_id: StringName)
 signal inventory_changed
 signal stage_changed
+signal stage_travel
+signal roster_changed
+signal gold_earned(amount: float, world_pos: Vector2)
+signal wallet_changed
+
+enum BuyState { OWNED, BUYABLE, TOO_POOR, DLC_LOCKED, REWARD_LOCKED }
+
+const DEV_UNLOCK_ALL := false   # testing only: set false for real play
 
 const MAX_PARTY_SIZE := 4
 const STAGES_PER_CHAPTER := 10
@@ -13,7 +21,7 @@ const REMOVE_COOLDOWN := 5.0
 var roster: Array[HeroData] = [] # every hero the player owns
 var party: Array[HeroData] = [] # selected heroes, index 0 = front
 var currency: float = 0.0
-var income_per_second: float = 1.0
+var income_per_second: float = 0.0
 var is_scrolling: bool = true
 var in_combat: bool = false
 var hero_db: Dictionary = {}                 # StringName -> HeroData
@@ -25,19 +33,17 @@ var best_chapter: int = 1    # furthest stage reached
 var best_stage: int = 1
 var auto_advance: bool = true
 var _removed_at: Dictionary = {}
+var gold_find: float = 0.0   # fractional bonus, e.g. 0.1 = +10%, fed by upgrades/gear later
+var wallet: Dictionary = {}
+var INVENTORY_CAPACITY := 40
 
 
 func _ready() -> void:
 	_load_hero_db()
-	print("hero_db keys: ", hero_db.keys())
-	var ids: Array[StringName] = [&"cleric", &"mage"]
-	roster.clear()
-	for id in ids:
-		if hero_db.has(id):
-			roster.append(hero_db[id])
-		else:
-			push_error("Missing hero '%s'. Keys: %s" % [id, hero_db.keys()])
-	party = roster.duplicate()
+	if DEV_UNLOCK_ALL:
+		for hd in all_heroes_sorted():
+			roster.append(hd)
+		party = roster.slice(0, MAX_PARTY_SIZE)
 
 
 func _process(delta: float) -> void:
@@ -59,6 +65,46 @@ func _load_hero_db() -> void:
 			hero_db[hd.id] = hd
 
 
+func all_heroes_sorted() -> Array[HeroData]:
+	var out: Array[HeroData] = []
+	for hd in hero_db.values():
+		out.append(hd)
+	out.sort_custom(func(a: HeroData, b: HeroData): return a.sort_order < b.sort_order)
+	return out
+
+
+func is_dlc_entitled(_dlc_id: StringName) -> bool:
+	return false   # later: ask Steam (GodotSteam) whether the DLC is owned
+
+
+func buy_state(hd: HeroData) -> BuyState:
+	if roster.has(hd):
+		return BuyState.OWNED
+	match hd.unlock:
+		HeroData.Unlock.DLC:
+			return BuyState.BUYABLE if is_dlc_entitled(hd.dlc_id) else BuyState.DLC_LOCKED
+		HeroData.Unlock.REWARD:
+			return BuyState.REWARD_LOCKED
+		_:
+			return BuyState.BUYABLE if currency >= hd.cost else BuyState.TOO_POOR
+
+
+func buy_hero(hd: HeroData) -> bool:
+	if buy_state(hd) != BuyState.BUYABLE:
+		return false
+	if hd.unlock == HeroData.Unlock.GOLD or hd.unlock == HeroData.Unlock.STARTER:
+		currency -= hd.cost
+		currency_changed.emit(currency)
+	unlock_hero(hd.id)
+	return true
+
+
+func choose_starter(hd: HeroData) -> void:
+	roster = [hd]
+	roster_changed.emit()
+	set_party([hd])
+
+
 func get_progress(id: StringName) -> HeroProgress:
 	if not progress.has(id):
 		var p := HeroProgress.new()
@@ -68,9 +114,16 @@ func get_progress(id: StringName) -> HeroProgress:
 
 
 # --- Gear ---
-func add_to_inventory(item: GearItem) -> void:
+func add_to_inventory(item: GearItem) -> bool:
+	if inventory_full():
+		return false   # caller decides what to do (auto-sell, drop, etc.)
 	inventory.append(item)
 	inventory_changed.emit()
+	return true
+
+
+func inventory_full() -> bool:
+	return inventory.size() >= INVENTORY_CAPACITY
 
 
 func can_equip(id: StringName, item: GearItem) -> bool:
@@ -95,6 +148,9 @@ func equip_item(id: StringName, item: GearItem) -> bool:
 
 
 func unequip_slot(id: StringName, slot: GearItem.Slot) -> void:
+	if inventory_full():
+		return
+	
 	var p: HeroProgress = get_progress(id)
 	if p.equipment.has(slot):
 		inventory.append(p.equipment[slot])
@@ -203,11 +259,28 @@ func unlock_hero(id: StringName) -> void:
 	var hd: HeroData = hero_db.get(id)
 	if hd != null and not roster.has(hd):
 		roster.append(hd)
+		roster_changed.emit()
 
 
 func add_currency(amount: float) -> void:
 	currency += amount
 	currency_changed.emit(currency)
+
+
+func award_gold(base: float, world_pos: Vector2 = Vector2.ZERO) -> float:
+	var amount: float = maxf(1.0, roundf(base * (1.0 + gold_find) * randf_range(0.9, 1.1)))
+	add_currency(amount)
+	gold_earned.emit(amount, world_pos)
+	return amount
+
+
+func get_wallet(id: StringName) -> int:
+	return int(wallet.get(id, 0))
+
+
+func add_wallet(id: StringName, amount: int) -> void:
+	wallet[id] = maxi(0, get_wallet(id) + amount)
+	wallet_changed.emit()
 
 
 func get_stage_data() -> StageData:
@@ -240,6 +313,15 @@ func complete_stage() -> void:
 		best_chapter = chapter
 		best_stage = stage
 	stage_changed.emit()
+
+
+func travel_to(c: int, s: int) -> void:
+	chapter = c
+	stage = s
+	# Replaying an earlier stage means farming; the frontier advances normally
+	auto_advance = stage_index(c, s) >= stage_index(best_chapter, best_stage)
+	stage_changed.emit()
+	stage_travel.emit()
 
 
 # Called on a party wipe. Never leaves the current chapter.

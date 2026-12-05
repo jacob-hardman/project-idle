@@ -36,6 +36,7 @@ func save_game() -> void:
 		"best_chapter": GameState.best_chapter,
 		"best_stage": GameState.best_stage,
 		"auto_advance": GameState.auto_advance,
+		"wallet": GameState.wallet,
 	}
 	
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -79,6 +80,15 @@ func load_game() -> void:
 	var party: Array[HeroData] = _ids_to_heroes(data.get("party", []))
 	if not party.is_empty():
 		GameState.party = party
+	
+	GameState.party = GameState.party.filter(func(h: HeroData): return GameState.roster.has(h))
+	if GameState.party.is_empty() and not GameState.roster.is_empty():
+		GameState.party = [GameState.roster[0]]
+	
+	var w: Dictionary = data.get("wallet", {})
+	GameState.wallet.clear()
+	for k in w:
+		GameState.wallet[StringName(k)] = int(w[k])
 	
 	var now: float = Time.get_unix_time_from_system()
 	var away: float = maxf(0.0, now - float(data.get("last_saved", now)))

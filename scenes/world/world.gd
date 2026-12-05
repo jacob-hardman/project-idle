@@ -32,6 +32,10 @@ func _ready() -> void:
 	_spawn_party()
 	stage_cleared.connect(_on_stage_cleared)
 	start_stage(GameState.get_stage_data())
+	
+	GameState.stage_travel.connect(func():
+		if not _wiping:
+			start_stage(GameState.get_stage_data()))
 
 
 func _process(delta: float) -> void:
@@ -124,6 +128,9 @@ func _sync_party() -> void:
 		hero.slot_x = slot_pos.x              # existing heroes walk to the new slot
 		hero.z_index = count - i
 	
+	
+	if heroes.get_child_count() == 0:
+		return
 	_on_hero_died(null)   # if only dead heroes remain, this triggers the wipe
 
 
@@ -141,12 +148,18 @@ func start_stage(data: StageData) -> void:
 
 
 func _on_stage_cleared() -> void:
+	if stage_data.clear_bonus_gold > 0.0:
+		GameState.award_gold(stage_data.clear_bonus_gold)
+	
 	GameState.complete_stage()
 	await get_tree().create_timer(1.5).timeout
 	start_stage(GameState.get_stage_data())
 
 
 func _update_spawner(delta: float) -> void:
+	if GameState.party.is_empty():
+		return   # no enemies until the player has a hero
+	
 	if not _stage_active:
 		return
 	if _spawned < stage_data.enemy_count:
@@ -167,6 +180,7 @@ func _spawn_enemy() -> void:
 	var enemy: Enemy = enemy_scene.instantiate()
 	enemy.data = stage_data.enemy_pool.pick_random()
 	enemy.stat_mult = stage_data.stat_mult
+	enemy.gold_mult = stage_data.gold_mult
 	enemy.engaged = true
 	enemy.died.connect(_on_enemy_died)
 	enemies.add_child(enemy)
