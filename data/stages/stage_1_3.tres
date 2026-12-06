@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=4 format=3 uid="uid://cu8h5gl2t8w1s"]
+
+[ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_di4xb"]
+[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/goblin.tres" id="2_l33cb"]
+[ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="2_wp7mq"]
+
+[resource]
+script = ExtResource("2_wp7mq")
+chapter = 1
+stage = 3
+enemy_pool = Array[ExtResource("1_di4xb")]([ExtResource("2_l33cb")])
+enemy_count = 8
+spawn_interval = Vector2(2, 4)
+max_alive = 5
+first_spawn_delay = 1.0
+stat_mult = 1.69
+gold_mult = 1.0
+clear_bonus_gold = 0.0
+gear_drop_mult = 1.0
+gear_tier = 1
+xp_mult = 1.0
+metadata/_custom_type_script = "uid://cgmcilpfi05dm"

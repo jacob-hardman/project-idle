@@ -16,8 +16,8 @@ enum BuyState { OWNED, BUYABLE, TOO_POOR, DLC_LOCKED, REWARD_LOCKED }
 const DEV_UNLOCK_ALL := false   # testing only: set false for real play
 
 const MAX_LEVEL := 100
-const XP_BASE := 30.0
-const XP_GROWTH := 1.3
+const XP_BASE := 50.0
+const XP_GROWTH := 1.5
 const MAX_PARTY_SIZE := 4
 const STAGES_PER_CHAPTER := 10
 const REMOVE_COOLDOWN := 5.0

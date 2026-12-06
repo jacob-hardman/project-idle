@@ -17,5 +17,5 @@ extends CombatantData
 
 @export_group("Rewards")
 @export var reward: float = 5.0
-@export var xp_value: float = 10.0
+@export var xp_value: float = 5.0
 @export_range(0.0, 1.0) var gear_drop_chance: float = 0.05   # used when you build gear drops

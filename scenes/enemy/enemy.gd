@@ -37,6 +37,7 @@ func _ready() -> void:
 	stats = data.build_stats()
 	stats.add_modifier(&"stage", StatBlock.Stat.HEALTH, 0.0, stat_mult - 1.0)
 	stats.add_modifier(&"stage", StatBlock.Stat.ATTACK, 0.0, stat_mult - 1.0)
+	stats.add_modifier(&"stage", StatBlock.Stat.DEFENSE, 0.0, stat_mult - 1.0)
 	base_attack_cooldown = data.attack_cooldown
 	refresh_stats()
 	health = max_health

@@ -7,13 +7,13 @@
 [resource]
 script = ExtResource("3_cgt8j")
 chapter = 1
-stage = 1
+stage = 2
 enemy_pool = Array[ExtResource("1_cxn3b")]([ExtResource("2_cxn3b")])
 enemy_count = 6
 spawn_interval = Vector2(2, 4)
 max_alive = 4
 first_spawn_delay = 1.0
-stat_mult = 1.0
+stat_mult = 1.3
 gold_mult = 1.0
 clear_bonus_gold = 0.0
 gear_drop_mult = 1.0
