@@ -40,6 +40,7 @@ var _burns: Dictionary = {}   # id -> { damage, remaining, timer, source }
 var stats: StatBlock = StatBlock.new()
 var primary_stat: StatBlock.Stat = StatBlock.Stat.STRENGTH
 var base_attack_cooldown: float = 1.0
+var basic_state: AbilityState
 
 # Derived by refresh_stats()
 var max_health: float
@@ -139,6 +140,9 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 		if ability_bar != null:
 			ability_bar.hide()
 		_die()
+	
+	if not is_dead and not is_dot and basic_state != null:
+		basic_state.data.on_hit_taken(self, basic_state)
 
 
 # Hooks for Hero / Enemy to override
@@ -277,6 +281,9 @@ func _resolve_hit() -> void:
 		return
 	
 	var dmg: float = attack_damage
+	if basic_state != null and basic_state.rank > 0:
+		dmg = basic_state.data.modify_damage(self, dmg, basic_state.params)
+	
 	var crit: bool = randf() < crit_chance
 	if crit:
 		dmg *= crit_damage
@@ -288,6 +295,8 @@ func _resolve_hit() -> void:
 	
 	# Buffs and charge count when the attack is made, not when the arrow lands
 	_tick_attack_buffs()
+	if basic_state != null:
+		basic_state.data.on_attack_landed(self, basic_state)
 	_charge_abilities()
 
 
@@ -323,6 +332,10 @@ func _setup_abilities(list: Array[AbilityData]) -> void:
 	for d in list:
 		var s := AbilityState.new()
 		s.data = d
+		
+		if d.slot == AbilityData.Slot.BASIC:
+			basic_state = s
+		
 		abilities.append(s)
 	ability_bar = AbilityBar.new()
 	
@@ -368,6 +381,9 @@ func _tick_attack_buffs() -> void:
 
 func _charge_abilities() -> void:
 	for s in abilities:
+		if s.data.slot == AbilityData.Slot.BASIC or s.rank <= 0:
+			continue
+		
 		s.charge = minf(s.charge + 1.0, s.needed())
 		if s.charge >= s.needed():
 			if resolve_targets(int(s.params["targets"])).is_empty():

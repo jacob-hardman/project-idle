@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=18 format=3 uid="uid://0qylnkcseelo"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=19 format=3 uid="uid://0qylnkcseelo"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_eoomt"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_53h2c"]
+[ext_resource type="Resource" uid="uid://deib3gc3nss0e" path="res://data/abilities/warriorRage/rage_ability.tres" id="2_pnm4h"]
 [ext_resource type="Texture2D" uid="uid://cdv7o083boomc" path="res://assets/art/sprites/heros/warrior/attack/warrior-attack1.png" id="3_pnm4h"]
 [ext_resource type="Texture2D" uid="uid://bqohlyp4qutbc" path="res://assets/art/sprites/heros/warrior/attack/warrior-attack2.png" id="4_cs7n8"]
 [ext_resource type="Texture2D" uid="uid://bkenxkmbt7lea" path="res://assets/art/sprites/heros/warrior/attack/warrior-attack3.png" id="5_kii2h"]
@@ -93,6 +94,17 @@ script = ExtResource("2_53h2c")
 id = &"warrior"
 display_name = "Warrior"
 sprite_frames = SubResource("SpriteFrames_n3nf4")
+primary_stat = 6
+abilities = Array[ExtResource("1_eoomt")]([])
+attack_range = 60.0
+attack_cooldown = 1.0
+is_ranged = true
+stop_distance = 18.0
+move_speed = 60.0
+body_radius = 10.0
+hit_frame = 4
+leash = 80.0
+basic_attack = ExtResource("2_pnm4h")
 unlock = 0
 cost = 100.0
 dlc_id = &""
@@ -101,16 +113,6 @@ bio = ""
 health_per_level = 8.0
 defense_per_level = 0.5
 primary_per_level = 2.0
-primary_stat = 6
-abilities = Array[ExtResource("1_eoomt")]([])
-attack_range = 60.0
-attack_cooldown = 1.0
-is_ranged = true
-stop_distance = 18.0
-move_speed = 80.0
-body_radius = 10.0
-hit_frame = 4
-leash = 80.0
 health = 30.0
 attack = 5.0
 defense = 0.0

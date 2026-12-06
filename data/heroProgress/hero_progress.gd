@@ -6,6 +6,7 @@ var level: int = 1
 var equipment: Dictionary = {}   # GearItem.Slot -> GearItem
 var ability_levels: Dictionary = {}   # ability id -> level
 var augments: Dictionary = {}         # ability id -> Array of augment ids
+var xp: float = 0.0
 
 
 func to_dict() -> Dictionary:
@@ -17,6 +18,7 @@ func to_dict() -> Dictionary:
 		"equipment": gear,
 		"ability_levels": ability_levels,
 		"augments": augments,
+		"xp": xp,
 	}
 
 
@@ -25,8 +27,9 @@ static func from_dict(id: StringName, d: Dictionary) -> HeroProgress:
 	
 	p.hero_id = id
 	p.level = maxi(1, int(d.get("level", 1)))
-	var gear: Dictionary = d.get("equipment", {})
+	p.xp = float(d.get("xp", 0.0))
 	
+	var gear: Dictionary = d.get("equipment", {})
 	for key in gear:
 		var item := GearItem.from_dict(gear[key])
 		p.equipment[item.slot] = item

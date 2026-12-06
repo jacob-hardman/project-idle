@@ -4,15 +4,18 @@ extends RefCounted
 var data: AbilityData
 var charge: float = 0.0
 var params: Dictionary = {}
+var rank: int = 1
 
 
-func rebuild(level: int, unlocked: Array) -> void:
+func rebuild(p_rank: int, unlocked: Array) -> void:
+	rank = p_rank
 	params = data.base_params()
-	data.apply_level(params, level)
-	for aug in data.augments:
-		if aug.id in unlocked and level >= aug.required_level:
-			aug.apply(params)
-	charge = minf(charge, needed()) # keep progress, but never above a lowered requirement
+	if rank > 0:
+		data.apply_level(params, rank)
+		for aug in data.augments:
+			if aug.id in unlocked and rank >= aug.required_level:
+				aug.apply(params)
+	charge = minf(charge, needed())
 
 
 func needed() -> float:

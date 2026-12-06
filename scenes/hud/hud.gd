@@ -31,7 +31,8 @@ const CURRENCIES := [
 @onready var hero_tabs: HBoxContainer = %HeroTabs
 @onready var portrait: TextureRect = %Portrait
 @onready var name_label: Label = %NameLabel
-@onready var level_button: Button = %LevelButton
+@onready var level_label: Label = %LevelLabel
+@onready var xp_bar: ProgressBar = %XpBar
 @onready var stats_label: Label = %StatsLabel
 @onready var gear_slots: VBoxContainer = %GearSlots
 @onready var inventory_grid: GridContainer = %InventoryGrid
@@ -82,11 +83,9 @@ func _ready() -> void:
 	GameState.roster_changed.connect(func(): if mode == Mode.PARTY: _refresh_party_view())
 	GameState.currency_changed.connect(func(_a): if mode == Mode.PARTY: _update_roster_action())
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
-	level_button.pressed.connect(func(): GameState.level_up(selected_id))
 	inventory_scroll.resized.connect(_update_columns)
 	stats_tab.pressed.connect(set_mode.bind(Mode.STATS))
 	skills_tab.pressed.connect(set_mode.bind(Mode.SKILLS))
-	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	stats_tab.button_pressed = true
 	party_button.pressed.connect(set_mode.bind(Mode.PARTY))
 	bags_button.pressed.connect(_show_bags)
@@ -107,12 +106,12 @@ func _ready() -> void:
 	
 	GameState.party_changed.connect(_rebuild_tabs)
 	_build_currency_bar()
+	GameState.xp_changed.connect(_update_level_display)
 	GameState.wallet_changed.connect(_update_currency_bar)
 	GameState.currency_changed.connect(func(_a): _update_currency_bar())
 	# Deferred so Hero nodes re-apply their stats before we read them
 	GameState.progress_changed.connect(func(_id): _refresh_hero.call_deferred())
 	GameState.inventory_changed.connect(_refresh_inventory)
-	GameState.currency_changed.connect(_update_level_button)
 	_rebuild_tabs()
 	_update_toggle_icon()
 	_ready_cooldown_timer()
@@ -256,7 +255,7 @@ func _refresh_hero() -> void:
 		return
 	portrait.texture = _portrait_for(hd)
 	name_label.text = hd.display_name
-	_update_level_button()
+	_update_level_display()
 	_refresh_stats()
 	_refresh_slots()
 	_refresh_inventory()
@@ -271,15 +270,16 @@ func _refresh_hero() -> void:
 		_refresh_world_view()
 
 
-# Connected to currency_changed, which fires every frame, so only touch the button when needed.
-func _update_level_button(_amount: float = 0.0) -> void:
+func _update_level_display(_id: StringName = &"") -> void:
 	if selected_id == &"":
 		return
-	var cost: float = GameState.level_up_cost(selected_id)
-	var text := "Lv %d  (%d)" % [GameState.get_progress(selected_id).level, int(cost)]
-	if level_button.text != text:
-		level_button.text = text
-	level_button.disabled = GameState.currency < cost
+	var p: HeroProgress = GameState.get_progress(selected_id)
+	var maxed: bool = p.level >= GameState.MAX_LEVEL
+	var text := "LV %d%s" % [p.level, " MAX" if maxed else ""]
+	if level_label.text != text:
+		level_label.text = text
+	xp_bar.max_value = GameState.xp_to_next(p.level)
+	xp_bar.value = xp_bar.max_value if maxed else p.xp
 
 
 func _refresh_stats() -> void:
@@ -525,14 +525,27 @@ func _on_roster_action() -> void:
 func _refresh_skills() -> void:
 	_clear(skill_list)
 	var hd: HeroData = _selected_hero_data()
-	if hd == null:
-		return
-	_add_skill_row("basic", "ATK", "BASIC")
-	for a in hd.abilities:
-		var rank: int = GameState.get_progress(selected_id).get_ability_level(a.id)
-		var tag: String = "ULT" if a.slot == AbilityData.Slot.ULT else "SKL"
+	
+	if hd.basic_attack == null:
+		_add_skill_row("basic", "ATK", "BASIC")
+	
+	for a in _ability_list(hd):
+		var hero := _find_hero(selected_id)
+		var rank := 0
+		if hero != null:
+			for s in hero.abilities:
+				if s.data == a:
+					rank = s.rank
+		var tag := "ATK" if a.slot == AbilityData.Slot.BASIC else ("ULT" if a.slot == AbilityData.Slot.ULT else "SKL")
 		_add_skill_row(a.id, "%s R%d" % [tag, rank], a.display_name)
-	_refresh_skill_view()
+
+
+func _ability_list(hd: HeroData) -> Array[AbilityData]:
+	var out: Array[AbilityData] = []
+	if hd.basic_attack != null:
+		out.append(hd.basic_attack)
+	out.append_array(hd.abilities)
+	return out
 
 
 func _add_skill_row(id: StringName, label: String, _tooltip: String) -> void:
@@ -555,6 +568,9 @@ func _refresh_skill_view() -> void:
 	if hd == null or hero == null:
 		return
 	
+	if selected_skill == &"basic" and hd.basic_attack != null:
+		selected_skill = hd.basic_attack.id
+	
 	if selected_skill == &"basic":
 		skill_title.text = "BASIC ATTACK"
 		skill_desc.text = "DMG %d  SPD %.2f\nCRIT %d%% x%.2f\nScales with level and gear." % [
@@ -573,14 +589,13 @@ func _refresh_skill_view() -> void:
 		return
 	
 	var p: HeroProgress = GameState.get_progress(selected_id)
-	var rank: int = p.get_ability_level(data.id)
+	var rank: int = state.rank
 	skill_title.text = "%s  R%d/%d" % [data.display_name.to_upper(), rank, data.max_level]
 	skill_desc.text = data.describe(state.params)
-	
 	upgrade_button.show()
-	var cost: float = GameState.ability_rank_cost(selected_id, data.id)
-	upgrade_button.text = "MAX" if rank >= data.max_level else "RANK UP (%d)" % int(cost)
-	upgrade_button.disabled = rank >= data.max_level or GameState.currency < cost
+	upgrade_button.disabled = true
+	upgrade_button.text = "MAX RANK" if rank >= data.max_level \
+	else "RANK %d AT LV %d" % [rank + 1, data.rank_levels[rank]]
 	
 	var chosen: Array = p.augments.get(data.id, [])
 	for aug in data.augments:
@@ -604,15 +619,6 @@ func _refresh_skill_view() -> void:
 			b.pressed.connect(func(): GameState.choose_augment(selected_id, data, aug))
 		_hook_hover(b, aug.description)
 		augment_list.add_child(b)
-
-
-func _on_upgrade_pressed() -> void:
-	var data: AbilityData = null
-	for a in _selected_hero_data().abilities:
-		if a.id == selected_skill:
-			data = a
-	if data != null:
-		GameState.upgrade_ability(selected_id, data)
 
 
 func _clear(container: Node) -> void:

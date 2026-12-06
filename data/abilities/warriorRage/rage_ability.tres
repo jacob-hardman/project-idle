@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RageAbility" load_steps=3 format=3 uid="uid://deib3gc3nss0e"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_ooott"]
+[ext_resource type="Script" uid="uid://c08vggphj3t56" path="res://data/abilities/warriorRage/rage_ability.gd" id="2_ooott"]
+
+[resource]
+script = ExtResource("2_ooott")
+damage_mult = 1.0
+str_damage_scale = 0.01
+rage_per_hit = 10.0
+rage_per_taken = 8.0
+heal_percent = 0.08
+heal_str_scale = 0.01
+crit_bonus = 0.1
+crit_dmg_bonus = 0.25
+buff_attacks = 5
+id = &"rage"
+display_name = "Rage"
+description = ""
+color = Color(0.364706, 0.623529, 0.870588, 1)
+max_level = 5
+augments = Array[ExtResource("1_ooott")]([])
+attacks_to_charge = 100
+slot = 2
+rank_levels = Array[int]([1, 5, 10, 15, 20])
+metadata/_custom_type_script = "uid://c08vggphj3t56"

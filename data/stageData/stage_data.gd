@@ -15,3 +15,4 @@ extends Resource
 @export var clear_bonus_gold: float = 0.0   # flat bonus on stage clear (nice for bosses)
 @export var gear_drop_mult: float = 1.0
 @export var gear_tier: int = 1           # item level / tier for later gear drops
+@export var xp_mult: float = 1.0

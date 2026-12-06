@@ -181,6 +181,7 @@ func _spawn_enemy() -> void:
 	enemy.data = stage_data.enemy_pool.pick_random()
 	enemy.stat_mult = stage_data.stat_mult
 	enemy.gold_mult = stage_data.gold_mult
+	enemy.xp_mult = stage_data.xp_mult
 	enemy.engaged = true
 	enemy.died.connect(_on_enemy_died)
 	enemies.add_child(enemy)

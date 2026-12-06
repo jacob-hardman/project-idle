@@ -28,7 +28,13 @@ func _ready() -> void:
 	
 	_setup_combat_signals()
 	_setup_health_bar(Color("4cd964"))
-	_setup_abilities(data.abilities)
+	
+	var list: Array[AbilityData] = []
+	if data.basic_attack != null:
+		list.append(data.basic_attack)
+	list.append_array(data.abilities)
+	_setup_abilities(list)
+	
 	_setup_flash()
 	body_radius = data.body_radius
 	hit_frame = data.hit_frame
@@ -113,7 +119,7 @@ func apply_progression() -> void:
 			(progress.equipment[slot] as GearItem).apply_to(stats, source)
 	
 	for s in abilities:
-		s.rebuild(progress.get_ability_level(s.data.id), progress.augments.get(s.data.id, []))
+		s.rebuild(GameState.ability_rank(data.id, s.data), progress.augments.get(s.data.id, []))
 	
 	refresh_stats()
 

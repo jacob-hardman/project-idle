@@ -9,11 +9,15 @@ signal stage_travel
 signal roster_changed
 signal gold_earned(amount: float, world_pos: Vector2)
 signal wallet_changed
+signal xp_changed(hero_id: StringName)
 
 enum BuyState { OWNED, BUYABLE, TOO_POOR, DLC_LOCKED, REWARD_LOCKED }
 
 const DEV_UNLOCK_ALL := false   # testing only: set false for real play
 
+const MAX_LEVEL := 100
+const XP_BASE := 30.0
+const XP_GROWTH := 1.3
 const MAX_PARTY_SIZE := 4
 const STAGES_PER_CHAPTER := 10
 const REMOVE_COOLDOWN := 5.0
@@ -47,7 +51,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	add_currency(income_per_second * delta)
+	if income_per_second > 0.0:
+		add_currency(income_per_second * delta)
 
 
 func _now() -> float:
@@ -160,41 +165,44 @@ func unequip_slot(id: StringName, slot: GearItem.Slot) -> void:
 
 
 # --- Leveling ---
-func level_up_cost(id: StringName) -> float:
-	return floorf(10.0 * pow(1.15, get_progress(id).level - 1))
+func xp_to_next(level: int) -> float:
+	return floorf(XP_BASE * pow(XP_GROWTH, level - 1))
 
 
-func level_up(id: StringName) -> bool:
-	var cost: float = level_up_cost(id)
-	if currency < cost:
-		return false
-	currency -= cost
-	currency_changed.emit(currency)
-	get_progress(id).level += 1
-	progress_changed.emit(id)
-	return true
+# Every hero in the party gets the full amount.
+func award_xp(amount: float) -> void:
+	for hd in party:
+		_give_xp(hd.id, amount)
 
 
-func ability_rank_cost(hero_id: StringName, ability_id: StringName) -> float:
-	return floorf(25.0 * pow(1.35, get_progress(hero_id).get_ability_level(ability_id) - 1))
+func _give_xp(id: StringName, amount: float) -> void:
+	var p: HeroProgress = get_progress(id)
+	if p.level >= MAX_LEVEL:
+		return
+	p.xp += amount
+	var leveled := false
+	while p.level < MAX_LEVEL and p.xp >= xp_to_next(p.level):
+		p.xp -= xp_to_next(p.level)
+		p.level += 1
+		leveled = true
+	if leveled:
+		progress_changed.emit(id)   # heroes re-apply stats, HUD refreshes
+	else:
+		xp_changed.emit(id)
 
 
-func upgrade_ability(hero_id: StringName, data: AbilityData) -> bool:
-	var p: HeroProgress = get_progress(hero_id)
-	var rank: int = p.get_ability_level(data.id)
-	var cost: float = ability_rank_cost(hero_id, data.id)
-	if rank >= data.max_level or currency < cost:
-		return false
-	currency -= cost
-	currency_changed.emit(currency)
-	p.ability_levels[data.id] = rank + 1
-	progress_changed.emit(hero_id)
-	return true
+func ability_rank(hero_id: StringName, ability: AbilityData) -> int:
+	var lvl: int = get_progress(hero_id).level
+	var rank := 0
+	for i in ability.rank_levels.size():
+		if lvl >= ability.rank_levels[i]:
+			rank = i + 1
+	return mini(rank, ability.max_level)
 
 
 func choose_augment(hero_id: StringName, data: AbilityData, aug: AbilityAugment) -> bool:
 	var p: HeroProgress = get_progress(hero_id)
-	if p.get_ability_level(data.id) < aug.required_level:
+	if ability_rank(hero_id, data) < aug.required_level:
 		return false
 	var chosen: Array = p.augments.get(data.id, [])
 	if chosen.has(aug.id):

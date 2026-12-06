@@ -7,6 +7,17 @@ enum Unlock { STARTER, GOLD, DLC, REWARD }
 @export var display_name: String
 @export var sprite_frames: SpriteFrames
 @export var portrait: Texture2D
+@export var primary_stat: StatBlock.Stat = StatBlock.Stat.STRENGTH
+@export var abilities: Array[AbilityData] = []
+@export var attack_range: float = 40.0
+@export var attack_cooldown: float = 1.0
+@export var is_ranged: bool = false
+@export var stop_distance: float = 18.0
+@export var move_speed: float = 60.0
+@export var body_radius: float = 10.0
+@export var hit_frame: int = 2
+@export var leash: float = 80.0   # max px a hero will advance from their formation slot
+@export var basic_attack: AbilityData
 
 @export_group("Unlock")
 @export var unlock: Unlock = Unlock.GOLD
@@ -19,17 +30,3 @@ enum Unlock { STARTER, GOLD, DLC, REWARD }
 @export var health_per_level: float = 8.0
 @export var defense_per_level: float = 0.5
 @export var primary_per_level: float = 2.0   # applied to this hero's primary stat
-
-@export var primary_stat: StatBlock.Stat = StatBlock.Stat.STRENGTH
-
-@export var abilities: Array[AbilityData] = []
-
-@export var attack_range: float = 40.0
-@export var attack_cooldown: float = 1.0
-
-@export var is_ranged: bool = false
-@export var stop_distance: float = 18.0
-@export var move_speed: float = 60.0
-@export var body_radius: float = 10.0
-@export var hit_frame: int = 2
-@export var leash: float = 80.0   # max px a hero will advance from their formation slot
