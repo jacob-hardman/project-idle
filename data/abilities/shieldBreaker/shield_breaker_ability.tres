@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ShieldBreakerAbility" load_steps=3 format=3 uid="uid://ckwhaj3r1sm3s"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_yuabm"]
+[ext_resource type="Script" uid="uid://3j55u3t6j4rk" path="res://data/abilities/shieldBreaker/shield_breaker_ability.gd" id="2_q17el"]
+
+[resource]
+script = ExtResource("2_q17el")
+damage_mult = 1.5
+str_damage_scale = 0.01
+defense_reduction = 0.2
+str_reduction_scale = 0.004
+max_reduction = 0.8
+duration = 5.0
+id = &"shield_breaker"
+display_name = "Shield Breaker"
+description = ""
+color = Color(0.958706, 0.399316, 0.313493, 1)
+max_level = 5
+augments = Array[ExtResource("1_yuabm")]([])
+attacks_to_charge = 6
+slot = 0
+rank_levels = Array[int]([1, 5, 10, 15, 20])
+charge_mode = 1
+cooldown = 8.0
+metadata/_custom_type_script = "uid://3j55u3t6j4rk"

@@ -6,6 +6,7 @@ enum Stat { HEALTH, ATTACK, DEFENSE, CRIT_CHANCE, CRIT_DAMAGE, ATTACK_SPEED, STR
 var _base: Dictionary = {} # Stat -> float
 var _mods: Dictionary = {} # source name -> { Stat: Vector2(flat, percent) }
 var _cache: Dictionary = {}
+var _mults: Dictionary = {}   # source -> { Stat: float }
 
 
 func set_base(stat: Stat, value: float) -> void:
@@ -29,8 +30,16 @@ func add_modifier(source: StringName, stat: Stat, flat: float, percent: float = 
 	_cache.clear()
 
 
+func set_multiplier(source: StringName, stat: Stat, mult: float) -> void:
+	if not _mults.has(source):
+		_mults[source] = {}
+	_mults[source][stat] = mult
+	_cache.clear()
+
+
 func remove_source(source: StringName) -> void:
 	_mods.erase(source)
+	_mults.erase(source)
 	_cache.clear()
 
 
@@ -44,6 +53,10 @@ func get_stat(stat: Stat) -> float:
 		if m.has(stat):
 			flat += m[stat].x
 			pct += m[stat].y
+	
 	var value: float = flat * (1.0 + pct)
+	for source in _mults:
+		if _mults[source].has(stat):
+			value *= _mults[source][stat]
 	_cache[stat] = value
 	return value

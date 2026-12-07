@@ -49,6 +49,7 @@ var attack_cooldown: float
 var crit_chance: float = 0.0
 var crit_damage: float = 1.5
 var attack_speed: float = 1.0
+var _timed_mods: Dictionary = {}   # source -> seconds remaining
 
 # Copied straight from the data resource
 var attack_range: float
@@ -107,6 +108,16 @@ func refresh_stats() -> void:
 	health = max_health * ratio   # keep the same HP percentage when max HP changes
 	if health_bar != null:
 		health_bar.set_ratio(health / max_health)
+
+
+func add_timed_multiplier(id: StringName, stat: StatBlock.Stat, mult: float, duration: float) -> void:
+	if is_dead:
+		return
+	var source := StringName("timed_%s" % id)
+	stats.remove_source(source)
+	stats.set_multiplier(source, stat, mult)
+	_timed_mods[source] = duration
+	refresh_stats()
 #endregion
 
 
@@ -134,6 +145,7 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 	if health <= 0.0:
 		_pending_hit = false
 		_burns.clear()
+		_timed_mods.clear()
 		
 		if health_bar != null:
 			health_bar.hide()
@@ -381,7 +393,7 @@ func _tick_attack_buffs() -> void:
 
 func _charge_abilities() -> void:
 	for s in abilities:
-		if s.data.slot == AbilityData.Slot.BASIC or s.rank <= 0:
+		if s.data.charge_mode != AbilityData.ChargeMode.ATTACKS or s.rank <= 0:
 			continue
 		
 		s.charge = minf(s.charge + 1.0, s.needed())
@@ -392,6 +404,37 @@ func _charge_abilities() -> void:
 			s.data.cast(self, s.params)
 	if ability_bar != null:
 		ability_bar.refresh()
+
+
+func _tick_ability_cooldowns(delta: float) -> void:
+	if is_dead:
+		return
+	var changed := false
+	for s in abilities:
+		if s.data.charge_mode != AbilityData.ChargeMode.TIME or s.rank <= 0:
+			continue
+		
+		# Always charge, whether walking or fighting
+		if s.charge < s.needed():
+			s.charge = minf(s.charge + delta, s.needed())
+			changed = true
+		
+		# Only cast when full AND someone is actually in range
+		if s.charge >= s.needed() and _can_cast_on_target(s):
+			_swing_target = target      # so TARGET-mode abilities hit the current enemy
+			s.charge = 0.0
+			s.data.cast(self, s.params)
+			changed = true
+	
+	if changed and ability_bar != null:
+		ability_bar.refresh()
+
+
+func _can_cast_on_target(s: AbilityState) -> bool:
+	if target == null or not target_in_range:
+		return false
+	# Also make sure the ability's own targeting finds something (e.g. on-screen enemies)
+	return not resolve_targets(int(s.params["targets"])).is_empty()
 
 
 func resolve_targets(mode: int) -> Array[Combatant]:
@@ -468,8 +511,16 @@ func apply_burn(id: StringName, damage_per_tick: float, duration: float, source:
 
 # Not _process, because Hero and Enemy override that and return early.
 func _physics_process(delta: float) -> void:
-	if _burns.is_empty() or is_dead:
+	if is_dead:
 		return
+	
+	_tick_ability_cooldowns(delta)
+	if not _timed_mods.is_empty():
+		_tick_timed_mods(delta)
+	
+	if _burns.is_empty():
+		return
+	
 	var finished: Array[StringName] = []
 	for id in _burns:
 		var b: Dictionary = _burns[id]
@@ -483,7 +534,32 @@ func _physics_process(delta: float) -> void:
 				return
 		if b["remaining"] <= 0.0:
 			finished.append(id)
+	
 	for id in finished:
 		_burns.erase(id)
+	
 	if _burns.is_empty():
 		sprite.self_modulate = Color.WHITE
+
+
+func add_timed_modifier(id: StringName, stat: StatBlock.Stat, flat: float, percent: float, duration: float) -> void:
+	if is_dead:
+		return
+	var source := StringName("timed_%s" % id)
+	stats.remove_source(source)
+	stats.add_modifier(source, stat, flat, percent)
+	_timed_mods[source] = duration
+	refresh_stats()
+
+
+func _tick_timed_mods(delta: float) -> void:
+	var expired: Array[StringName] = []
+	for source in _timed_mods:
+		_timed_mods[source] -= delta
+		if _timed_mods[source] <= 0.0:
+			expired.append(source)
+	for source in expired:
+		_timed_mods.erase(source)
+		stats.remove_source(source)
+	if not expired.is_empty():
+		refresh_stats()

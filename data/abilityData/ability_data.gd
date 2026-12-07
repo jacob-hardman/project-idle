@@ -3,6 +3,7 @@ extends Resource
 
 enum Slot { SKILL, ULT, BASIC }
 enum Targets { SELF, PARTY, TARGET, ALL_ENEMIES }
+enum ChargeMode { ATTACKS, TIME, HOOKS }
 
 @export var id: StringName
 @export var display_name: String
@@ -13,11 +14,17 @@ enum Targets { SELF, PARTY, TARGET, ALL_ENEMIES }
 @export var attacks_to_charge: int = 8
 @export var slot: Slot = Slot.SKILL
 @export var rank_levels: Array[int] = [1, 5, 10, 15, 20]   # hero level needed for ranks 1..5; 0 = locked
+@export var charge_mode: ChargeMode = ChargeMode.ATTACKS
+@export var cooldown: float = 8.0   # seconds to fill, used when charge_mode is TIME
 
 
 # Starting values. Subclasses extend this with their own keys.
 func base_params() -> Dictionary:
-	return {"attacks_to_charge": float(attacks_to_charge), "targets": float(Targets.SELF)}
+	return {
+		"attacks_to_charge": float(attacks_to_charge), 
+		"targets": float(Targets.SELF),
+		"cooldown": cooldown
+	}
 
 
 # Per-level scaling. Subclasses override.

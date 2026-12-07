@@ -79,7 +79,7 @@ border_color = Color(0.360784, 0.396078, 0.564706, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pgi51"]
-bg_color = Color(0.290196, 0.564706, 0.886275, 1)
+bg_color = Color(0.114026, 0.557163, 0.755977, 1)
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m8y1l"]

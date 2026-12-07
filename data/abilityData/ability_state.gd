@@ -19,6 +19,8 @@ func rebuild(p_rank: int, unlocked: Array) -> void:
 
 
 func needed() -> float:
+	if data.charge_mode == AbilityData.ChargeMode.TIME:
+		return maxf(0.1, params.get("cooldown", data.cooldown))
 	return maxf(1.0, params.get("attacks_to_charge", 8.0))
 
 

@@ -89,8 +89,9 @@ vertical_alignment = 1
 
 [node name="XpBar" type="ProgressBar" parent="Panel/VBoxContainer/Body/HeroColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(80, 6)
 layout_mode = 2
+size_flags_horizontal = 4
 size_flags_vertical = 2
 show_percentage = false
 
