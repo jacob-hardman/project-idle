@@ -6,7 +6,8 @@ enum Stat {
 		CRIT_CHANCE, CRIT_DAMAGE, 
 		ATTACK_SPEED, STRENGTH, 
 		INTELLIGENCE, AGILITY, 
-		EFFECT_CHANCE, CRIT_VULN 
+		EFFECT_CHANCE, CRIT_VULN,
+		MOVE_SPEED,
 	}
 
 var _base: Dictionary = {} # Stat -> float

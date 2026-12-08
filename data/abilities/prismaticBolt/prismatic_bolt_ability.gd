@@ -13,6 +13,7 @@ enum Element { LIGHTNING, EARTH, FIRE, ICE }
 @export var defense_reduction: float = 0.25    # earth: -25% defense
 @export var burn_percent: float = 0.10         # fire: per tick, as a fraction of attack damage
 @export var slow: float = 0.25                 # ice: -25% attack speed
+@export var move_slow: float = 0.30
 
 
 func base_params() -> Dictionary:
@@ -27,6 +28,7 @@ func base_params() -> Dictionary:
 	p["defense_reduction"] = defense_reduction
 	p["burn_percent"] = burn_percent
 	p["slow"] = slow
+	p["move_slow"] = move_slow
 	return p
 
 
@@ -63,8 +65,7 @@ func _try_apply_effects(c: Combatant, target: Combatant, p: Dictionary) -> void:
 	if target.is_dead:
 		return
 	var roll: float = randf()
-	print("PRISM roll ", snappedf(roll, 0.01), " vs ", snappedf(c.effect_chance, 0.01),
-		" on ", target.name, " -> ", "PROC" if roll < c.effect_chance else "no proc")
+	
 	if roll >= c.effect_chance:
 		return
 	var pool: Array = [Element.LIGHTNING, Element.EARTH, Element.FIRE, Element.ICE]
@@ -75,19 +76,17 @@ func _try_apply_effects(c: Combatant, target: Combatant, p: Dictionary) -> void:
 
 func _apply_element(c: Combatant, v: Combatant, el: int, p: Dictionary) -> void:
 	var d: float = p["effect_duration"]
-	print("PRISM applying ", Element.keys()[el], " to ", v.name, " for ", d, "s")
+	
 	match el:
 		Element.LIGHTNING:
-			v.add_timed_modifier(&"prism_lightning", StatBlock.Stat.CRIT_VULN, p["crit_vuln"], 0.0, d)
-			v._flash(0.15, Color("ffe14d"))
+			v.add_timed_modifier(&"prism_lightning", StatBlock.Stat.CRIT_VULN, p["crit_vuln"], 0.0, d, Color("ffe14d"))
 		Element.EARTH:
-			v.add_timed_multiplier(&"prism_earth", StatBlock.Stat.DEFENSE, 1.0 - p["defense_reduction"], d)
-			v._flash(0.15, Color("b08a5a"))
+			v.add_timed_multiplier(&"prism_earth", StatBlock.Stat.DEFENSE, 1.0 - p["defense_reduction"], d, Color("b08a5a"))
 		Element.FIRE:
 			v.apply_burn(&"prism_fire", c.attack_damage * p["burn_percent"], d, c)
 		Element.ICE:
-			v.add_timed_multiplier(&"prism_ice", StatBlock.Stat.ATTACK_SPEED, 1.0 - p["slow"], d)
-			v._flash(0.15, Color("8fd8ff"))
+			v.add_timed_multiplier(&"prism_ice_aspd", StatBlock.Stat.ATTACK_SPEED, 1.0 - p["slow"], d, Color("8fd8ff"))
+			v.add_timed_multiplier(&"prism_ice_move", StatBlock.Stat.MOVE_SPEED, 1.0 - p["move_slow"], d)
 
 
 func describe(p: Dictionary) -> String:

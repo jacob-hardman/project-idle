@@ -31,4 +31,6 @@ func build_stats() -> StatBlock:
 	s.set_base(StatBlock.Stat.INTELLIGENCE, intelligence)
 	s.set_base(StatBlock.Stat.AGILITY, agility)
 	s.set_base(StatBlock.Stat.EFFECT_CHANCE, effect_chance)
+	s.set_base(StatBlock.Stat.MOVE_SPEED, 1.0)
+	
 	return s

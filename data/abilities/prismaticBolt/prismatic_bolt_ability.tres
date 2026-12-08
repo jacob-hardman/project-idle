@@ -7,7 +7,7 @@
 script = ExtResource("2_j4j6r")
 damage_mult = 1.2
 int_damage_scale = 0.01
-splash_radius = 80.0
+splash_radius = 50.0
 splash_mult = 0.4
 effect_count = 2
 effect_duration = 6.0

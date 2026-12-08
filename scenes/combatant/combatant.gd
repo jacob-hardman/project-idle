@@ -25,6 +25,7 @@ void fragment() {
 """
 
 const BURN_TICK := 0.5
+const STATUS_BAR_Y := -37.0   # above the ability bar
 #endregion
 
 static var _flash_shader: Shader
@@ -51,6 +52,7 @@ var crit_damage: float = 1.5
 var attack_speed: float = 1.0
 var effect_chance: float = 0.0
 var _timed_mods: Dictionary = {}   # source -> seconds remaining
+var move_mult: float = 1.0
 
 # Copied straight from the data resource
 var attack_range: float
@@ -82,6 +84,9 @@ var health_bar: HealthBar
 var ability_bar: AbilityBar
 var _flash_mat: ShaderMaterial
 var _flash_tween: Tween
+
+var status_bar: StatusBar
+var _status_colors: Dictionary = {}   # source -> Color
 #endregion
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -113,13 +118,16 @@ func refresh_stats() -> void:
 	
 	effect_chance = clampf(stats.get_stat(StatBlock.Stat.EFFECT_CHANCE), 0.0, 1.0)
 	
+	move_mult = maxf(0.1, stats.get_stat(StatBlock.Stat.MOVE_SPEED))
+	
 	health = max_health * ratio   # keep the same HP percentage when max HP changes
 	
 	if health_bar != null:
 		health_bar.set_ratio(health / max_health)
 
 
-func add_timed_multiplier(id: StringName, stat: StatBlock.Stat, mult: float, duration: float) -> void:
+func add_timed_multiplier(id: StringName, stat: StatBlock.Stat, mult: float,
+		duration: float, status_color: Color = Color(0, 0, 0, 0)) -> void:
 	if is_dead:
 		return
 	var source := StringName("timed_%s" % id)
@@ -129,9 +137,8 @@ func add_timed_multiplier(id: StringName, stat: StatBlock.Stat, mult: float, dur
 	
 	refresh_stats()
 	
-	print("  ", name, " ", id, " applied | defense=", snappedf(stats.get_stat(StatBlock.Stat.DEFENSE), 0.01),
-		" atk_speed=", snappedf(attack_speed, 0.01),
-		" crit_vuln=", snappedf(stats.get_stat(StatBlock.Stat.CRIT_VULN), 0.01))
+	if status_color.a > 0.0:
+		_set_status(source, status_color)
 #endregion
 
 
@@ -159,6 +166,11 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 	if health <= 0.0:
 		_pending_hit = false
 		_burns.clear()
+		_status_colors.clear()
+		_refresh_status_visuals()
+		if status_bar != null:
+			status_bar.hide()
+		
 		_timed_mods.clear()
 		
 		if health_bar != null:
@@ -241,7 +253,8 @@ func _hold_distance() -> float:
 func _step_forward(delta: float) -> bool:
 	var limit: float = _blocker_limit()
 	var room: float = maxf(0.0, (limit - global_position.x) * facing)
-	var step: float = minf(move_speed * delta, room)
+	
+	var step: float = minf(move_speed * move_mult * delta, room)
 	if step <= 0.01:
 		return false
 	global_position.x += facing * step
@@ -526,6 +539,7 @@ func _flash(duration: float = 0.12, color: Color = Color.WHITE) -> void:
 func apply_burn(id: StringName, damage_per_tick: float, duration: float, source: Combatant) -> void:
 	if is_dead:
 		return
+	
 	_burns[id] = {
 		"damage": damage_per_tick, 
 		"remaining": duration,
@@ -533,9 +547,41 @@ func apply_burn(id: StringName, damage_per_tick: float, duration: float, source:
 		"source": source
 	}
 	
-	print("  ", name, " burning: ", snappedf(damage_per_tick, 0.01), " per tick for ", duration, "s")
+	_set_status(StringName("burn_%s" % id), Color("ff8a3d"))
+
+
+func _set_status(source: StringName, color: Color) -> void:
+	_status_colors[source] = color
+	_refresh_status_visuals()
+
+
+func _clear_status(source: StringName) -> void:
+	if _status_colors.erase(source):
+		_refresh_status_visuals()
+
+
+func _refresh_status_visuals() -> void:
+	var list: Array[Color] = []
+	var sum := Vector3.ZERO
+	for c in _status_colors.values():
+		list.append(c)
+		sum += Vector3(c.r, c.g, c.b)
 	
-	sprite.self_modulate = Color(1.0, 0.65, 0.45)   # orange tint while burning
+	if list.is_empty() or is_dead:
+		sprite.self_modulate = Color.WHITE
+	else:
+		var avg := sum / list.size()
+		# A gentle tint toward the average status color
+		sprite.self_modulate = Color.WHITE.lerp(Color(avg.x, avg.y, avg.z), 0.45)
+	
+	if status_bar == null:
+		if list.is_empty():
+			return
+		status_bar = StatusBar.new()
+		status_bar.position = Vector2(0.0, STATUS_BAR_Y)
+		status_bar.z_index = 10
+		add_child(status_bar)
+	status_bar.set_colors(list)
 
 
 func roll_crit(victim: Combatant) -> bool:
@@ -571,12 +617,11 @@ func _physics_process(delta: float) -> void:
 	
 	for id in finished:
 		_burns.erase(id)
-	
-	if _burns.is_empty():
-		sprite.self_modulate = Color.WHITE
+		_clear_status(StringName("burn_%s" % id))
 
 
-func add_timed_modifier(id: StringName, stat: StatBlock.Stat, flat: float, percent: float, duration: float) -> void:
+func add_timed_modifier(id: StringName, stat: StatBlock.Stat, flat: float, percent: float,
+		duration: float, status_color: Color = Color(0, 0, 0, 0)) -> void:
 	if is_dead:
 		return
 	var source := StringName("timed_%s" % id)
@@ -586,9 +631,8 @@ func add_timed_modifier(id: StringName, stat: StatBlock.Stat, flat: float, perce
 	
 	refresh_stats()
 	
-	print("  ", name, " ", id, " applied | defense=", snappedf(stats.get_stat(StatBlock.Stat.DEFENSE), 0.01),
-		" atk_speed=", snappedf(attack_speed, 0.01),
-		" crit_vuln=", snappedf(stats.get_stat(StatBlock.Stat.CRIT_VULN), 0.01))
+	if status_color.a > 0.0:
+		_set_status(source, status_color)
 
 
 func _tick_timed_mods(delta: float) -> void:
@@ -600,5 +644,6 @@ func _tick_timed_mods(delta: float) -> void:
 	for source in expired:
 		_timed_mods.erase(source)
 		stats.remove_source(source)
+		_clear_status(source)
 	if not expired.is_empty():
 		refresh_stats()

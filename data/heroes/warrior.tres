@@ -120,6 +120,7 @@ defense = 5.0
 crit_chance = 0.05
 crit_damage = 1.5
 attack_speed = 1.0
+effect_chance = 0.0
 strength = 10.0
 intelligence = 0.0
 agility = 0.0
