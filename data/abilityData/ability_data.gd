@@ -16,6 +16,7 @@ enum ChargeMode { ATTACKS, TIME, HOOKS }
 @export var rank_levels: Array[int] = [1, 5, 10, 15, 20]   # hero level needed for ranks 1..5; 0 = locked
 @export var charge_mode: ChargeMode = ChargeMode.ATTACKS
 @export var cooldown: float = 8.0   # seconds to fill, used when charge_mode is TIME
+@export var show_bar: bool = true
 
 
 # Starting values. Subclasses extend this with their own keys.
@@ -34,6 +35,10 @@ func apply_level(_params: Dictionary, _level: int) -> void:
 
 func modify_damage(_caster: Combatant, dmg: float, _p: Dictionary) -> float:
 	return dmg
+
+
+func on_basic_hit(_caster: Combatant, _victim: Combatant, _dmg: float, _state: AbilityState) -> void:
+	pass
 
 
 func on_attack_landed(_caster: Combatant, _state: AbilityState) -> void:

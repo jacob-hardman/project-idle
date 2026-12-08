@@ -20,6 +20,7 @@ const SUBSTAT_POOL := [
 	[StatBlock.Stat.CRIT_CHANCE, 0.01, false],
 	[StatBlock.Stat.CRIT_DAMAGE, 0.05, false],
 	[StatBlock.Stat.ATTACK_SPEED, 0.03, false],
+	[StatBlock.Stat.EFFECT_CHANCE, 0.02, false],
 ]
 
 const RARITY_NAMES := ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
@@ -31,11 +32,17 @@ const STAT_NAMES := {
 	StatBlock.Stat.CRIT_CHANCE: "Crit Chance",
 	StatBlock.Stat.CRIT_DAMAGE: "Crit Damage",
 	StatBlock.Stat.ATTACK_SPEED: "Attack Speed",
+	StatBlock.Stat.EFFECT_CHANCE: "Effect Chance",
 	StatBlock.Stat.STRENGTH: "Strength",
 	StatBlock.Stat.INTELLIGENCE: "Intelligence",
 	StatBlock.Stat.AGILITY: "Agility",
 }
-const PERCENT_STATS := [StatBlock.Stat.CRIT_CHANCE, StatBlock.Stat.CRIT_DAMAGE, StatBlock.Stat.ATTACK_SPEED]
+const PERCENT_STATS := [
+		StatBlock.Stat.CRIT_CHANCE, 
+		StatBlock.Stat.CRIT_DAMAGE, 
+		StatBlock.Stat.ATTACK_SPEED,
+		StatBlock.Stat.EFFECT_CHANCE,
+	]
 
 var slot: Slot
 var rarity: Rarity

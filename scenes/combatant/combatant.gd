@@ -49,6 +49,7 @@ var attack_cooldown: float
 var crit_chance: float = 0.0
 var crit_damage: float = 1.5
 var attack_speed: float = 1.0
+var effect_chance: float = 0.0
 var _timed_mods: Dictionary = {}   # source -> seconds remaining
 
 # Copied straight from the data resource
@@ -93,19 +94,27 @@ func refresh_stats() -> void:
 	
 	max_health = stats.get_stat(StatBlock.Stat.HEALTH) \
 		+ stats.get_stat(StatBlock.Stat.STRENGTH) * HP_PER_STRENGTH
+	
 	attack_damage = stats.get_stat(StatBlock.Stat.ATTACK) \
 		+ stats.get_stat(primary_stat) * ATTACK_PER_PRIMARY
+	
 	crit_chance = clampf(
 		stats.get_stat(StatBlock.Stat.CRIT_CHANCE)
 		+ stats.get_stat(StatBlock.Stat.AGILITY) * CRIT_CHANCE_PER_AGI,
 		0.0, MAX_CRIT_CHANCE)
+	
 	crit_damage = stats.get_stat(StatBlock.Stat.CRIT_DAMAGE) \
 		+ stats.get_stat(StatBlock.Stat.INTELLIGENCE) * CRIT_DAMAGE_PER_INT
+	
 	attack_speed = maxf(0.2, stats.get_stat(StatBlock.Stat.ATTACK_SPEED)
 		+ stats.get_stat(StatBlock.Stat.AGILITY) * ATTACK_SPEED_PER_AGI)
+	
 	attack_cooldown = base_attack_cooldown / attack_speed
 	
+	effect_chance = clampf(stats.get_stat(StatBlock.Stat.EFFECT_CHANCE), 0.0, 1.0)
+	
 	health = max_health * ratio   # keep the same HP percentage when max HP changes
+	
 	if health_bar != null:
 		health_bar.set_ratio(health / max_health)
 
@@ -117,7 +126,12 @@ func add_timed_multiplier(id: StringName, stat: StatBlock.Stat, mult: float, dur
 	stats.remove_source(source)
 	stats.set_multiplier(source, stat, mult)
 	_timed_mods[source] = duration
+	
 	refresh_stats()
+	
+	print("  ", name, " ", id, " applied | defense=", snappedf(stats.get_stat(StatBlock.Stat.DEFENSE), 0.01),
+		" atk_speed=", snappedf(attack_speed, 0.01),
+		" crit_vuln=", snappedf(stats.get_stat(StatBlock.Stat.CRIT_VULN), 0.01))
 #endregion
 
 
@@ -286,7 +300,6 @@ func _resolve_hit() -> void:
 	if not _pending_hit:
 		return
 	_pending_hit = false
-	
 	if is_dead:
 		return
 	if not is_instance_valid(_swing_target) or _swing_target.is_dead:
@@ -295,8 +308,7 @@ func _resolve_hit() -> void:
 	var dmg: float = attack_damage
 	if basic_state != null and basic_state.rank > 0:
 		dmg = basic_state.data.modify_damage(self, dmg, basic_state.params)
-	
-	var crit: bool = randf() < crit_chance
+	var crit: bool = roll_crit(_swing_target)
 	if crit:
 		dmg *= crit_damage
 	
@@ -304,12 +316,18 @@ func _resolve_hit() -> void:
 		_fire_projectile(dmg, crit)
 	else:
 		_swing_target.take_damage(dmg, self, crit)
+		_on_basic_impact(_swing_target, dmg)
 	
-	# Buffs and charge count when the attack is made, not when the arrow lands
 	_tick_attack_buffs()
 	if basic_state != null:
 		basic_state.data.on_attack_landed(self, basic_state)
 	_charge_abilities()
+
+
+func _on_basic_impact(victim: Combatant, dmg: float) -> void:
+	if basic_state == null or basic_state.rank <= 0 or not is_instance_valid(victim):
+		return
+	basic_state.data.on_basic_hit(self, victim, dmg, basic_state)
 
 
 func _fire_projectile(dmg: float, crit: bool) -> void:
@@ -319,6 +337,7 @@ func _fire_projectile(dmg: float, crit: bool) -> void:
 	p.speed = projectile_speed
 	p.facing = facing
 	p.enemy_group = enemy_group
+	p.hit_callback = _on_basic_impact
 	p.shooter = self
 	
 	var layer: Node = get_tree().get_first_node_in_group(&"projectile_layer")
@@ -344,10 +363,8 @@ func _setup_abilities(list: Array[AbilityData]) -> void:
 	for d in list:
 		var s := AbilityState.new()
 		s.data = d
-		
 		if d.slot == AbilityData.Slot.BASIC:
 			basic_state = s
-		
 		abilities.append(s)
 	ability_bar = AbilityBar.new()
 	
@@ -357,7 +374,12 @@ func _setup_abilities(list: Array[AbilityData]) -> void:
 	ability_bar.position = Vector2(0.0, ABILITY_BAR_Y)
 	ability_bar.z_index = 10
 	add_child(ability_bar)
-	ability_bar.setup(abilities)
+	
+	var bar_states: Array[AbilityState] = []
+	for s in abilities:
+		if s.data.show_bar:
+			bar_states.append(s)
+	ability_bar.setup(bar_states)
 
 
 func heal(amount: float) -> void:
@@ -504,9 +526,21 @@ func _flash(duration: float = 0.12, color: Color = Color.WHITE) -> void:
 func apply_burn(id: StringName, damage_per_tick: float, duration: float, source: Combatant) -> void:
 	if is_dead:
 		return
-	_burns[id] = {"damage": damage_per_tick, "remaining": duration,
-		"timer": BURN_TICK, "source": source}
+	_burns[id] = {
+		"damage": damage_per_tick, 
+		"remaining": duration,
+		"timer": BURN_TICK, 
+		"source": source
+	}
+	
+	print("  ", name, " burning: ", snappedf(damage_per_tick, 0.01), " per tick for ", duration, "s")
+	
 	sprite.self_modulate = Color(1.0, 0.65, 0.45)   # orange tint while burning
+
+
+func roll_crit(victim: Combatant) -> bool:
+	var bonus: float = victim.stats.get_stat(StatBlock.Stat.CRIT_VULN) if victim != null else 0.0
+	return randf() < minf(1.0, crit_chance + bonus)
 
 
 # Not _process, because Hero and Enemy override that and return early.
@@ -549,7 +583,12 @@ func add_timed_modifier(id: StringName, stat: StatBlock.Stat, flat: float, perce
 	stats.remove_source(source)
 	stats.add_modifier(source, stat, flat, percent)
 	_timed_mods[source] = duration
+	
 	refresh_stats()
+	
+	print("  ", name, " ", id, " applied | defense=", snappedf(stats.get_stat(StatBlock.Stat.DEFENSE), 0.01),
+		" atk_speed=", snappedf(attack_speed, 0.01),
+		" crit_vuln=", snappedf(stats.get_stat(StatBlock.Stat.CRIT_VULN), 0.01))
 
 
 func _tick_timed_mods(delta: float) -> void:

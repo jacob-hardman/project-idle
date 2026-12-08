@@ -8,6 +8,7 @@ extends Resource
 @export var crit_chance: float = 0.05 # 0.05 = 5%
 @export var crit_damage: float = 1.5 # multiplier
 @export var attack_speed: float = 1.0 # multiplier
+@export var effect_chance: float = 0.0   # 0.25 = 25%
 @export var strength: float = 0.0
 @export var intelligence: float = 0.0
 @export var agility: float = 0.0
@@ -29,4 +30,5 @@ func build_stats() -> StatBlock:
 	s.set_base(StatBlock.Stat.STRENGTH, strength)
 	s.set_base(StatBlock.Stat.INTELLIGENCE, intelligence)
 	s.set_base(StatBlock.Stat.AGILITY, agility)
+	s.set_base(StatBlock.Stat.EFFECT_CHANCE, effect_chance)
 	return s

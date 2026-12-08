@@ -7,6 +7,7 @@ var is_crit: bool = false
 var facing: int = 1
 var enemy_group: StringName = &"enemies"
 var shooter: Combatant = null
+var hit_callback: Callable
 
 var _done: bool = false
 
@@ -57,4 +58,8 @@ func _hit(victim: Combatant) -> void:
 	_done = true
 	var src: Combatant = shooter if is_instance_valid(shooter) else null
 	victim.take_damage(damage, src, is_crit)
+	
+	if hit_callback.is_valid():
+		hit_callback.call(victim, damage)
+	
 	queue_free()

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="PrismaticBoltAbility" load_steps=3 format=3 uid="uid://bvfgn6s1ue5nm"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_klakf"]
+[ext_resource type="Script" uid="uid://duo2lyj8j18r7" path="res://data/abilities/prismaticBolt/prismatic_bolt_ability.gd" id="2_j4j6r"]
+
+[resource]
+script = ExtResource("2_j4j6r")
+damage_mult = 1.2
+int_damage_scale = 0.01
+splash_radius = 80.0
+splash_mult = 0.4
+effect_count = 2
+effect_duration = 6.0
+crit_vuln = 0.15
+defense_reduction = 0.25
+burn_percent = 0.1
+slow = 0.25
+id = &"prismatic_bolt"
+display_name = "Prismatic Bolt"
+description = ""
+color = Color(0.364706, 0.623529, 0.870588, 1)
+max_level = 5
+augments = Array[ExtResource("1_klakf")]([])
+attacks_to_charge = 8
+slot = 2
+rank_levels = Array[int]([1, 5, 10, 15, 20])
+charge_mode = 2
+cooldown = 8.0
+show_bar = false
+metadata/_custom_type_script = "uid://duo2lyj8j18r7"
