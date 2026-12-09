@@ -5,6 +5,14 @@ enum Slot { SKILL, ULT, BASIC }
 enum Targets { SELF, PARTY, TARGET, ALL_ENEMIES }
 enum ChargeMode { ATTACKS, TIME, HOOKS }
 
+const PARAM_LABELS := {
+	"damage_mult": "DMG", "heal_percent": "HEAL", "crit_bonus": "CRIT",
+	"crit_dmg_bonus": "CRIT DMG", "reduction": "ARMOR BREAK", "splash_mult": "SPLASH",
+	"effect_duration": "EFFECT TIME", "duration": "DURATION", "int_percent": "BUFF",
+	"cooldown": "COOLDOWN", "burn_percent": "BURN",
+}
+const SECONDS_KEYS := ["duration", "effect_duration", "cooldown"]
+
 @export var id: StringName
 @export var display_name: String
 @export_multiline var description: String
@@ -55,3 +63,29 @@ func cast(_caster: Combatant, _params: Dictionary) -> void:
 
 func describe(_params: Dictionary) -> String:
 	return description
+
+
+func params_at(rank: int) -> Dictionary:
+	var p := base_params()
+	if rank > 0:
+		apply_level(p, rank)
+	return p
+
+
+# "DMG +12%, HEAL +2%" for the step from rank-1 to rank
+func rank_gain_text(rank: int) -> String:
+	var prev := params_at(rank - 1)
+	var cur := params_at(rank)
+	var parts: PackedStringArray = []
+	for key in cur:
+		var delta: float = float(cur[key]) - float(prev.get(key, 0.0))
+		if absf(delta) < 0.0001:
+			continue
+		var label: String = PARAM_LABELS.get(key, String(key).replace("_", " ").to_upper())
+		if key in SECONDS_KEYS:
+			parts.append("%s %+.1fs" % [label, delta])
+		elif absf(delta) < 1.0:
+			parts.append("%s %+d%%" % [label, roundi(delta * 100.0)])
+		else:
+			parts.append("%s %+.1f" % [label, delta])
+	return ", ".join(parts)

@@ -143,35 +143,10 @@ size_flags_vertical = 8
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="SkillView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
-unique_name_in_owner = true
-clip_contents = true
-layout_mode = 2
-
-[node name="SkillTitle" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillView"]
-unique_name_in_owner = true
-layout_mode = 2
-clip_text = true
-text_overrun_behavior = 4
-
-[node name="SkillDesc" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillView"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-autowrap_mode = 2
-
-[node name="UpgradeButton" type="Button" parent="Panel/VBoxContainer/Body/RightColumn/SkillView"]
-unique_name_in_owner = true
-clip_contents = true
-layout_mode = 2
-
-[node name="CapstoneList" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillView"]
-unique_name_in_owner = true
-layout_mode = 2
-
 [node name="PartyView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="FormationRow" type="HBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/PartyView"]
 unique_name_in_owner = true
@@ -208,9 +183,49 @@ columns = 5
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="SkillScroll" type="ScrollContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SkillView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="SkillTitle" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+text_overrun_behavior = 4
+
+[node name="SkillDesc" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="RankLabel" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="CapstoneHeader" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CapstoneList" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="WorldView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="WorldTitle" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/WorldView"]
 unique_name_in_owner = true

@@ -42,11 +42,13 @@ const CURRENCIES := [
 @onready var detail_label: Label = %DetailLabel
 @onready var stats_tab: Button = %StatsTab
 @onready var skills_tab: Button = %SkillsTab
+@onready var skill_scroll: ScrollContainer = %SkillScroll   # give the new ScrollContainer this unique name
 @onready var skill_list: VBoxContainer = %SkillList
 @onready var skill_view: VBoxContainer = %SkillView
 @onready var skill_title: Label = %SkillTitle
 @onready var skill_desc: Label = %SkillDesc
-@onready var upgrade_button: Button = %UpgradeButton
+@onready var rank_label: Label = %RankLabel
+@onready var capstone_header: Label = %CapstoneHeader
 @onready var augment_list: VBoxContainer = %CapstoneList
 @onready var stage_label: Label = %StageLabel
 @onready var push_button: Button = %PushButton
@@ -387,6 +389,7 @@ func set_mode(m: Mode) -> void:
 	stats_label.visible = m != Mode.SKILLS
 	inventory_scroll.visible = m == Mode.STATS
 	currency_bar.visible = m == Mode.STATS
+	skill_scroll.visible = m == Mode.SKILLS
 	skill_list.visible = m == Mode.SKILLS
 	skill_view.visible = m == Mode.SKILLS
 	party_view.visible = m == Mode.PARTY
@@ -525,19 +528,106 @@ func _on_roster_action() -> void:
 func _refresh_skills() -> void:
 	_clear(skill_list)
 	var hd: HeroData = _selected_hero_data()
+	if hd == null:
+		return
+	var list := _ability_list(hd)
+	
+	# Make sure the selection points at something this hero actually has
+	if selected_skill == &"basic" and hd.basic_attack != null:
+		selected_skill = hd.basic_attack.id
+	var valid: bool = selected_skill == &"basic" and hd.basic_attack == null
+	for a in list:
+		if a.id == selected_skill:
+			valid = true
+	if not valid and not list.is_empty():
+		selected_skill = list[0].id
 	
 	if hd.basic_attack == null:
-		_add_skill_row("basic", "ATK", "BASIC")
-	
-	for a in _ability_list(hd):
-		var hero := _find_hero(selected_id)
+		_add_skill_row(&"basic", "ATK", "BASIC")
+	var hero := _find_hero(selected_id)
+	for a in list:
 		var rank := 0
 		if hero != null:
 			for s in hero.abilities:
 				if s.data == a:
 					rank = s.rank
-		var tag := "ATK" if a.slot == AbilityData.Slot.BASIC else ("ULT" if a.slot == AbilityData.Slot.ULT else "SKL")
+		var tag := "ATK" if a.slot == AbilityData.Slot.BASIC \
+			else ("ULT" if a.slot == AbilityData.Slot.ULT else "SKL")
 		_add_skill_row(a.id, "%s R%d" % [tag, rank], a.display_name)
+	
+	_refresh_skill_view()
+
+
+func _refresh_skill_view() -> void:
+	_clear(augment_list)
+	var hd: HeroData = _selected_hero_data()
+	var hero := _find_hero(selected_id)
+	if hd == null or hero == null:
+		return
+	
+	rank_label.text = ""
+	capstone_header.hide()
+	
+	if selected_skill == &"basic":
+		skill_title.text = "BASIC ATTACK"
+		skill_desc.text = "DMG %d  SPD %.2f\nCRIT %d%% x%.2f" % [
+			roundi(hero.attack_damage), hero.attack_speed,
+			roundi(hero.crit_chance * 100.0), hero.crit_damage]
+		return
+	
+	var data: AbilityData = null
+	var state: AbilityState = null
+	for s in hero.abilities:
+		if s.data.id == selected_skill:
+			data = s.data
+			state = s
+	if data == null:
+		return
+	
+	var p: HeroProgress = GameState.get_progress(selected_id)
+	var rank: int = state.rank
+	skill_title.text = "%s  R%d/%d" % [data.display_name.to_upper(), rank, data.max_level]
+	skill_desc.text = data.describe(state.params) if rank > 0 else "Unlocks at LV %d" % data.rank_levels[0]
+	
+		# Next rank preview
+	var last: int = data.max_level
+	if rank <= 0:
+		rank_label.text = ""
+	elif rank < last - 1:
+		# The next rank is a plain stat step (ranks 2 to 4)
+		rank_label.text = "NEXT RANK (LV %d):\n%s" % [
+			data.rank_levels[rank], data.rank_gain_text(rank + 1)]
+	elif rank == last - 1:
+		rank_label.text = "NEXT RANK (LV %d):\nUNLOCKS CAPSTONE" % data.rank_levels[rank]
+	else:
+		rank_label.text = "MAX RANK"
+	
+	# Capstones header only appears when the skill has capstones
+	capstone_header.visible = not data.augments.is_empty()
+	capstone_header.text = "CAPSTONES (RANK %d):" % last
+	
+	# The two capstone choices, always visible so players can plan ahead
+	var chosen: Array = p.augments.get(data.id, [])
+	for aug in data.augments:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var sibling_taken := false
+		for other in data.augments:
+			if aug.group != &"" and other != aug and other.group == aug.group and chosen.has(other.id):
+				sibling_taken = true
+		if chosen.has(aug.id):
+			b.text = "* " + aug.display_name
+			_style_slot(b, RARITY_COLORS[4])
+		else:
+			b.text = aug.display_name
+			b.disabled = rank < aug.required_level or sibling_taken
+			if not b.disabled:
+				b.pressed.connect(func(): GameState.choose_augment(selected_id, data, aug))
+		_hook_hover(b, aug.description)
+		augment_list.add_child(b)
 
 
 func _ability_list(hd: HeroData) -> Array[AbilityData]:
@@ -559,66 +649,6 @@ func _add_skill_row(id: StringName, label: String, _tooltip: String) -> void:
 		selected_skill = id
 		_refresh_skills())
 	skill_list.add_child(b)
-
-
-func _refresh_skill_view() -> void:
-	_clear(augment_list)
-	var hd: HeroData = _selected_hero_data()
-	var hero := _find_hero(selected_id)
-	if hd == null or hero == null:
-		return
-	
-	if selected_skill == &"basic" and hd.basic_attack != null:
-		selected_skill = hd.basic_attack.id
-	
-	if selected_skill == &"basic":
-		skill_title.text = "BASIC ATTACK"
-		skill_desc.text = "DMG %d  SPD %.2f\nCRIT %d%% x%.2f\nScales with level and gear." % [
-			roundi(hero.attack_damage), hero.attack_speed,
-			roundi(hero.crit_chance * 100.0), hero.crit_damage]
-		upgrade_button.hide()
-		return
-	
-	var data: AbilityData = null
-	var state: AbilityState = null
-	for s in hero.abilities:
-		if s.data.id == selected_skill:
-			data = s.data
-			state = s
-	if data == null:
-		return
-	
-	var p: HeroProgress = GameState.get_progress(selected_id)
-	var rank: int = state.rank
-	skill_title.text = "%s  R%d/%d" % [data.display_name.to_upper(), rank, data.max_level]
-	skill_desc.text = data.describe(state.params)
-	upgrade_button.show()
-	upgrade_button.disabled = true
-	upgrade_button.text = "MAX RANK" if rank >= data.max_level \
-	else "RANK %d AT LV %d" % [rank + 1, data.rank_levels[rank]]
-	
-	var chosen: Array = p.augments.get(data.id, [])
-	for aug in data.augments:
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var blocked: bool = false
-		for other in data.augments:
-			if aug.group != &"" and other != aug and other.group == aug.group and chosen.has(other.id):
-				blocked = true
-		if chosen.has(aug.id):
-			b.text = "* " + aug.display_name
-			_style_slot(b, RARITY_COLORS[4])
-		elif rank < aug.required_level:
-			b.text = "R%d: ???" % aug.required_level
-			b.disabled = true
-		else:
-			b.text = aug.display_name
-			b.disabled = blocked
-		if not b.disabled and not chosen.has(aug.id):
-			b.pressed.connect(func(): GameState.choose_augment(selected_id, data, aug))
-		_hook_hover(b, aug.description)
-		augment_list.add_child(b)
 
 
 func _clear(container: Node) -> void:

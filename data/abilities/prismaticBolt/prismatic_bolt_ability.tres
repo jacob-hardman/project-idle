@@ -15,6 +15,7 @@ crit_vuln = 0.15
 defense_reduction = 0.25
 burn_percent = 0.1
 slow = 0.25
+move_slow = 0.3
 id = &"prismatic_bolt"
 display_name = "Prismatic Bolt"
 description = ""
