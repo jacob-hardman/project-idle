@@ -18,6 +18,6 @@ attacks_to_charge = 8
 slot = 0
 rank_levels = Array[int]([1, 5, 10, 15, 20])
 charge_mode = 1
-cooldown = 8.0
+cooldown = 15.0
 show_bar = true
 metadata/_custom_type_script = "uid://wckewqr482yo"
