@@ -23,7 +23,7 @@ theme_override_constants/separation = 22
 
 [node name="HeroTabs" type="HBoxContainer" parent="Panel/VBoxContainer/TopMenuTab"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 15)
+custom_minimum_size = Vector2(110, 10)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 2
@@ -33,6 +33,18 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 2
+
+[node name="StatsTab" type="Button" parent="Panel/VBoxContainer/TopMenuTab/MenuButtons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Stats"
+
+[node name="SkillsTab" type="Button" parent="Panel/VBoxContainer/TopMenuTab/MenuButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Skills"
 
 [node name="BagsButton" type="Button" parent="Panel/VBoxContainer/TopMenuTab/MenuButtons"]
 unique_name_in_owner = true
@@ -95,25 +107,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 2
 show_percentage = false
 
-[node name="ModeRow" type="HBoxContainer" parent="Panel/VBoxContainer/Body/HeroColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="StatsTab" type="Button" parent="Panel/VBoxContainer/Body/HeroColumn/ModeRow"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Stats"
-
-[node name="SkillsTab" type="Button" parent="Panel/VBoxContainer/Body/HeroColumn/ModeRow"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Skills"
-
 [node name="StatsLabel" type="Label" parent="Panel/VBoxContainer/Body/HeroColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="SkillList" type="VBoxContainer" parent="Panel/VBoxContainer/Body/HeroColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 
@@ -195,6 +189,11 @@ clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+
+[node name="SkillList" type="HBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
 
 [node name="SkillTitle" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
 unique_name_in_owner = true

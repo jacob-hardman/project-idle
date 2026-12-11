@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=20 format=3 uid="uid://0qylnkcseelo"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=21 format=3 uid="uid://0qylnkcseelo"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_eoomt"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_53h2c"]
 [ext_resource type="Resource" uid="uid://ckwhaj3r1sm3s" path="res://data/abilities/shieldBreaker/shield_breaker_ability.tres" id="2_cs7n8"]
 [ext_resource type="Resource" uid="uid://deib3gc3nss0e" path="res://data/abilities/warriorRage/rage_ability.tres" id="2_pnm4h"]
+[ext_resource type="Resource" uid="uid://ee03g4uv5ytb" path="res://data/abilities/berserker/berserker.tres" id="3_cs7n8"]
 [ext_resource type="Texture2D" uid="uid://cdv7o083boomc" path="res://assets/art/sprites/heros/warrior/attack/warrior-attack1.png" id="3_pnm4h"]
 [ext_resource type="Texture2D" uid="uid://bqohlyp4qutbc" path="res://assets/art/sprites/heros/warrior/attack/warrior-attack2.png" id="4_cs7n8"]
 [ext_resource type="Texture2D" uid="uid://bkenxkmbt7lea" path="res://assets/art/sprites/heros/warrior/attack/warrior-attack3.png" id="5_kii2h"]
@@ -96,7 +97,7 @@ id = &"warrior"
 display_name = "Warrior"
 sprite_frames = SubResource("SpriteFrames_n3nf4")
 primary_stat = 6
-abilities = Array[ExtResource("1_eoomt")]([ExtResource("2_cs7n8")])
+abilities = Array[ExtResource("1_eoomt")]([ExtResource("2_cs7n8"), ExtResource("3_cs7n8")])
 attack_range = 60.0
 attack_cooldown = 1.0
 is_ranged = true

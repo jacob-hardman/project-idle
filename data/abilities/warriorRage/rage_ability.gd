@@ -11,6 +11,15 @@ extends AbilityData
 @export var crit_dmg_bonus: float = 0.25
 @export var buff_attacks: int = 5
 
+@export_group("Shouts")
+@export var shout_duration: float = 7.0
+@export var demoralize_base: float = 0.10          # -10% enemy attack
+@export var demoralize_str_scale: float = 0.003    # +0.3% reduction per Strength
+@export var demoralize_cap: float = 0.60
+@export var reinvig_heal: float = 0.15             # % of each hero's max HP
+@export var reinvig_heal_str_scale: float = 0.01   # +1% heal per Strength
+@export var reinvig_def_str_scale: float = 0.5     # flat defense = 0.5 x caster Strength
+
 
 func base_params() -> Dictionary:
 	var p := super.base_params()
@@ -24,6 +33,16 @@ func base_params() -> Dictionary:
 	p["crit_dmg_bonus"] = crit_dmg_bonus
 	p["buff_attacks"] = float(buff_attacks)
 	p["defense_pct"] = 0.0          # only augments raise this
+	
+	p["demoralize"] = 0.0
+	p["reinvigorate"] = 0.0
+	p["shout_duration"] = shout_duration
+	p["demoralize_base"] = demoralize_base
+	p["demoralize_str_scale"] = demoralize_str_scale
+	p["reinvig_heal"] = reinvig_heal
+	p["reinvig_heal_str_scale"] = reinvig_heal_str_scale
+	p["reinvig_def_str_scale"] = reinvig_def_str_scale
+	
 	return p
 
 
@@ -67,10 +86,38 @@ func _unleash(c: Combatant, p: Dictionary) -> void:
 	c.add_attack_buff(&"rage_critdmg", StatBlock.Stat.CRIT_DAMAGE, p["crit_dmg_bonus"], 0.0, n)
 	if p["defense_pct"] > 0.0:
 		c.add_attack_buff(&"rage_def", StatBlock.Stat.DEFENSE, 0.0, p["defense_pct"], n)
+	
+	if p["demoralize"] > 0.0:
+		_demoralize(c, s, p)
+	if p["reinvigorate"] > 0.0:
+		_reinvigorate(c, s, p)
+
+
+func _demoralize(c: Combatant, s: float, p: Dictionary) -> void:
+	var reduction: float = minf(p["demoralize_base"] + s * p["demoralize_str_scale"], demoralize_cap)
+	for n in c.get_tree().get_nodes_in_group(c.enemy_group):
+		var e := n as Combatant
+		if e == null or e.is_dead or not e.is_on_screen():
+			continue
+		e.add_timed_multiplier(&"demoralize", StatBlock.Stat.ATTACK, 1.0 - reduction,
+			p["shout_duration"], Color("8a7bd1"))
+
+
+func _reinvigorate(c: Combatant, s: float, p: Dictionary) -> void:
+	var def_bonus: float = s * p["reinvig_def_str_scale"]
+	var heal_frac: float = p["reinvig_heal"] * (1.0 + s * p["reinvig_heal_str_scale"])
+	for t in c.resolve_targets(AbilityData.Targets.PARTY):
+		t.heal(t.max_health * heal_frac)
+		t.add_timed_modifier(&"reinvigorate", StatBlock.Stat.DEFENSE, def_bonus, 0.0,
+			p["shout_duration"], Color("4cd964"))
 
 
 func describe(p: Dictionary) -> String:
-	return "DMG x%.2f (+STR)\nRage: hit +%d, hurt +%d\nUnleash: heal %d%%, crit +%d%% / +%d%% dmg, %d attacks" % [
+	var extra := ""
+	if p["demoralize"] > 0.0: extra = "\nShout: enemies -ATK"
+	if p["reinvigorate"] > 0.0: extra = "\nShout: party heal + DEF"
+	
+	return "DMG x%.2f (+STR)\nRage: hit +%d, hurt +%d\nUnleash: heal %d%%, crit +%d%% / +%d%% dmg, %d attacks\n%s" % [
 		p["damage_mult"], roundi(p["rage_per_hit"]), roundi(p["rage_per_taken"]),
 		roundi(p["heal_percent"] * 100.0), roundi(p["crit_bonus"] * 100.0),
-		roundi(p["crit_dmg_bonus"] * 100.0), int(p["buff_attacks"])]
+		roundi(p["crit_dmg_bonus"] * 100.0), int(p["buff_attacks"]), extra]

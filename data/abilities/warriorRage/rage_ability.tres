@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="RageAbility" load_steps=3 format=3 uid="uid://deib3gc3nss0e"]
+[gd_resource type="Resource" script_class="RageAbility" load_steps=5 format=3 uid="uid://deib3gc3nss0e"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_ooott"]
 [ext_resource type="Script" uid="uid://c08vggphj3t56" path="res://data/abilities/warriorRage/rage_ability.gd" id="2_ooott"]
+[ext_resource type="Resource" uid="uid://b120pv51abcpl" path="res://data/capstones/warrior/demoralizing_shout.tres" id="2_ypquv"]
+[ext_resource type="Resource" uid="uid://crky1q88jmgve" path="res://data/capstones/warrior/reinvigorating_shout.tres" id="3_6qohk"]
 
 [resource]
 script = ExtResource("2_ooott")
@@ -14,13 +16,23 @@ heal_str_scale = 0.01
 crit_bonus = 0.1
 crit_dmg_bonus = 0.25
 buff_attacks = 5
+shout_duration = 7.0
+demoralize_base = 0.1
+demoralize_str_scale = 0.003
+demoralize_cap = 0.6
+reinvig_heal = 0.15
+reinvig_heal_str_scale = 0.01
+reinvig_def_str_scale = 0.5
 id = &"rage"
 display_name = "Rage"
 description = ""
 color = Color(0.364706, 0.623529, 0.870588, 1)
 max_level = 5
-augments = Array[ExtResource("1_ooott")]([])
+augments = Array[ExtResource("1_ooott")]([ExtResource("2_ypquv"), ExtResource("3_6qohk")])
 attacks_to_charge = 100
 slot = 2
-rank_levels = Array[int]([1, 5, 10, 15, 20])
+rank_levels = Array[int]([1, 2, 3, 4, 5])
+charge_mode = 0
+cooldown = 8.0
+show_bar = true
 metadata/_custom_type_script = "uid://c08vggphj3t56"

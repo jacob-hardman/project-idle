@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BerserkerAbility" load_steps=3 format=3 uid="uid://ee03g4uv5ytb"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_ru38i"]
+[ext_resource type="Script" uid="uid://dq4xlyfm2o2ts" path="res://data/abilities/berserker/berserker_ability.gd" id="2_vd84i"]
+
+[resource]
+script = ExtResource("2_vd84i")
+str_bonus = 0.3
+aspd_bonus = 0.3
+duration = 7.0
+buff_color = Color(1, 0.198941, 0.343921, 1)
+id = &"berserker"
+display_name = "Berserker"
+description = ""
+color = Color(0.364706, 0.623529, 0.870588, 1)
+max_level = 5
+augments = Array[ExtResource("1_ru38i")]([])
+attacks_to_charge = 8
+slot = 1
+rank_levels = Array[int]([1, 5, 10, 15, 20])
+charge_mode = 1
+cooldown = 25.0
+show_bar = true
+metadata/_custom_type_script = "uid://dq4xlyfm2o2ts"

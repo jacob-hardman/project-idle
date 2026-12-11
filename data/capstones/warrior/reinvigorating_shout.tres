@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityAugment" load_steps=2 format=3 uid="uid://crky1q88jmgve"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_3eru7"]
+
+[resource]
+script = ExtResource("1_3eru7")
+id = &"reinvigorating_shout"
+group = &"capstone"
+display_name = "Reinvigorating Shout"
+description = "Warrior's rage reinvigorates the whole party; healing and raising their defense for 7s, scaling with Strength."
+required_level = 5
+param = &"reinvigorate"
+mode = 2
+value = 1.0
+metadata/_custom_type_script = "uid://cia135h8p305o"

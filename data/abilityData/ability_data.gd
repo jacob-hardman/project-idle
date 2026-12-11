@@ -9,7 +9,7 @@ const PARAM_LABELS := {
 	"damage_mult": "DMG", "heal_percent": "HEAL", "crit_bonus": "CRIT",
 	"crit_dmg_bonus": "CRIT DMG", "reduction": "ARMOR BREAK", "splash_mult": "SPLASH",
 	"effect_duration": "EFFECT TIME", "duration": "DURATION", "int_percent": "BUFF",
-	"cooldown": "COOLDOWN", "burn_percent": "BURN",
+	"cooldown": "COOLDOWN", "burn_percent": "BURN", "str_bonus": "STR", "aspd_bonus": "ATK SPD",
 }
 const SECONDS_KEYS := ["duration", "effect_duration", "cooldown"]
 

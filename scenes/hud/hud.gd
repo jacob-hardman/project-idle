@@ -43,7 +43,7 @@ const CURRENCIES := [
 @onready var stats_tab: Button = %StatsTab
 @onready var skills_tab: Button = %SkillsTab
 @onready var skill_scroll: ScrollContainer = %SkillScroll   # give the new ScrollContainer this unique name
-@onready var skill_list: VBoxContainer = %SkillList
+@onready var skill_list: HBoxContainer = %SkillList
 @onready var skill_view: VBoxContainer = %SkillView
 @onready var skill_title: Label = %SkillTitle
 @onready var skill_desc: Label = %SkillDesc
@@ -86,7 +86,6 @@ func _ready() -> void:
 	GameState.currency_changed.connect(func(_a): if mode == Mode.PARTY: _update_roster_action())
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
 	inventory_scroll.resized.connect(_update_columns)
-	stats_tab.pressed.connect(set_mode.bind(Mode.STATS))
 	skills_tab.pressed.connect(set_mode.bind(Mode.SKILLS))
 	stats_tab.button_pressed = true
 	party_button.pressed.connect(set_mode.bind(Mode.PARTY))
@@ -386,7 +385,6 @@ func _update_currency_bar() -> void:
 
 func set_mode(m: Mode) -> void:
 	mode = m
-	stats_label.visible = m != Mode.SKILLS
 	inventory_scroll.visible = m == Mode.STATS
 	currency_bar.visible = m == Mode.STATS
 	skill_scroll.visible = m == Mode.SKILLS
@@ -394,8 +392,6 @@ func set_mode(m: Mode) -> void:
 	skill_view.visible = m == Mode.SKILLS
 	party_view.visible = m == Mode.PARTY
 	world_view.visible = m == Mode.WORLD
-	stats_tab.set_pressed_no_signal(m == Mode.STATS)
-	skills_tab.set_pressed_no_signal(m == Mode.SKILLS)
 	_hide_detail()
 	match m:
 		Mode.SKILLS: _refresh_skills()
@@ -553,7 +549,7 @@ func _refresh_skills() -> void:
 					rank = s.rank
 		var tag := "ATK" if a.slot == AbilityData.Slot.BASIC \
 			else ("ULT" if a.slot == AbilityData.Slot.ULT else "SKL")
-		_add_skill_row(a.id, "%s R%d" % [tag, rank], a.display_name)
+		_add_skill_row(a.id, "%s" % [tag], a.display_name)
 	
 	_refresh_skill_view()
 
@@ -586,7 +582,7 @@ func _refresh_skill_view() -> void:
 	
 	var p: HeroProgress = GameState.get_progress(selected_id)
 	var rank: int = state.rank
-	skill_title.text = "%s  R%d/%d" % [data.display_name.to_upper(), rank, data.max_level]
+	skill_title.text = "%s  \nCurrent Rank: %d" % [data.display_name.to_upper(), rank]
 	skill_desc.text = data.describe(state.params) if rank > 0 else "Unlocks at LV %d" % data.rank_levels[0]
 	
 		# Next rank preview
@@ -644,7 +640,8 @@ func _add_skill_row(id: StringName, label: String, _tooltip: String) -> void:
 	b.focus_mode = Control.FOCUS_NONE
 	b.toggle_mode = true
 	b.button_pressed = (id == selected_skill)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(35.0, 0)
 	b.pressed.connect(func():
 		selected_skill = id
 		_refresh_skills())
