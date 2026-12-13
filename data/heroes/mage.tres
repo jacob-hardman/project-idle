@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=21 format=3 uid="uid://c0ua3t7iona3i"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=23 format=3 uid="uid://c0ua3t7iona3i"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_kkco4"]
 [ext_resource type="Resource" uid="uid://bvfgn6s1ue5nm" path="res://data/abilities/prismaticBolt/prismatic_bolt_ability.tres" id="2_04y1t"]
@@ -6,11 +6,13 @@
 [ext_resource type="PackedScene" uid="uid://bnrss7mkynd50" path="res://scenes/projectile/MageBasic.tscn" id="2_h2stu"]
 [ext_resource type="Resource" uid="uid://tlu8ob6udedx" path="res://data/abilities/enchantArmament/enchant_armament.tres" id="2_pwbj7"]
 [ext_resource type="Texture2D" uid="uid://0ys8anylkqq0" path="res://assets/art/sprites/heros/mage/attack/mage-attack1.png" id="3_gar6n"]
+[ext_resource type="Resource" uid="uid://b5bypdkh76kdx" path="res://data/abilities/elementalConvergence/elemental_convergence.tres" id="3_hfpi5"]
 [ext_resource type="Texture2D" uid="uid://uhvu246eyiw4" path="res://assets/art/sprites/heros/mage/idle/mage-idle1.png" id="3_ij7mj"]
 [ext_resource type="Texture2D" uid="uid://cqnwurtjtbrp2" path="res://assets/art/sprites/heros/mage/idle/mage-idle2.png" id="4_duldw"]
 [ext_resource type="Texture2D" uid="uid://pxinkajfjro0" path="res://assets/art/sprites/heros/mage/attack/mage-attack2.png" id="4_h2stu"]
 [ext_resource type="Texture2D" uid="uid://bsdym03elw8od" path="res://assets/art/sprites/heros/mage/attack/mage-attack3.png" id="5_04y1t"]
 [ext_resource type="Texture2D" uid="uid://bjtjqqyny5xak" path="res://assets/art/sprites/heros/mage/run/mage-run1.png" id="5_byjel"]
+[ext_resource type="Texture2D" uid="uid://dx2x8rgdhq7ck" path="res://assets/art/sprites/heros/mage/mage-portrait.png" id="5_d0ct0"]
 [ext_resource type="Texture2D" uid="uid://c4uh5ugxcalwt" path="res://assets/art/sprites/heros/mage/run/mage-run2.png" id="6_kxq5p"]
 [ext_resource type="Texture2D" uid="uid://d2p6b12y1nh0l" path="res://assets/art/sprites/heros/mage/attack/mage-attack4.png" id="6_pwbj7"]
 [ext_resource type="Texture2D" uid="uid://bd374k11444cu" path="res://assets/art/sprites/heros/mage/run/mage-run3.png" id="7_d18nk"]
@@ -96,8 +98,9 @@ script = ExtResource("2_gdagi")
 id = &"mage"
 display_name = "Mage"
 sprite_frames = SubResource("SpriteFrames_04y1t")
+portrait = ExtResource("5_d0ct0")
 primary_stat = 7
-abilities = Array[ExtResource("1_kkco4")]([ExtResource("2_pwbj7")])
+abilities = Array[ExtResource("1_kkco4")]([ExtResource("2_pwbj7"), ExtResource("3_hfpi5")])
 attack_range = 160.0
 attack_cooldown = 1.0
 is_ranged = true

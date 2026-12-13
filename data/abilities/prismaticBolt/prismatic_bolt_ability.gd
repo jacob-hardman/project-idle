@@ -3,17 +3,22 @@ extends AbilityData
 
 enum Element { LIGHTNING, EARTH, FIRE, ICE }
 
+const STACK_META := &"prism_stacks"
+
 @export var damage_mult: float = 1.2
 @export var int_damage_scale: float = 0.01     # +1% damage per Intelligence
 @export var splash_radius: float = 28.0
 @export var splash_mult: float = 0.4
 @export var effect_count: int = 2              # how many different debuffs a proc applies
 @export var effect_duration: float = 6.0
-@export var crit_vuln: float = 0.15            # lightning: +15% crit chance against the target
-@export var defense_reduction: float = 0.25    # earth: -25% defense
-@export var burn_percent: float = 0.10         # fire: per tick, as a fraction of attack damage
-@export var slow: float = 0.25                 # ice: -25% attack speed
-@export var move_slow: float = 0.30
+
+@export var crit_vuln: float = 0.03            # lightning: crit chance vs target, per stack
+@export var defense_reduction: float = 0.04    # earth: DEF multiplier reduction, per stack
+@export var burn_percent: float = 0.03         # fire: attack_damage fraction per tick, per stack
+@export var slow: float = 0.03                 # ice: ASPD reduction, per stack
+@export var move_slow: float = 0.04            # ice: move reduction, per stack
+@export var max_stacks: int = 10
+@export var stacks_applied: int = 1            # stacks added per application
 
 
 func base_params() -> Dictionary:
@@ -29,6 +34,9 @@ func base_params() -> Dictionary:
 	p["burn_percent"] = burn_percent
 	p["slow"] = slow
 	p["move_slow"] = move_slow
+	p["max_stacks"] = float(max_stacks)
+	p["stacks_applied"] = float(stacks_applied)
+	
 	return p
 
 
@@ -71,24 +79,49 @@ func _try_apply_effects(c: Combatant, target: Combatant, p: Dictionary) -> void:
 	var pool: Array = [Element.LIGHTNING, Element.EARTH, Element.FIRE, Element.ICE]
 	pool.shuffle()
 	for i in mini(int(p["effect_count"]), pool.size()):
-		_apply_element(c, target, pool[i], p)
+		apply_element(c, target, pool[i], p)
 
 
-func _apply_element(c: Combatant, v: Combatant, el: int, p: Dictionary) -> void:
-	var d: float = p["effect_duration"]
+# Adds stacks for one element. The duration is only set when a new window opens;
+static func _add_stacks(v: Combatant, el: int, amount: int, cap: int, duration: float, refresh: bool = false) -> Dictionary:
+	var now: float = Time.get_ticks_msec() / 1000.0
+	var all: Dictionary = v.get_meta(STACK_META, {})
+	var entry: Dictionary = all.get(el, {})
+	var remaining: float = float(entry.get("expires", 0.0)) - now
+	if remaining <= 0.0:
+		# No active window: start fresh
+		entry = {"stacks": 0, "expires": now + duration}
+		remaining = duration
+	elif refresh:
+		# Active window: keep the stacks, restart the timer (never shorten it)
+		remaining = maxf(remaining, duration)
+		entry["expires"] = now + remaining
+	entry["stacks"] = mini(int(entry["stacks"]) + amount, cap)
+	all[el] = entry
+	v.set_meta(STACK_META, all)
+	return {"stacks": entry["stacks"], "remaining": remaining}
+
+
+static func apply_element(c: Combatant, v: Combatant, el: int, p: Dictionary) -> void:
+	var refresh: bool = float(p.get("refresh_duration", 0.0)) > 0.5
+	var st: Dictionary = _add_stacks(v, el, int(p["stacks_applied"]), int(p["max_stacks"]), p["effect_duration"], refresh)
+	var n: int = st["stacks"]
+	var d: float = st["remaining"]   # NOT p["effect_duration"], so the timer isn't refreshed
 	
 	match el:
 		Element.LIGHTNING:
-			v.add_timed_modifier(&"prism_lightning", StatBlock.Stat.CRIT_VULN, p["crit_vuln"], 0.0, d, Color("ffe14d"))
+			v.add_timed_modifier(&"prism_lightning", StatBlock.Stat.CRIT_VULN, p["crit_vuln"] * n, 0.0, d, Color("ffe14d"))
 		Element.EARTH:
-			v.add_timed_multiplier(&"prism_earth", StatBlock.Stat.DEFENSE, 1.0 - p["defense_reduction"], d, Color("b08a5a"))
+			v.add_timed_multiplier(&"prism_earth", StatBlock.Stat.DEFENSE, maxf(1.0 - p["defense_reduction"] * n, 0.2), d, Color("b08a5a"))
 		Element.FIRE:
-			v.apply_burn(&"prism_fire", c.attack_damage * p["burn_percent"], d, c)
+			v.apply_burn(&"prism_fire", c.attack_damage * p["burn_percent"] * n, d, c)
 		Element.ICE:
-			v.add_timed_multiplier(&"prism_ice_aspd", StatBlock.Stat.ATTACK_SPEED, 1.0 - p["slow"], d, Color("8fd8ff"))
-			v.add_timed_multiplier(&"prism_ice_move", StatBlock.Stat.MOVE_SPEED, 1.0 - p["move_slow"], d)
+			v.add_timed_multiplier(&"prism_ice_aspd", StatBlock.Stat.ATTACK_SPEED, maxf(1.0 - p["slow"] * n, 0.2), d, Color("8fd8ff"))
+			v.add_timed_multiplier(&"prism_ice_move", StatBlock.Stat.MOVE_SPEED, maxf(1.0 - p["move_slow"] * n, 0.2), d)
+	
+	print("%s el=%d stacks=%d remaining=%.1f" % [v.name, el, n, d])
 
 
 func describe(p: Dictionary) -> String:
-	return "DMG x%.2f (+INT)\nSplash %d%% nearby\nEffect chance: %d debuffs\nLightning, Earth, Fire, Ice" % [
-		p["damage_mult"], roundi(p["splash_mult"] * 100.0), int(p["effect_count"])]
+	return "DMG x%.2f (+INT)\nSplash %d%% nearby\nProcs stack up to %d\nLightning, Earth, Fire, Ice" % [
+		p["damage_mult"], roundi(p["splash_mult"] * 100.0), int(p["max_stacks"])]

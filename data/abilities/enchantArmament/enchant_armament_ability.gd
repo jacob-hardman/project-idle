@@ -26,11 +26,10 @@ func cast(caster: Combatant, p: Dictionary) -> void:
 	var amount: float = caster.stats.get_stat(StatBlock.Stat.INTELLIGENCE) * p["int_percent"]
 	
 	for t in caster.resolve_targets(int(p["targets"])):
-		t.add_timed_modifier(&"enchant_armament", t.primary_stat, amount, 0.0,
-			p["duration"], buff_color)
+		t.add_timed_modifier(&"enchant_armament", t.primary_stat, amount, 0.0, p["duration"], buff_color)
 		t._flash(0.2, buff_color)
 
 
 func describe(p: Dictionary) -> String:
-	return "Party gains primary stat\nequal to %d%% of caster INT\nfor %ds" % [
+	return "Party gains their primary stat\nequal to %d%% of Mage's INT\nfor %ds" % [
 		roundi(p["int_percent"] * 100.0), int(p["duration"])]
