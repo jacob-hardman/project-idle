@@ -6,7 +6,7 @@ const VIEW_W := 320
 const ACTION_H := 144
 const PANEL_H := 144
 const FULL_H := 288
-const SLOT_SIZE := Vector2(18, 18)
+const SLOT_SIZE := Vector2(16, 16)
 const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG"]
 const RARITY_COLORS := [
 	Color("c8c8c8"), Color("4cd964"), Color("4a90e2"), Color("b45ce6"), Color("f5a623"),
@@ -34,15 +34,18 @@ const CURRENCIES := [
 @onready var level_label: Label = %LevelLabel
 @onready var xp_bar: ProgressBar = %XpBar
 @onready var stats_label: Label = %StatsLabel
+@onready var stats_tab: Button = %StatsTab
+
 @onready var gear_slots: VBoxContainer = %GearSlots
 @onready var inventory_grid: GridContainer = %InventoryGrid
 @onready var inventory_scroll: ScrollContainer = %InventoryScroll
+
 @onready var currency_bar: HBoxContainer = %CurrencyBar
 @onready var detail_popup: PanelContainer = %DetailPopup
 @onready var detail_label: Label = %DetailLabel
-@onready var stats_tab: Button = %StatsTab
+
 @onready var skills_tab: Button = %SkillsTab
-@onready var skill_scroll: ScrollContainer = %SkillScroll   # give the new ScrollContainer this unique name
+@onready var skill_scroll: ScrollContainer = %SkillScroll
 @onready var skill_list: HBoxContainer = %SkillList
 @onready var skill_view: VBoxContainer = %SkillView
 @onready var skill_title: Label = %SkillTitle
@@ -50,8 +53,12 @@ const CURRENCIES := [
 @onready var rank_label: Label = %RankLabel
 @onready var capstone_header: Label = %CapstoneHeader
 @onready var augment_list: VBoxContainer = %CapstoneList
+
 @onready var stage_label: Label = %StageLabel
+@onready var farm_button: Button = %FarmButton
 @onready var push_button: Button = %PushButton
+@onready var stage_progress: ProgressBar = %StageProgress
+
 
 @onready var party_view: VBoxContainer = %PartyView
 @onready var formation_row: HBoxContainer = %FormationRow
@@ -74,6 +81,7 @@ var _px: int = 0
 var _open: bool = true
 var _killed: int = 0
 var _total: int = 0
+var _bar_tween: Tween
 var _cd_timer: Timer
 var roster_pick: HeroData = null
 var _currency_labels: Dictionary = {}   # id -> Label
@@ -85,7 +93,9 @@ func _ready() -> void:
 	GameState.roster_changed.connect(func(): if mode == Mode.PARTY: _refresh_party_view())
 	GameState.currency_changed.connect(func(_a): if mode == Mode.PARTY: _update_roster_action())
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
+	
 	inventory_scroll.resized.connect(_update_columns)
+	
 	skills_tab.pressed.connect(set_mode.bind(Mode.SKILLS))
 	stats_tab.button_pressed = true
 	party_button.pressed.connect(set_mode.bind(Mode.PARTY))
@@ -95,9 +105,17 @@ func _ready() -> void:
 	move_front_button.pressed.connect(func(): GameState.move_in_party(_selected_hero_data(), -1))
 	move_back_button.pressed.connect(func(): GameState.move_in_party(_selected_hero_data(), 1))
 	remove_button.pressed.connect(func(): GameState.remove_from_party(_selected_hero_data()))
+	
 	set_mode(Mode.STATS)
-	push_button.focus_mode = Control.FOCUS_NONE
+	
+	var mode_group := ButtonGroup.new()
+	for b: Button in [farm_button, push_button]:
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.button_group = mode_group
+	farm_button.pressed.connect(GameState.stop_push)
 	push_button.pressed.connect(GameState.resume_push)
+	
 	GameState.stage_changed.connect(_refresh_stage)
 	world.stage_progress.connect(func(k: int, t: int):
 		_killed = k
@@ -184,16 +202,39 @@ func _refresh_world_view() -> void:
 		stage_grid.add_child(b)
 
 
+func _difficulty_name() -> String:
+	return "NORMAL"   # later: GameState.difficulty_name()
+
+
 func _refresh_stage() -> void:
 	var text := "%d-%d" % [GameState.chapter, GameState.stage]
 	if GameState.is_boss_stage():
 		text += " BOSS"
-	if not GameState.auto_advance:
-		text += " FARM"
-	if _total > 0:
-		text += "  %d/%d" % [_killed, _total]
-	stage_label.text = text
-	push_button.visible = not GameState.auto_advance
+	text += "  " + _difficulty_name()
+	if stage_label.text != text:
+		stage_label.text = text
+	
+	_refresh_stage_progress()
+	
+	var pushing: bool = GameState.auto_advance
+	push_button.set_pressed_no_signal(pushing)
+	farm_button.set_pressed_no_signal(not pushing)
+
+
+func _refresh_stage_progress() -> void:
+	var max_v: float = maxf(1.0, float(_total))
+	if stage_progress.max_value != max_v:
+		stage_progress.max_value = max_v
+	var target: float = float(_killed)
+	if is_equal_approx(stage_progress.value, target):
+		return
+	if _bar_tween != null and _bar_tween.is_valid():
+		_bar_tween.kill()
+	if target < stage_progress.value:
+		stage_progress.value = target
+	else:
+		_bar_tween = create_tween()
+		_bar_tween.tween_property(stage_progress, "value", target, 0.15)
 
 
 func _rebuild_tabs() -> void:
@@ -227,13 +268,6 @@ func _rebuild_tabs() -> void:
 	_refresh_hero.call_deferred()
 	if _cd_timer != null and _cd_timer.is_stopped():
 		_cd_timer.start()
-
-
-func _update_columns() -> void:
-	var sep: int = inventory_grid.get_theme_constant("h_separation")
-	var usable: float = inventory_scroll.size.x - 6.0   # leave room for the scrollbar
-	var step: float = SLOT_SIZE.x + sep
-	inventory_grid.columns = maxi(1, int(usable / step))
 
 
 func _select(id: StringName) -> void:
@@ -326,9 +360,8 @@ func _refresh_slots() -> void:
 
 func _refresh_inventory() -> void:
 	_hide_detail()
+	_clear(inventory_grid)
 	
-	for c in inventory_grid.get_children():
-		c.queue_free()
 	for item in GameState.inventory:
 		var b := Button.new()
 		b.custom_minimum_size = SLOT_SIZE
@@ -352,6 +385,15 @@ func _refresh_inventory() -> void:
 
 func _show_bags() -> void:
 	set_mode(Mode.STATS)   # STATS mode is the bag page
+
+
+func _update_columns() -> void:
+	var sep: int = inventory_grid.get_theme_constant("h_separation")
+	var usable: float = inventory_scroll.size.x - 32.0   # leave room for the scrollbar
+	var step: float = SLOT_SIZE.x + sep
+	var cols: int = maxi(1, int(usable / step))
+	if inventory_grid.columns != cols:
+		inventory_grid.columns = cols
 
 
 func _build_currency_bar() -> void:

@@ -21,6 +21,7 @@ const XP_GROWTH := 1.5
 const MAX_PARTY_SIZE := 4
 const STAGES_PER_CHAPTER := 10
 const REMOVE_COOLDOWN := 5.0
+const INVENTORY_CAPACITY := 50
 
 var roster: Array[HeroData] = [] # every hero the player owns
 var party: Array[HeroData] = [] # selected heroes, index 0 = front
@@ -39,7 +40,6 @@ var auto_advance: bool = true
 var _removed_at: Dictionary = {}
 var gold_find: float = 0.0   # fractional bonus, e.g. 0.1 = +10%, fed by upgrades/gear later
 var wallet: Dictionary = {}
-var INVENTORY_CAPACITY := 40
 
 
 func _ready() -> void:
@@ -343,6 +343,13 @@ func fall_back() -> void:
 # Resume pushing: the next clear advances again.
 func resume_push() -> void:
 	auto_advance = true
+	stage_changed.emit()
+
+
+func stop_push() -> void:
+	if not auto_advance:
+		return
+	auto_advance = false
 	stage_changed.emit()
 
 
