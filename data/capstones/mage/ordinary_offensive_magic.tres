@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityAugment" load_steps=2 format=3 uid="uid://h2bv2qi7u81"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_id4yi"]
+
+[resource]
+script = ExtResource("1_id4yi")
+id = &"ordinary_offensive_magic"
+group = &"capstone"
+display_name = "Ordinary Offensive Magic"
+description = "Prismatic Bolt now applies 2 stacks of Lightning and Earth"
+required_level = 5
+param = &"ordinary_stacks"
+mode = 2
+value = 2.0
+metadata/_custom_type_script = "uid://cia135h8p305o"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityAugment" load_steps=2 format=3 uid="uid://cyxgqf73k77bu"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_aco1q"]
+
+[resource]
+script = ExtResource("1_aco1q")
+id = &"frostfire"
+group = &"capstone"
+display_name = "Frostfire"
+description = "Prismatic Bolt now applies 2 stacks of Fire and Ice"
+required_level = 5
+param = &"frostfire_stacks"
+mode = 2
+value = 2.0
+metadata/_custom_type_script = "uid://cia135h8p305o"

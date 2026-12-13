@@ -37,6 +37,9 @@ func base_params() -> Dictionary:
 	p["max_stacks"] = float(max_stacks)
 	p["stacks_applied"] = float(stacks_applied)
 	
+	p["frostfire_stacks"] = 0.0     # capstone: stacks per Fire/Ice proc (0 = off)
+	p["ordinary_stacks"] = 0.0      # capstone: stacks per Lightning/Earth proc (0 = off)
+	
 	return p
 
 
@@ -104,7 +107,14 @@ static func _add_stacks(v: Combatant, el: int, amount: int, cap: int, duration: 
 
 static func apply_element(c: Combatant, v: Combatant, el: int, p: Dictionary) -> void:
 	var refresh: bool = float(p.get("refresh_duration", 0.0)) > 0.5
-	var st: Dictionary = _add_stacks(v, el, int(p["stacks_applied"]), int(p["max_stacks"]), p["effect_duration"], refresh)
+	var amount: int = int(p["stacks_applied"])
+	match el:
+		Element.FIRE, Element.ICE:
+			amount = maxi(amount, int(p.get("frostfire_stacks", 0.0)))
+		Element.LIGHTNING, Element.EARTH:
+			amount = maxi(amount, int(p.get("ordinary_stacks", 0.0)))
+	var st: Dictionary = _add_stacks(v, el, amount, int(p["max_stacks"]), p["effect_duration"], refresh)
+	
 	var n: int = st["stacks"]
 	var d: float = st["remaining"]   # NOT p["effect_duration"], so the timer isn't refreshed
 	
@@ -118,10 +128,13 @@ static func apply_element(c: Combatant, v: Combatant, el: int, p: Dictionary) ->
 		Element.ICE:
 			v.add_timed_multiplier(&"prism_ice_aspd", StatBlock.Stat.ATTACK_SPEED, maxf(1.0 - p["slow"] * n, 0.2), d, Color("8fd8ff"))
 			v.add_timed_multiplier(&"prism_ice_move", StatBlock.Stat.MOVE_SPEED, maxf(1.0 - p["move_slow"] * n, 0.2), d)
-	
-	print("%s el=%d stacks=%d remaining=%.1f" % [v.name, el, n, d])
 
 
 func describe(p: Dictionary) -> String:
-	return "DMG x%.2f (+INT)\nSplash %d%% nearby\nProcs stack up to %d\nLightning, Earth, Fire, Ice" % [
-		p["damage_mult"], roundi(p["splash_mult"] * 100.0), int(p["max_stacks"])]
+	var extra := ""
+	if p["frostfire_stacks"] > 0.0:
+		extra += "\nFire & Ice procs: %d stacks" % int(p["frostfire_stacks"])
+	if p["ordinary_stacks"] > 0.0:
+		extra += "\nLightning & Earth procs: %d stacks" % int(p["ordinary_stacks"])
+	return "DMG x%.2f (+INT)\nSplash %d%% nearby\nProcs stack up to %d\nLightning, Earth, Fire, Ice%s" % [
+		p["damage_mult"], roundi(p["splash_mult"] * 100.0), int(p["max_stacks"]), extra]
