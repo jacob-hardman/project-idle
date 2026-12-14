@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=13 format=3 uid="uid://bo3mhm6ygboxi"]
+[gd_resource type="Theme" load_steps=15 format=3 uid="uid://bo3mhm6ygboxi"]
 
 [ext_resource type="FontFile" uid="uid://t08d3kf7fbuc" path="res://assets/fonts/Silkscreen-Regular.ttf" id="1_4lnw6"]
 
@@ -88,6 +88,21 @@ anti_aliasing = false
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_yl8sm"]
 color = Color(0.360784, 0.396078, 0.564706, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ydo0b"]
+bg_color = Color(0.12553, 0.054686, 0.0560641, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xdm10"]
+bg_color = Color(0.886678, 0.447953, 0.459769, 1)
+
 [resource]
 default_font = ExtResource("1_4lnw6")
 default_font_size = 8
@@ -115,3 +130,6 @@ VScrollBar/icons/decrement = null
 VScrollBar/icons/increment = null
 VSeparator/constants/separation = 1
 VSeparator/styles/separator = SubResource("StyleBoxLine_yl8sm")
+XPBar/base_type = &"ProgressBar"
+XPBar/styles/background = SubResource("StyleBoxFlat_ydo0b")
+XPBar/styles/fill = SubResource("StyleBoxFlat_xdm10")

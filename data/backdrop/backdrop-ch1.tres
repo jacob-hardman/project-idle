@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BackdropData" load_steps=5 format=3 uid="uid://cwmvymdgk4xn2"]
+
+[ext_resource type="Script" uid="uid://d0tot71a4ibvx" path="res://data/backdrop/backdrop_layer_data.gd" id="1_a64v0"]
+[ext_resource type="Script" uid="uid://d11h2jt606s8s" path="res://data/backdrop/backdrop_data.gd" id="2_w3510"]
+[ext_resource type="Resource" uid="uid://pjxrqn37tyfu" path="res://data/backdrop/ch1-mountains-far.tres" id="2_x64py"]
+[ext_resource type="Resource" uid="uid://oaj327kyj3ov" path="res://data/backdrop/ch1-mountains-close.tres" id="3_o73e5"]
+
+[resource]
+script = ExtResource("2_w3510")
+layers = Array[ExtResource("1_a64v0")]([ExtResource("2_x64py"), ExtResource("3_o73e5")])
+metadata/_custom_type_script = "uid://d11h2jt606s8s"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChestData" load_steps=3 format=3 uid="uid://diatp2lsy4e17"]
+
+[ext_resource type="Texture2D" uid="uid://cnsv3icxy3wm6" path="res://assets/art/sprites/chests/stage-chest.png" id="1_7ps1o"]
+[ext_resource type="Script" uid="uid://bj8vxdnoebtje" path="res://data/chests/chest_data.gd" id="1_dkuxi"]
+
+[resource]
+script = ExtResource("1_dkuxi")
+id = &"chest_wooden"
+display_name = "Wooden Chest"
+icon = ExtResource("1_7ps1o")
+sort_order = 0
+gear_count = 1
+rarity_weights = PackedFloat32Array(60, 25, 10, 4, 1)
+gold_base = 20.0
+key_chance = 0.05
+metadata/_custom_type_script = "uid://bj8vxdnoebtje"

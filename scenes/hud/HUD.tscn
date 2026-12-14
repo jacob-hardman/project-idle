@@ -72,48 +72,56 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="HeroColumn" type="VBoxContainer" parent="Panel/VBoxContainer/Body"]
-custom_minimum_size = Vector2(88, 0)
+custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
 
-[node name="Portrait" type="TextureRect" parent="Panel/VBoxContainer/Body/HeroColumn"]
+[node name="PortraitRow" type="HBoxContainer" parent="Panel/VBoxContainer/Body/HeroColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="GearLeft" type="VBoxContainer" parent="Panel/VBoxContainer/Body/HeroColumn/PortraitRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Portrait" type="TextureRect" parent="Panel/VBoxContainer/Body/HeroColumn/PortraitRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 32)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/VBoxContainer/Body/HeroColumn"]
-custom_minimum_size = Vector2(100, 0)
+[node name="GearRight" type="VBoxContainer" parent="Panel/VBoxContainer/Body/HeroColumn/PortraitRow"]
+unique_name_in_owner = true
 layout_mode = 2
-alignment = 1
+theme_override_constants/separation = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/VBoxContainer/Body/HeroColumn"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
 
 [node name="NameLabel" type="Label" parent="Panel/VBoxContainer/Body/HeroColumn/HBoxContainer"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="LevelLabel" type="Label" parent="Panel/VBoxContainer/Body/HeroColumn/HBoxContainer"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(25, 0)
 layout_mode = 2
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="XpBar" type="ProgressBar" parent="Panel/VBoxContainer/Body/HeroColumn"]
+[node name="XpBar" type="ProgressBar" parent="Panel/VBoxContainer/Body/HeroColumn/HBoxContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 6)
+custom_minimum_size = Vector2(34, 5)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 2
+size_flags_vertical = 4
+theme_type_variation = &"XPBar"
 show_percentage = false
 
 [node name="StatsLabel" type="Label" parent="Panel/VBoxContainer/Body/HeroColumn"]
 unique_name_in_owner = true
-layout_mode = 2
-
-[node name="GearSlots" type="VBoxContainer" parent="Panel/VBoxContainer/Body"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 
 [node name="RightColumn" type="VBoxContainer" parent="Panel/VBoxContainer/Body"]
@@ -132,13 +140,6 @@ layout_mode = 2
 theme_override_constants/h_separation = 2
 theme_override_constants/v_separation = 2
 columns = 4
-
-[node name="CurrencyBar" type="HBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 8
-mouse_filter = 2
-theme_override_constants/separation = 6
 
 [node name="PartyView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn"]
 unique_name_in_owner = true
@@ -252,9 +253,9 @@ unique_name_in_owner = true
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 15.0
+offset_left = 10.0
 offset_top = -143.0
-offset_right = 115.0
+offset_right = 90.0
 offset_bottom = -115.0
 grow_vertical = 0
 mouse_filter = 2
@@ -288,6 +289,19 @@ text = "FARM"
 unique_name_in_owner = true
 layout_mode = 2
 text = "PUSH"
+
+[node name="CurrencyBar" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = -123.0
+offset_right = 210.0
+offset_bottom = -123.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
 
 [node name="DetailPopup" type="PanelContainer" parent="."]
 unique_name_in_owner = true

@@ -10,6 +10,7 @@ signal roster_changed
 signal gold_earned(amount: float, world_pos: Vector2)
 signal wallet_changed
 signal xp_changed(hero_id: StringName)
+signal chest_opened(chest_id: StringName, result: Dictionary)
 
 enum BuyState { OWNED, BUYABLE, TOO_POOR, DLC_LOCKED, REWARD_LOCKED }
 
@@ -31,6 +32,7 @@ var is_scrolling: bool = true
 var in_combat: bool = false
 var hero_db: Dictionary = {}                 # StringName -> HeroData
 var progress: Dictionary = {}                # StringName -> HeroProgress
+var chest_db: Dictionary = {} 
 var inventory: Array[GearItem] = []
 var chapter: int = 1
 var stage: int = 1
@@ -44,6 +46,7 @@ var wallet: Dictionary = {}
 
 func _ready() -> void:
 	_load_hero_db()
+	_load_chest_db() 
 	if DEV_UNLOCK_ALL:
 		for hd in all_heroes_sorted():
 			roster.append(hd)
@@ -75,6 +78,24 @@ func all_heroes_sorted() -> Array[HeroData]:
 	for hd in hero_db.values():
 		out.append(hd)
 	out.sort_custom(func(a: HeroData, b: HeroData): return a.sort_order < b.sort_order)
+	return out
+
+
+func _load_chest_db() -> void:
+	for file in DirAccess.get_files_at("res://data/chests"):
+		var clean: String = file.trim_suffix(".remap")   # exported builds, same as heroes
+		if not clean.ends_with(".tres"):
+			continue
+		var cd := load("res://data/chests/" + clean) as ChestData
+		if cd != null:
+			chest_db[cd.id] = cd
+
+
+func all_chests_sorted() -> Array[ChestData]:
+	var out: Array[ChestData] = []
+	for cd in chest_db.values():
+		out.append(cd)
+	out.sort_custom(func(a: ChestData, b: ChestData): return a.sort_order < b.sort_order)
 	return out
 
 
@@ -291,6 +312,64 @@ func add_wallet(id: StringName, amount: int) -> void:
 	wallet_changed.emit()
 
 
+func _award_stage_chest() -> void:
+	var sd: StageData = get_stage_data()
+	if sd.chest_id == &"" or randf() > sd.chest_chance:
+		return
+	award_chest(sd.chest_id)
+
+
+func award_chest(id: StringName, count: int = 1) -> void:
+	if not chest_db.has(id):
+		push_warning("Unknown chest id: %s" % id)
+		return
+	add_wallet(id, count)
+
+
+# Returns {} if nothing happened, {"error": text} if blocked, otherwise the rewards.
+func open_chest(id: StringName) -> Dictionary:
+	var cd: ChestData = chest_db.get(id)
+	if cd == null or get_wallet(id) <= 0:
+		return {}
+	if INVENTORY_CAPACITY - inventory.size() < cd.gear_count:
+		return {"error": "BAG FULL"}   # don't consume the chest
+	
+	add_wallet(id, -1)
+	
+	# Gear: item level follows the furthest stage reached (tuning point)
+	var item_level: int = maxi(1, stage_index(best_chapter, best_stage))
+	var gear: Array[GearItem] = []
+	for i in cd.gear_count:
+		var slot := GearItem.Slot.values().pick_random() as GearItem.Slot
+		var item := GearItem.roll(slot, cd.roll_rarity(), item_level, _roll_weapon_stat())
+		inventory.append(item)
+		gear.append(item)
+	inventory_changed.emit()
+	
+	# Gold uses the same slope as stage gold_mult (+20% per stage index)
+	var gold: float = award_gold(cd.gold_base * (1.0 + 0.2 * (item_level - 1)))
+	
+	var key_count := 0
+	if randf() < cd.key_chance:
+		key_count = 1
+		add_wallet(&"keys", key_count)
+	
+	var result := {"gear": gear, "gold": gold, "key_count": key_count}
+	chest_opened.emit(id, result)
+	return result
+
+
+# Weapons only roll a stat that some owned hero can use (see can_equip)
+func _roll_weapon_stat() -> StatBlock.Stat:
+	var stats: Array = []
+	for hd in roster:
+		if not stats.has(hd.primary_stat):
+			stats.append(hd.primary_stat)
+	if stats.is_empty():
+		stats = [StatBlock.Stat.STRENGTH, StatBlock.Stat.INTELLIGENCE, StatBlock.Stat.AGILITY]
+	return stats.pick_random()
+
+
 func get_stage_data() -> StageData:
 	var path := "res://data/stages/stage_%d_%d.tres" % [chapter, stage]
 	if ResourceLoader.exists(path):
@@ -315,6 +394,7 @@ func is_boss_stage() -> bool:
 
 
 func complete_stage() -> void:
+	_award_stage_chest() 
 	if auto_advance:
 		advance_stage()
 	if stage_index(chapter, stage) > stage_index(best_chapter, best_stage):

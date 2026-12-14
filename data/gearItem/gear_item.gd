@@ -1,7 +1,7 @@
 class_name GearItem
 extends RefCounted
 
-enum Slot { WEAPON, HEAD, CHEST, HANDS, LEGS }
+enum Slot { WEAPON, HEAD, CHEST, HANDS, LEGS, BOOTS }
 enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
 
 # Substat count = rarity index + 1 (common 1 ... legendary 5)
@@ -24,7 +24,7 @@ const SUBSTAT_POOL := [
 ]
 
 const RARITY_NAMES := ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
-const SLOT_NAMES := ["Weapon", "Head", "Chest", "Hands", "Legs"]
+const SLOT_NAMES := ["Weapon", "Head", "Chest", "Hands", "Legs", "Boots"]
 const STAT_NAMES := {
 	StatBlock.Stat.HEALTH: "Health",
 	StatBlock.Stat.ATTACK: "Attack",

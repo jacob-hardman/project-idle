@@ -10,6 +10,7 @@ signal stage_progress(killed: int, total: int)
 @export var slot_spacing: float = 40.0
 @export var enemy_pool: Array[EnemyData] = []
 
+@onready var backdrop_root: Node2D = $Backdrop
 @onready var heroes: Node2D = $Heroes
 @onready var chunks: Array[Node2D] = [$Tile1, $Tile2]
 @onready var enemies: Node2D = $Enemies
@@ -24,6 +25,7 @@ var _spawn_timer: float = 0.0
 var _stage_active: bool = false
 var _wiping: bool = false
 var _killed: int = 0
+var _current_backdrop: BackdropData
 
 
 func _ready() -> void:
@@ -53,8 +55,26 @@ func _process(delta: float) -> void:
 	chunks[0].position.x = x
 	chunks[1].position.x = x + chunk_width
 	
+	for layer in backdrop_root.get_children():
+		(layer as BackdropLayer).advance(dx)
+	
 	for enemy in enemies.get_children():
 		enemy.position.x -= dx
+
+
+func _set_backdrop(bd: BackdropData) -> void:
+	if bd == null or bd == _current_backdrop:
+		return   # same chapter set -> no rebuild, offsets keep running
+	_current_backdrop = bd
+	for c in backdrop_root.get_children():
+		backdrop_root.remove_child(c)
+		c.queue_free()
+	for ld in bd.layers:
+		if ld.texture == null:
+			continue
+		var layer := BackdropLayer.new()
+		backdrop_root.add_child(layer)
+		layer.setup(ld, chunk_width)
 
 
 func _update_combat_state() -> void:
@@ -139,6 +159,7 @@ func start_stage(data: StageData) -> void:
 		enemies.remove_child(e)
 		e.queue_free()
 	stage_data = data
+	_set_backdrop(data.backdrop) 
 	_spawned = 0
 	_alive = 0
 	_spawn_timer = data.first_spawn_delay

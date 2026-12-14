@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BackdropLayerData" load_steps=3 format=3 uid="uid://pjxrqn37tyfu"]
+
+[ext_resource type="Script" uid="uid://d0tot71a4ibvx" path="res://data/backdrop/backdrop_layer_data.gd" id="1_04g2l"]
+[ext_resource type="Texture2D" uid="uid://d4lar77mvi745" path="res://assets/art/tilemaps/mountains/mountain-back.png" id="2_vuq6a"]
+
+[resource]
+script = ExtResource("1_04g2l")
+texture = ExtResource("2_vuq6a")
+factor = 0.1
+drift = 0.0
+y = 144.0
+metadata/_custom_type_script = "uid://d0tot71a4ibvx"

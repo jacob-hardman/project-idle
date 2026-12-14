@@ -6,8 +6,14 @@ const VIEW_W := 320
 const ACTION_H := 144
 const PANEL_H := 144
 const FULL_H := 288
-const SLOT_SIZE := Vector2(16, 16)
-const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG"]
+const BAG_MAX_COLUMNS := 5
+const SLOT_SIZE := Vector2(24, 24)
+const CHEST_BTN_SIZE := Vector2(20, 20)   # 16 px sprite + 2 px theme margin
+const TOAST_TIME := 2.5
+const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG", "BTS"]   # was 5 entries
+const GEAR_SLOT_SIZE := Vector2(16, 16)   # wide enough for 3 letters in Silkscreen 8
+const GEAR_LEFT := [GearItem.Slot.HANDS, GearItem.Slot.LEGS, GearItem.Slot.BOOTS]
+const GEAR_RIGHT := [GearItem.Slot.WEAPON, GearItem.Slot.HEAD, GearItem.Slot.CHEST]
 const RARITY_COLORS := [
 	Color("c8c8c8"), Color("4cd964"), Color("4a90e2"), Color("b45ce6"), Color("f5a623"),
 ]
@@ -15,8 +21,8 @@ const BG_DARK := Color("1a1c2c")
 const BG_BUTTON := Color("333c57")
 const BG_HOVER := Color("41496b")
 const CURRENCIES := [
-	[&"gold", "GOLD", false],
-	[&"keys", "KEYS", true],
+	[&"gold", "GOLD:", false],
+	[&"keys", "KEYS:", false],
 	#[&"gems", "GM", true],
 ]
 
@@ -36,7 +42,9 @@ const CURRENCIES := [
 @onready var stats_label: Label = %StatsLabel
 @onready var stats_tab: Button = %StatsTab
 
-@onready var gear_slots: VBoxContainer = %GearSlots
+@onready var gear_left: VBoxContainer = %GearLeft
+@onready var gear_right: VBoxContainer = %GearRight
+
 @onready var inventory_grid: GridContainer = %InventoryGrid
 @onready var inventory_scroll: ScrollContainer = %InventoryScroll
 
@@ -85,6 +93,8 @@ var _bar_tween: Tween
 var _cd_timer: Timer
 var roster_pick: HeroData = null
 var _currency_labels: Dictionary = {}   # id -> Label
+var _chest_buttons: Dictionary = {}   # chest id -> Button
+var _toast_timer: Timer
 
 
 func _ready() -> void:
@@ -92,6 +102,7 @@ func _ready() -> void:
 	roster_action.pressed.connect(_on_roster_action)
 	GameState.roster_changed.connect(func(): if mode == Mode.PARTY: _refresh_party_view())
 	GameState.currency_changed.connect(func(_a): if mode == Mode.PARTY: _update_roster_action())
+	GameState.wallet_changed.connect(_update_chests)
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
 	
 	inventory_scroll.resized.connect(_update_columns)
@@ -134,6 +145,11 @@ func _ready() -> void:
 	_rebuild_tabs()
 	_update_toggle_icon()
 	_ready_cooldown_timer()
+	
+	_toast_timer = Timer.new()
+	_toast_timer.one_shot = true
+	_toast_timer.timeout.connect(_hide_detail)
+	add_child(_toast_timer)
 	
 	starter_picker.visible = GameState.roster.is_empty()
 	if starter_picker.visible:
@@ -339,23 +355,30 @@ func _find_hero(id: StringName) -> Hero:
 
 func _refresh_slots() -> void:
 	_hide_detail()
+	_clear(gear_left)    # remove_child + queue_free, as the other rebuilds do
+	_clear(gear_right)
 	
-	for c in gear_slots.get_children():
-		c.queue_free()
 	var p: HeroProgress = GameState.get_progress(selected_id)
-	for slot in GearItem.Slot.values():
-		var b := Button.new()
-		b.custom_minimum_size = SLOT_SIZE
-		b.text = SLOT_SHORT[slot]
-		if p.equipment.has(slot):
-			var item: GearItem = p.equipment[slot]
-			b.self_modulate = RARITY_COLORS[item.rarity]
-			_hook_hover(b, item.describe())
-			b.pressed.connect(GameState.unequip_slot.bind(selected_id, slot))
-		else:
-			b.self_modulate = Color(1, 1, 1, 0.4)
-			_hook_hover(b, "Empty %s slot" % GearItem.SLOT_NAMES[slot])
-		gear_slots.add_child(b)
+	for slot: GearItem.Slot in GEAR_LEFT:
+		gear_left.add_child(_make_gear_button(p, slot))
+	for slot: GearItem.Slot in GEAR_RIGHT:
+		gear_right.add_child(_make_gear_button(p, slot))
+
+
+func _make_gear_button(p: HeroProgress, slot: GearItem.Slot) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = GEAR_SLOT_SIZE
+	b.focus_mode = Control.FOCUS_NONE
+	b.text = SLOT_SHORT[slot]
+	if p.equipment.has(slot):
+		var item: GearItem = p.equipment[slot]
+		b.self_modulate = RARITY_COLORS[item.rarity]
+		_hook_hover(b, item.describe())
+		b.pressed.connect(GameState.unequip_slot.bind(selected_id, slot))
+	else:
+		b.self_modulate = Color(1, 1, 1, 0.4)
+		_hook_hover(b, "Empty %s slot" % GearItem.SLOT_NAMES[slot])
+	return b
 
 
 func _refresh_inventory() -> void:
@@ -389,9 +412,9 @@ func _show_bags() -> void:
 
 func _update_columns() -> void:
 	var sep: int = inventory_grid.get_theme_constant("h_separation")
-	var usable: float = inventory_scroll.size.x - 32.0   # leave room for the scrollbar
+	var usable: float = inventory_scroll.size.x - 6.0   # leave room for the scrollbar
 	var step: float = SLOT_SIZE.x + sep
-	var cols: int = maxi(1, int(usable / step))
+	var cols: int = clampi(int(usable / step), 1, BAG_MAX_COLUMNS)
 	if inventory_grid.columns != cols:
 		inventory_grid.columns = cols
 
@@ -399,12 +422,81 @@ func _update_columns() -> void:
 func _build_currency_bar() -> void:
 	_clear(currency_bar)
 	_currency_labels.clear()
+	_chest_buttons.clear()
 	for c in CURRENCIES:
 		var l := Label.new()
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		currency_bar.add_child(l)
 		_currency_labels[c[0]] = l
+	
+	# Chest buttons are built once and always shown (dimmed at 0),
+	# so the bar never changes width when a count hits zero
+	for cd in GameState.all_chests_sorted():
+		var b := _make_chest_button(cd)
+		currency_bar.add_child(b)
+		_chest_buttons[cd.id] = b
+	
 	_update_currency_bar()
+	_update_chests()
+
+
+func _make_chest_button(cd: ChestData) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = CHEST_BTN_SIZE
+	b.focus_mode = Control.FOCUS_NONE
+	b.icon = cd.icon
+	b.expand_icon = true
+	b.pressed.connect(_on_chest_pressed.bind(cd.id))
+	_hook_hover(b, "%s\nCLICK TO OPEN" % cd.display_name.to_upper())
+	
+	# Count sits on the bottom-right of the sprite, e.g. x19
+	var count := Label.new()
+	count.name = "Count"
+	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(count)
+	count.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	count.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # text grows leftward
+	count.grow_vertical = Control.GROW_DIRECTION_BEGIN     # and upward
+	return b
+
+
+func _update_chests() -> void:
+	for id in _chest_buttons:
+		var b: Button = _chest_buttons[id]
+		var n: int = GameState.get_wallet(id)
+		var count := b.get_node("Count") as Label
+		var text := "x%s" % _format_amount(float(n))
+		if count.text != text:                 # only write on change
+			count.text = text
+		b.disabled = n <= 0
+		b.modulate = Color(1, 1, 1, 0.45) if n <= 0 else Color.WHITE
+
+
+func _on_chest_pressed(id: StringName) -> void:
+	var result: Dictionary = GameState.open_chest(id)
+	if result.is_empty():
+		return
+	_show_toast(_chest_buttons[id], _chest_result_text(id, result))
+
+
+func _chest_result_text(id: StringName, result: Dictionary) -> String:
+	if result.has("error"):
+		return str(result["error"])
+	var cd: ChestData = GameState.chest_db[id]
+	var lines: PackedStringArray = [cd.display_name.to_upper()]
+	for item: GearItem in result["gear"]:
+		lines.append("%s %s" % [GearItem.Rarity.keys()[item.rarity],
+			String(GearItem.SLOT_NAMES[item.slot]).to_upper()])
+	lines.append("+%d GOLD" % int(result["gold"]))
+	if int(result["key_count"]) > 0:
+		lines.append("+%d KEY" % int(result["key_count"]))
+	return "\n".join(lines)
+
+
+# Reuses the detail popup as a short-lived result readout
+func _show_toast(anchor: Control, text: String) -> void:
+	_show_detail(anchor, text)
+	_toast_timer.start(TOAST_TIME)
 
 
 func _format_amount(v: float) -> String:
@@ -420,7 +512,7 @@ func _update_currency_bar() -> void:
 		var amount: float = GameState.currency if id == &"gold" else float(GameState.get_wallet(id))
 		var l: Label = _currency_labels[id]
 		l.visible = not (c[2] and amount <= 0.0)
-		var text := "%s %s" % [c[1], _format_amount(amount)]
+		var text := "%s%s" % [c[1], _format_amount(amount)]
 		if l.text != text:      # gold changes every frame, so only write on change
 			l.text = text
 
@@ -428,7 +520,6 @@ func _update_currency_bar() -> void:
 func set_mode(m: Mode) -> void:
 	mode = m
 	inventory_scroll.visible = m == Mode.STATS
-	currency_bar.visible = m == Mode.STATS
 	skill_scroll.visible = m == Mode.SKILLS
 	skill_list.visible = m == Mode.SKILLS
 	skill_view.visible = m == Mode.SKILLS

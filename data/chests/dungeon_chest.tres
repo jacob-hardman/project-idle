@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChestData" load_steps=3 format=3 uid="uid://ckcue8hi1pu5q"]
+
+[ext_resource type="Script" uid="uid://bj8vxdnoebtje" path="res://data/chests/chest_data.gd" id="1_32e6h"]
+[ext_resource type="Texture2D" uid="uid://dk17fbsw12ag2" path="res://assets/art/sprites/chests/dungeon-chest.png" id="1_o8tkw"]
+
+[resource]
+script = ExtResource("1_32e6h")
+id = &"dungeon_chest"
+display_name = "Dungeon Chest"
+icon = ExtResource("1_o8tkw")
+sort_order = 1
+gear_count = 1
+rarity_weights = PackedFloat32Array(30, 35, 22, 10, 3)
+gold_base = 20.0
+key_chance = 0.0
+metadata/_custom_type_script = "uid://bj8vxdnoebtje"
