@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityAugment" load_steps=2 format=3 uid="uid://6pbrwr0b3ehf"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_nmea7"]
+
+[resource]
+script = ExtResource("1_nmea7")
+id = &"earth_and_sky"
+group = &"capstone"
+display_name = "Earth and Sky"
+description = "Double the Earth and Lightning stacks, while reducing Fire and Ice to 1 stack."
+required_level = 5
+param = &"earth_sky"
+mode = 2
+value = 1.0
+metadata/_custom_type_script = "uid://cia135h8p305o"

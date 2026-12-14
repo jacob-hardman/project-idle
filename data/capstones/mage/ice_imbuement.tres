@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityAugment" load_steps=2 format=3 uid="uid://dagwdsqsolary"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_7lwfm"]
+
+[resource]
+script = ExtResource("1_7lwfm")
+id = &"ice_imbuement"
+group = &"capstone"
+display_name = "Ice Imbuement"
+description = "Enchant Armament now grants increased defense and 15% cooldown reduction"
+required_level = 5
+param = &"ice_imbue"
+mode = 2
+value = 1.0
+metadata/_custom_type_script = "uid://cia135h8p305o"

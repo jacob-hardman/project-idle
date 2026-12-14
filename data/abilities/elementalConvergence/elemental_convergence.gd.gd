@@ -21,6 +21,12 @@ func base_params() -> Dictionary:
 	p["stacks_applied"] = 3.0      # each cast adds 3 stacks of every element
 	p["refresh_duration"] = 1.0 
 	
+	# Capstone flags (only augments turn them on)
+	p["earth_sky"] = 0.0
+	p["fire_ice"] = 0.0
+	p["focus_mult"] = 2.0          # stacks multiplier for the boosted pair
+	p["off_stacks"] = 1.0          # stacks for the reduced pair
+	
 	return p
 
 
@@ -35,21 +41,49 @@ func cast(caster: Combatant, p: Dictionary) -> void:
 	var i: float = caster.stats.get_stat(StatBlock.Stat.INTELLIGENCE)
 	var base_dmg: float = caster.attack_damage * p["damage_mult"] * (1.0 + i * p["int_scale"])
 	
+	# Build one params copy per element, with its own stack count. Done once, outside the loop.
+	var per_element: Array = []   # [[element, params], ...]
+	for el in [PrismaticBoltAbility.Element.LIGHTNING, PrismaticBoltAbility.Element.EARTH,
+			PrismaticBoltAbility.Element.FIRE, PrismaticBoltAbility.Element.ICE]:
+		var ep: Dictionary = p.duplicate()
+		ep["stacks_applied"] = _stacks_for(el, p)
+		per_element.append([el, ep])
+	
 	for t in targets:
 		var e := t as Combatant
 		if e == null or e.is_dead:
 			continue   # may have died earlier in this loop
 		
-		# Debuffs first so Earth's defense cut applies to this hit (same order as Shield Breaker)
-		for el in [PrismaticBoltAbility.Element.LIGHTNING, PrismaticBoltAbility.Element.EARTH,
-				PrismaticBoltAbility.Element.FIRE, PrismaticBoltAbility.Element.ICE]:
-			PrismaticBoltAbility.apply_element(caster, e, el, p)
+		# Debuffs first so Earth's defense cut applies to this hit
+		for entry in per_element:
+			PrismaticBoltAbility.apply_element(caster, e, entry[0], entry[1])
 		
 		var crit: bool = caster.roll_crit(e)
 		var dmg: float = base_dmg * (caster.crit_damage if crit else 1.0)
 		e.take_damage(dmg, caster, crit)
 
 
+func _stacks_for(el: int, p: Dictionary) -> float:
+	var base: float = p["stacks_applied"]
+	var boosted: float = base * p["focus_mult"]
+	var reduced: float = p["off_stacks"]
+	var earth_lightning: bool = el == PrismaticBoltAbility.Element.EARTH \
+		or el == PrismaticBoltAbility.Element.LIGHTNING
+	
+	if p["earth_sky"] > 0.0:
+		return boosted if earth_lightning else reduced
+	if p["fire_ice"] > 0.0:
+		return reduced if earth_lightning else boosted
+	return base
+
+
 func describe(p: Dictionary) -> String:
-	return "DMG x%.2f (+INT)\nHits ALL enemies on screen\nApplies Lightning, Earth, Fire, Ice\nDebuffs last %.1fs" % [
-		p["damage_mult"], p["effect_duration"]]
+	var extra := ""
+	if p["earth_sky"] > 0.0:
+		extra = "\nEarth & Lightning x%d stacks, Fire & Ice x%d" % [
+			roundi(p["stacks_applied"] * p["focus_mult"]), roundi(p["off_stacks"])]
+	elif p["fire_ice"] > 0.0:
+		extra = "\nFire & Ice x%d stacks, Earth & Lightning x%d" % [
+			roundi(p["stacks_applied"] * p["focus_mult"]), roundi(p["off_stacks"])]
+	return "DMG x%.2f (+INT)\nHits ALL enemies on screen\nApplies Lightning, Earth, Fire, Ice\nDebuffs last %.1fs%s" % [
+		p["damage_mult"], p["effect_duration"], extra]

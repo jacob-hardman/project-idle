@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityAugment" load_steps=2 format=3 uid="uid://d2olgu2yundja"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_qb530"]
+
+[resource]
+script = ExtResource("1_qb530")
+id = &"fire_and_ice"
+group = &"capstone"
+display_name = "Fire and Ice"
+description = "Double the Fire and Ice stacks, while reducing Earth and Lightning to 1 stack."
+required_level = 5
+param = &"fire_ice"
+mode = 2
+value = 1.0
+metadata/_custom_type_script = "uid://cia135h8p305o"

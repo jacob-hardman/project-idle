@@ -1,19 +1,21 @@
-[gd_resource type="Resource" script_class="ElementalConvergence" load_steps=3 format=3 uid="uid://b5bypdkh76kdx"]
+[gd_resource type="Resource" script_class="ElementalConvergence" load_steps=5 format=3 uid="uid://b5bypdkh76kdx"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_6miww"]
 [ext_resource type="Script" uid="uid://vrmqxnfrjr8d" path="res://data/abilities/elementalConvergence/elemental_convergence.gd.gd" id="2_bwuxg"]
+[ext_resource type="Resource" uid="uid://6pbrwr0b3ehf" path="res://data/capstones/mage/earth_and_sky.tres" id="2_s1y8e"]
+[ext_resource type="Resource" uid="uid://d2olgu2yundja" path="res://data/capstones/mage/fire_and_ice.tres" id="3_2nftm"]
 
 [resource]
 script = ExtResource("2_bwuxg")
 id = &"elemental_convergence"
 display_name = "Elemental Convergence"
 description = ""
-color = Color(0.749191, 0.489715, 0.794486, 1)
-max_level = 10
-augments = Array[ExtResource("1_6miww")]([])
+color = Color(0.926883, 0.371552, 0.651012, 1)
+max_level = 5
+augments = Array[ExtResource("1_6miww")]([ExtResource("2_s1y8e"), ExtResource("3_2nftm")])
 attacks_to_charge = 8
 slot = 1
-rank_levels = Array[int]([1, 5, 10, 15, 20])
+rank_levels = Array[int]([1, 2, 3, 4, 5])
 charge_mode = 1
 cooldown = 30.0
 show_bar = true

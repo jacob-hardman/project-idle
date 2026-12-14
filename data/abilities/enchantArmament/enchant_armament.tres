@@ -1,22 +1,27 @@
-[gd_resource type="Resource" script_class="EnchantArmamentAbility" load_steps=3 format=3 uid="uid://tlu8ob6udedx"]
+[gd_resource type="Resource" script_class="EnchantArmamentAbility" load_steps=5 format=3 uid="uid://tlu8ob6udedx"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_2hk0x"]
 [ext_resource type="Script" uid="uid://wckewqr482yo" path="res://data/abilities/enchantArmament/enchant_armament_ability.gd" id="2_rwrn1"]
+[ext_resource type="Resource" uid="uid://bmnyiu3s52rha" path="res://data/capstones/mage/lightning_imbuement.tres" id="2_urhqk"]
+[ext_resource type="Resource" uid="uid://dagwdsqsolary" path="res://data/capstones/mage/ice_imbuement.tres" id="3_kxwds"]
 
 [resource]
 script = ExtResource("2_rwrn1")
 int_percent = 0.5
 duration = 5.0
 buff_color = Color(0.705882, 0.54902, 1, 1)
+imbue_crit = 0.15
+imbue_def_int_scale = 0.15
+imbue_cdr = 0.15
 id = &"enchant_armament"
 display_name = "Enchant Armament"
 description = ""
-color = Color(0.364706, 0.623529, 0.870588, 1)
+color = Color(0.705882, 0.54902, 1, 1)
 max_level = 5
-augments = Array[ExtResource("1_2hk0x")]([])
+augments = Array[ExtResource("1_2hk0x")]([ExtResource("2_urhqk"), ExtResource("3_kxwds")])
 attacks_to_charge = 8
 slot = 0
-rank_levels = Array[int]([1, 5, 10, 15, 20])
+rank_levels = Array[int]([1, 2, 3, 4, 5])
 charge_mode = 1
 cooldown = 15.0
 show_bar = true

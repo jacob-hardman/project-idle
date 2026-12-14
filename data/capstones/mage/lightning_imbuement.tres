@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityAugment" load_steps=2 format=3 uid="uid://bmnyiu3s52rha"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_q6apw"]
+
+[resource]
+script = ExtResource("1_q6apw")
+id = &"lightning_imbuement"
+group = &"capstone"
+display_name = "Lightning Imbuement"
+description = "Enchant Armament now grants +15% crit chance"
+required_level = 5
+param = &"lightning_imbue"
+mode = 2
+value = 1.0
+metadata/_custom_type_script = "uid://cia135h8p305o"

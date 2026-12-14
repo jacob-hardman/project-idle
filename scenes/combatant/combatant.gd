@@ -53,6 +53,7 @@ var attack_speed: float = 1.0
 var effect_chance: float = 0.0
 var _timed_mods: Dictionary = {}   # source -> seconds remaining
 var move_mult: float = 1.0
+var cooldown_rate: float = 1.0
 
 # Copied straight from the data resource
 var attack_range: float
@@ -120,6 +121,8 @@ func refresh_stats() -> void:
 	
 	move_mult = maxf(0.1, stats.get_stat(StatBlock.Stat.MOVE_SPEED))
 	
+	cooldown_rate = maxf(0.1, 1.0 + stats.get_stat(StatBlock.Stat.COOLDOWN_RATE))
+	
 	health = max_health * ratio   # keep the same HP percentage when max HP changes
 	
 	if health_bar != null:
@@ -153,9 +156,6 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 	
 	if health_bar != null:
 		health_bar.set_ratio(health / max_health)
-	
-	_flash()
-	_on_damaged(source)
 	
 	if is_dot:
 		_flash(0.08, Color("ff8a3d"))
@@ -451,7 +451,7 @@ func _tick_ability_cooldowns(delta: float) -> void:
 		
 		# Always charge, whether walking or fighting
 		if s.charge < s.needed():
-			s.charge = minf(s.charge + delta, s.needed())
+			s.charge = minf(s.charge + delta * cooldown_rate, s.needed())
 			changed = true
 		
 		# Only cast when full AND someone is actually in range
