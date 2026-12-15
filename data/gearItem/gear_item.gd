@@ -38,11 +38,11 @@ const STAT_NAMES := {
 	StatBlock.Stat.AGILITY: "Agility",
 }
 const PERCENT_STATS := [
-		StatBlock.Stat.CRIT_CHANCE, 
-		StatBlock.Stat.CRIT_DAMAGE, 
-		StatBlock.Stat.ATTACK_SPEED,
-		StatBlock.Stat.EFFECT_CHANCE,
-	]
+	StatBlock.Stat.CRIT_CHANCE, 
+	StatBlock.Stat.CRIT_DAMAGE, 
+	StatBlock.Stat.ATTACK_SPEED,
+	StatBlock.Stat.EFFECT_CHANCE,
+]
 
 var slot: Slot
 var rarity: Rarity

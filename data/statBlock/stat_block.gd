@@ -2,13 +2,13 @@ class_name StatBlock
 extends RefCounted
 
 enum Stat { 
-		HEALTH, ATTACK, DEFENSE, 
-		CRIT_CHANCE, CRIT_DAMAGE, 
-		ATTACK_SPEED, STRENGTH, 
-		INTELLIGENCE, AGILITY, 
-		EFFECT_CHANCE, CRIT_VULN,
-		MOVE_SPEED, COOLDOWN_RATE
-	}
+	HEALTH, ATTACK, DEFENSE, 
+	CRIT_CHANCE, CRIT_DAMAGE, 
+	ATTACK_SPEED, STRENGTH, 
+	INTELLIGENCE, AGILITY, 
+	EFFECT_CHANCE, CRIT_VULN,
+	MOVE_SPEED, COOLDOWN_RATE
+}
 
 var _base: Dictionary = {} # Stat -> float
 var _mods: Dictionary = {} # source name -> { Stat: Vector2(flat, percent) }
