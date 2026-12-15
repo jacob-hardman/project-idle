@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bx15iddev4kem" path="res://scenes/enemy/Enemy.tscn" id="2_gbddb"]
 [ext_resource type="PackedScene" uid="uid://fry5j6qxumsy" path="res://scenes/hero/Hero.tscn" id="3_6eebf"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="4_i1jm3"]
-[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/goblin.tres" id="5_252at"]
+[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="5_252at"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gbddb"]
 texture = ExtResource("2_6eebf")

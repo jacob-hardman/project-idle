@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3 uid="uid://c5rh3rqcpd2th"]
+
+[ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_wjex3"]
+[ext_resource type="Texture2D" uid="uid://dofwl0vskvov3" path="res://assets/art/sprites/heros/knight/attack/knight-attack1.png" id="2_d7m40"]
+[ext_resource type="Texture2D" uid="uid://bty1xhdpp5a8b" path="res://assets/art/sprites/heros/knight/attack/knight-attack2.png" id="3_mt0rr"]
+[ext_resource type="Texture2D" uid="uid://p70p53sccmmw" path="res://assets/art/sprites/heros/knight/attack/knight-attack3.png" id="4_pqwmu"]
+[ext_resource type="Texture2D" uid="uid://bls1egmsxdyg5" path="res://assets/art/sprites/heros/knight/attack/knight-attack4.png" id="5_yfxea"]
+[ext_resource type="Texture2D" uid="uid://cdyf1g7fay864" path="res://assets/art/sprites/heros/knight/attack/knight-attack5.png" id="6_woxjj"]
+[ext_resource type="Texture2D" uid="uid://02plh3wxl7oi" path="res://assets/art/sprites/heros/knight/attack/knight-attack6.png" id="7_8dsfu"]
+[ext_resource type="Texture2D" uid="uid://3ftohbn1xr5b" path="res://assets/art/sprites/heros/knight/knight-idle-pose.png" id="8_0pskf"]
+[ext_resource type="Texture2D" uid="uid://bhhcja2vth8sm" path="res://assets/art/sprites/heros/knight/run/knight-run1.png" id="9_voxd3"]
+[ext_resource type="Texture2D" uid="uid://cf1smhi0r8ota" path="res://assets/art/sprites/heros/knight/run/knight-run2.png" id="10_mucpk"]
+[ext_resource type="Texture2D" uid="uid://dqctsvr3bwkqx" path="res://assets/art/sprites/heros/knight/run/knight-run3.png" id="11_hfwji"]
+[ext_resource type="Texture2D" uid="uid://bdvqknvi4ryo4" path="res://assets/art/sprites/heros/knight/run/knight-run4.png" id="12_oib6h"]
+[ext_resource type="Texture2D" uid="uid://pp0r0n7t7bs0" path="res://assets/art/sprites/heros/knight/run/knight-run5.png" id="13_jvdt5"]
+[ext_resource type="Texture2D" uid="uid://dg6qbwev6fpu8" path="res://assets/art/sprites/heros/knight/run/knight-run6.png" id="14_euh2s"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_30ekc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_d7m40")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_mt0rr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_pqwmu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_yfxea")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_woxjj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_8dsfu")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_0pskf")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_voxd3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_mucpk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_hfwji")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_oib6h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_jvdt5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_euh2s")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+}]
+
+[resource]
+script = ExtResource("1_wjex3")
+id = &"miniboss"
+display_name = "Mini Boss"
+sprite_frames = SubResource("SpriteFrames_30ekc")
+faces_right = true
+attack_range = 60.0
+attack_cooldown = 1.5
+move_speed = 40.0
+is_ranged = false
+stop_distance = 18.0
+body_radius = 10.0
+hit_frame = 2
+queue_gap = 10.0
+reward = 5.0
+xp_value = 5.0
+gear_drop_chance = 0.05
+health = 100.0
+attack = 15.0
+defense = 15.0
+crit_chance = 0.05
+crit_damage = 1.5
+attack_speed = 1.0
+effect_chance = 0.0
+strength = 0.0
+intelligence = 0.0
+agility = 0.0
+projectile_speed = 260.0
+muzzle_offset = Vector2(10, -20)
+metadata/_custom_type_script = "uid://dviywmo1xcsc1"

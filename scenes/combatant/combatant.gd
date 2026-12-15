@@ -98,32 +98,37 @@ var _status_colors: Dictionary = {}   # source -> Color
 func refresh_stats() -> void:
 	var ratio: float = health / max_health if max_health > 0.0 else 1.0
 	
-	max_health = stats.get_stat(StatBlock.Stat.HEALTH) \
-		+ stats.get_stat(StatBlock.Stat.STRENGTH) * HP_PER_STRENGTH
-	
-	attack_damage = stats.get_stat(StatBlock.Stat.ATTACK) \
-		+ stats.get_stat(primary_stat) * ATTACK_PER_PRIMARY
+	max_health = stats.get_stat(StatBlock.Stat.HEALTH)
+	attack_damage = stats.get_stat(StatBlock.Stat.ATTACK)
 	
 	crit_chance = clampf(
-		stats.get_stat(StatBlock.Stat.CRIT_CHANCE)
-		+ stats.get_stat(StatBlock.Stat.AGILITY) * CRIT_CHANCE_PER_AGI,
-		0.0, MAX_CRIT_CHANCE)
+		stats.get_stat(StatBlock.Stat.CRIT_CHANCE),
+		0.0,
+		MAX_CRIT_CHANCE
+	)
 	
-	crit_damage = stats.get_stat(StatBlock.Stat.CRIT_DAMAGE) \
-		+ stats.get_stat(StatBlock.Stat.INTELLIGENCE) * CRIT_DAMAGE_PER_INT
+	crit_damage = stats.get_stat(StatBlock.Stat.CRIT_DAMAGE)
 	
-	attack_speed = maxf(0.2, stats.get_stat(StatBlock.Stat.ATTACK_SPEED)
-		+ stats.get_stat(StatBlock.Stat.AGILITY) * ATTACK_SPEED_PER_AGI)
+	attack_speed = maxf(
+		0.2,
+		stats.get_stat(StatBlock.Stat.ATTACK_SPEED)
+	)
 	
 	attack_cooldown = base_attack_cooldown / attack_speed
 	
-	effect_chance = clampf(stats.get_stat(StatBlock.Stat.EFFECT_CHANCE), 0.0, 1.0)
+	effect_chance = clampf(
+		stats.get_stat(StatBlock.Stat.EFFECT_CHANCE),
+		0.0,
+		1.0
+	)
 	
 	move_mult = maxf(0.1, stats.get_stat(StatBlock.Stat.MOVE_SPEED))
-	
-	cooldown_rate = maxf(0.1, 1.0 + stats.get_stat(StatBlock.Stat.COOLDOWN_RATE))
-	
-	health = max_health * ratio   # keep the same HP percentage when max HP changes
+	cooldown_rate = maxf(
+		0.1,
+		1.0 + stats.get_stat(StatBlock.Stat.COOLDOWN_RATE)
+	)
+
+	health = max_health * ratio
 	
 	if health_bar != null:
 		health_bar.set_ratio(health / max_health)

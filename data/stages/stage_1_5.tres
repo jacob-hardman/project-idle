@@ -2,17 +2,17 @@
 
 [ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/backdrop-ch1.tres" id="1_lpv7p"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_t7ybi"]
-[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/goblin.tres" id="2_lpv7p"]
+[ext_resource type="Resource" uid="uid://c5rh3rqcpd2th" path="res://data/enemies/chapter-1/chapter-1-miniboss.tres" id="3_lpv7p"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="3_t66fl"]
 
 [resource]
 script = ExtResource("3_t66fl")
 chapter = 1
 stage = 5
-enemy_pool = Array[ExtResource("1_t7ybi")]([ExtResource("2_lpv7p")])
-enemy_count = 8
-spawn_interval = Vector2(2, 4)
-max_alive = 5
+enemy_pool = Array[ExtResource("1_t7ybi")]([ExtResource("3_lpv7p")])
+enemy_count = 1
+spawn_interval = Vector2(1, 2)
+max_alive = 1
 first_spawn_delay = 1.0
 stat_mult = 2.86
 backdrop = ExtResource("1_lpv7p")
