@@ -8,11 +8,11 @@ extends CombatantData
 
 @export var attack_range: float = 60.0
 @export var attack_cooldown: float = 1.5
-@export var move_speed: float = 20.0
+@export var move_speed: float = 30.0
 @export var is_ranged: bool = false
-@export var stop_distance: float = 18.0
-@export var body_radius: float = 10.0
-@export var hit_frame: int = 2
+@export var stop_distance: float = 40.0
+@export var body_radius: float = 16.0
+@export var hit_frame: int = 3
 @export var queue_gap: float = 10.0
 
 @export_group("Rewards")

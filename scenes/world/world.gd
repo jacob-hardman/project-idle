@@ -199,19 +199,48 @@ func _spawn_enemy() -> void:
 		return
 	
 	var enemy: Enemy = enemy_scene.instantiate()
+	
+	# Assign enemy data.
 	enemy.data = stage_data.enemy_pool.pick_random()
-	enemy.stat_mult = stage_data.stat_mult
+	
+	# Apply stage scaling BEFORE add_child().
+	# Enemy._ready() reads these values when it initializes its stats.
+	enemy.stat_mult_health = stage_data.stat_mult_health
+	enemy.stat_mult_attack = stage_data.stat_mult_attack
+	enemy.stat_mult_defense = stage_data.stat_mult_defense
+	
+	# Apply reward multipliers.
 	enemy.gold_mult = stage_data.gold_mult
 	enemy.xp_mult = stage_data.xp_mult
+	
 	enemy.engaged = true
 	enemy.died.connect(_on_enemy_died)
+	
 	enemies.add_child(enemy)
 	
+	print("")
+	print("========== ENEMY SPAWNED ==========")
+	print("Stage: %d-%d" % [stage_data.chapter, stage_data.stage])
+	print("Enemy: %s" % enemy.data.resource_name)
+	print("Health: %.2f / %.2f" % [enemy.health, enemy.max_health])
+	print("Attack Damage: %.2f" % enemy.attack_damage)
+	print("Defense: %.2f" % enemy.stats.get_stat(StatBlock.Stat.DEFENSE))
+	print("Health Multiplier: %.2f" % enemy.stat_mult_health)
+	print("Attack Multiplier: %.2f" % enemy.stat_mult_attack)
+	print("Defense Multiplier: %.2f" % enemy.stat_mult_defense)
+	print("Gold Multiplier: %.2f" % enemy.gold_mult)
+	print("XP Multiplier: %.2f" % enemy.xp_mult)
+	print("===================================")
+	print("")
+	
+	# Position enemy after initialization.
 	var spawn_x: float = enemy_anchor.global_position.x
+	
 	for e in enemies.get_children():
 		var other := e as Enemy
 		if other != null and other != enemy and not other.is_dead:
 			spawn_x = maxf(spawn_x, other.global_position.x + enemy.queue_gap)
+	
 	enemy.global_position = Vector2(spawn_x, enemy_anchor.global_position.y)
 	
 	_spawned += 1

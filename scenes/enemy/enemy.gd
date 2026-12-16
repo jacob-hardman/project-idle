@@ -7,7 +7,9 @@ signal died(enemy: Enemy)
 
 var reward: float
 var engaged: bool = false
-var stat_mult: float = 1.0
+var stat_mult_health: float = 1.0
+var stat_mult_attack: float = 1.0
+var stat_mult_defense: float = 1.0
 var gold_mult: float = 1.0
 var xp_mult: float = 1.0
 
@@ -35,9 +37,9 @@ func _ready() -> void:
 	sprite.flip_h = data.faces_right
 	
 	stats = data.build_stats()
-	stats.add_modifier(&"stage", StatBlock.Stat.HEALTH, 0.0, stat_mult - 1.0)
-	stats.add_modifier(&"stage", StatBlock.Stat.ATTACK, 0.0, stat_mult - 1.0)
-	stats.add_modifier(&"stage", StatBlock.Stat.DEFENSE, 0.0, stat_mult - 1.0)
+	stats.add_modifier(&"stage", StatBlock.Stat.HEALTH, 0.0, stat_mult_health - 1.0)
+	stats.add_modifier(&"stage", StatBlock.Stat.ATTACK, 0.0, stat_mult_attack - 1.0)
+	stats.add_modifier(&"stage", StatBlock.Stat.DEFENSE, 0.0, stat_mult_defense - 1.0)
 	base_attack_cooldown = data.attack_cooldown
 	refresh_stats()
 	health = max_health

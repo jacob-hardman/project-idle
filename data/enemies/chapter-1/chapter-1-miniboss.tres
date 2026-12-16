@@ -45,6 +45,14 @@ animations = [{
 "texture": ExtResource("8_0pskf")
 }],
 "loop": true,
+"name": &"death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_0pskf")
+}],
+"loop": true,
 "name": &"default",
 "speed": 5.0
 }, {
@@ -85,22 +93,22 @@ sprite_frames = SubResource("SpriteFrames_30ekc")
 faces_right = true
 attack_range = 60.0
 attack_cooldown = 1.5
-move_speed = 40.0
+move_speed = 30.0
 is_ranged = false
-stop_distance = 18.0
-body_radius = 10.0
-hit_frame = 2
+stop_distance = 40.0
+body_radius = 16.0
+hit_frame = 3
 queue_gap = 10.0
 reward = 5.0
 xp_value = 5.0
 gear_drop_chance = 0.05
-health = 100.0
-attack = 15.0
-defense = 15.0
+health = 40.0
+attack = 2.0
+defense = 2.0
 crit_chance = 0.05
 crit_damage = 1.5
 attack_speed = 1.0
-effect_chance = 0.0
+effect_chance = 0.1
 strength = 0.0
 intelligence = 0.0
 agility = 0.0

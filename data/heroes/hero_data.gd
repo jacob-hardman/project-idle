@@ -27,6 +27,6 @@ enum Unlock { STARTER, GOLD, DLC, REWARD }
 @export_multiline var bio: String
 
 @export_group("Growth Per Level")
-@export var health_per_level: float = 8.0
-@export var defense_per_level: float = 0.5
-@export var primary_per_level: float = 2.0   # applied to this hero's primary stat
+@export var health_per_level: float = 1.0
+@export var defense_per_level: float = 0.1
+@export var primary_per_level: float = 1.0   # applied to this hero's primary stat

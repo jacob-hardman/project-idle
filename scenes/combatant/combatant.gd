@@ -8,10 +8,6 @@ const HEALTH_BAR_Y := -25.0
 const ABILITY_BAR_Y := -30.0
 
 # Stat conversion tuning
-const HP_PER_STRENGTH := 5.0
-const CRIT_DAMAGE_PER_INT := 0.01
-const ATTACK_SPEED_PER_AGI := 0.01
-const CRIT_CHANCE_PER_AGI := 0.002
 const ATTACK_PER_PRIMARY := 1.0
 const MAX_CRIT_CHANCE := 0.75
 
@@ -94,12 +90,15 @@ var _status_colors: Dictionary = {}   # source -> Color
 
 
 #region Stats
-# Recalculate everything derived from stats. Call after any modifier changes.
 func refresh_stats() -> void:
 	var ratio: float = health / max_health if max_health > 0.0 else 1.0
 	
-	max_health = stats.get_stat(StatBlock.Stat.HEALTH)
-	attack_damage = stats.get_stat(StatBlock.Stat.ATTACK)
+	max_health = maxf(1.0, stats.get_stat(StatBlock.Stat.HEALTH))
+	
+	var base_attack := stats.get_stat(StatBlock.Stat.ATTACK)
+	var primary_value := stats.get_stat(primary_stat)
+	
+	attack_damage = base_attack + primary_value * ATTACK_PER_PRIMARY
 	
 	crit_chance = clampf(
 		stats.get_stat(StatBlock.Stat.CRIT_CHANCE),
@@ -108,12 +107,7 @@ func refresh_stats() -> void:
 	)
 	
 	crit_damage = stats.get_stat(StatBlock.Stat.CRIT_DAMAGE)
-	
-	attack_speed = maxf(
-		0.2,
-		stats.get_stat(StatBlock.Stat.ATTACK_SPEED)
-	)
-	
+	attack_speed = maxf(0.2, stats.get_stat(StatBlock.Stat.ATTACK_SPEED))
 	attack_cooldown = base_attack_cooldown / attack_speed
 	
 	effect_chance = clampf(
@@ -127,8 +121,8 @@ func refresh_stats() -> void:
 		0.1,
 		1.0 + stats.get_stat(StatBlock.Stat.COOLDOWN_RATE)
 	)
-
-	health = max_health * ratio
+	
+	health = clampf(max_health * ratio, 0.0, max_health)
 	
 	if health_bar != null:
 		health_bar.set_ratio(health / max_health)
