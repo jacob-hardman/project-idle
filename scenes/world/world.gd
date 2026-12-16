@@ -27,6 +27,10 @@ var _wiping: bool = false
 var _killed: int = 0
 var _current_backdrop: BackdropData
 
+var _current_group_index: int = 0
+var _group_spawned: int = 0
+var _stage_enemy_total: int = 0
+
 
 func _ready() -> void:
 	GameState.party_changed.connect(_spawn_party)
@@ -158,14 +162,23 @@ func start_stage(data: StageData) -> void:
 	for e in enemies.get_children():
 		enemies.remove_child(e)
 		e.queue_free()
+	
 	stage_data = data
-	_set_backdrop(data.backdrop) 
+	_set_backdrop(data.backdrop)
+	
 	_spawned = 0
 	_alive = 0
+	_killed = 0
+	
+	_current_group_index = 0
+	_group_spawned = 0
+	
 	_spawn_timer = data.first_spawn_delay
 	_stage_active = true
-	_killed = 0
-	stage_progress.emit(0, data.enemy_count)
+	
+	# Calculate total enemies for the stage progress bar.
+	if not data.spawn_groups.is_empty():
+		_stage_enemy_total = 0
 
 
 func _on_stage_cleared() -> void:
@@ -183,25 +196,75 @@ func _update_spawner(delta: float) -> void:
 	
 	if not _stage_active:
 		return
+	
+	# GROUP-BASED SPAWNING
+	if not stage_data.spawn_groups.is_empty():
+		
+		while _current_group_index < stage_data.spawn_groups.size():
+			var group: EnemySpawnGroup = stage_data.spawn_groups[_current_group_index]
+			
+			if group == null or group.enemy_data == null or group.count <= 0:
+				push_warning("Skipping invalid enemy spawn group in stage %d-%d." % [
+					stage_data.chapter,
+					stage_data.stage
+				])
+				_current_group_index += 1
+				_group_spawned = 0
+				continue
+				
+			break
+		
+		# All groups have been completed.
+		if _current_group_index >= stage_data.spawn_groups.size():
+			if _alive == 0:
+				_finish_stage()
+			return
+		
+		var current_group: EnemySpawnGroup = stage_data.spawn_groups[_current_group_index]
+		
+		# Spawn remaining enemies in this group.
+		if _group_spawned < current_group.count:
+			_spawn_timer -= delta
+			
+			if _spawn_timer <= 0.0 and _alive < stage_data.max_alive:
+				_spawn_enemy(current_group.enemy_data)
+				_group_spawned += 1
+				
+				_spawn_timer = randf_range(
+					stage_data.spawn_interval.x,
+					stage_data.spawn_interval.y
+				)
+		
+		elif _alive == 0:
+			_current_group_index += 1
+			_group_spawned = 0
+			
+			_spawn_timer = randf_range(
+				stage_data.spawn_interval.x,
+				stage_data.spawn_interval.y
+			)
+		
+		return
+	
 	if _spawned < stage_data.enemy_count:
 		_spawn_timer -= delta
 		# If the cap is reached, the timer waits at 0 and fires as soon as one dies
 		if _spawn_timer <= 0.0 and _alive < stage_data.max_alive:
-			_spawn_enemy()
+			_spawn_enemy(stage_data.enemy_pool.pick_random())
 			_spawn_timer = randf_range(stage_data.spawn_interval.x, stage_data.spawn_interval.y)
 	elif _alive == 0:
 		_stage_active = false
 		stage_cleared.emit()
 
 
-func _spawn_enemy() -> void:
-	if stage_data.enemy_pool.is_empty():
+func _spawn_enemy(enemy_data: EnemyData) -> void:
+	if enemy_data == null:
 		return
 	
 	var enemy: Enemy = enemy_scene.instantiate()
 	
 	# Assign enemy data.
-	enemy.data = stage_data.enemy_pool.pick_random()
+	enemy.data = enemy_data
 	
 	# Apply stage scaling BEFORE add_child().
 	# Enemy._ready() reads these values when it initializes its stats.
@@ -217,21 +280,6 @@ func _spawn_enemy() -> void:
 	enemy.died.connect(_on_enemy_died)
 	
 	enemies.add_child(enemy)
-	
-	print("")
-	print("========== ENEMY SPAWNED ==========")
-	print("Stage: %d-%d" % [stage_data.chapter, stage_data.stage])
-	print("Enemy: %s" % enemy.data.resource_name)
-	print("Health: %.2f / %.2f" % [enemy.health, enemy.max_health])
-	print("Attack Damage: %.2f" % enemy.attack_damage)
-	print("Defense: %.2f" % enemy.stats.get_stat(StatBlock.Stat.DEFENSE))
-	print("Health Multiplier: %.2f" % enemy.stat_mult_health)
-	print("Attack Multiplier: %.2f" % enemy.stat_mult_attack)
-	print("Defense Multiplier: %.2f" % enemy.stat_mult_defense)
-	print("Gold Multiplier: %.2f" % enemy.gold_mult)
-	print("XP Multiplier: %.2f" % enemy.xp_mult)
-	print("===================================")
-	print("")
 	
 	# Position enemy after initialization.
 	var spawn_x: float = enemy_anchor.global_position.x
@@ -251,6 +299,14 @@ func _on_enemy_died(_enemy: Enemy) -> void:
 	_alive -= 1
 	_killed += 1
 	stage_progress.emit(_killed, stage_data.enemy_count)
+
+
+func _finish_stage() -> void:
+	if not _stage_active:
+		return
+	
+	_stage_active = false
+	stage_cleared.emit()
 
 
 func _on_hero_died(_hero: Hero) -> void:

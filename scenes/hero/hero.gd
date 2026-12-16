@@ -11,6 +11,7 @@ const RETURN_SPEED := 40.0
 var slot_x: float   # formation position, set by World
 var progress: HeroProgress
 var leash: float
+var _last_applied_level: int = -1
 
 
 func _ready() -> void:
@@ -45,8 +46,9 @@ func _ready() -> void:
 	stats = data.build_stats()
 	primary_stat = data.primary_stat
 	base_attack_cooldown = data.attack_cooldown
+	
 	apply_progression()
-	health = max_health
+	
 	leash = data.leash
 	attack_range = data.attack_range
 	move_speed = data.move_speed
@@ -55,6 +57,7 @@ func _ready() -> void:
 	projectile_scene = data.projectile_scene
 	projectile_speed = data.projectile_speed
 	muzzle_offset = data.muzzle_offset
+	
 	add_to_group("heroes")
 	sprite.play(&"run")
 
@@ -108,6 +111,7 @@ func _die() -> void:
 func apply_progression() -> void:
 	stats.remove_source(&"level")
 	var lv: float = float(progress.level - 1)
+	
 	stats.add_modifier(&"level", StatBlock.Stat.HEALTH, data.health_per_level * lv)
 	stats.add_modifier(&"level", StatBlock.Stat.DEFENSE, data.defense_per_level * lv)
 	stats.add_modifier(&"level", primary_stat, data.primary_per_level * lv)
@@ -122,6 +126,19 @@ func apply_progression() -> void:
 		s.rebuild(GameState.ability_rank(data.id, s.data), progress.augments.get(s.data.id, []))
 	
 	refresh_stats()
+	
+	# Initial setup: start at full health.
+	if _last_applied_level == -1:
+		health = max_health
+	
+	# Level-up: restore health completely.
+	elif progress.level > _last_applied_level:
+		health = max_health
+	
+	if health_bar != null:
+		health_bar.set_ratio(health / max_health)
+	
+	_last_applied_level = progress.level
 
 
 func _on_progress_changed(id: StringName) -> void:

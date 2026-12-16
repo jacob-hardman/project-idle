@@ -1,17 +1,26 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=5 format=3 uid="uid://cv4u5gpns88yi"]
+[gd_resource type="Resource" script_class="StageData" load_steps=8 format=3 uid="uid://cv4u5gpns88yi"]
 
 [ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/backdrop-ch1.tres" id="1_lpv7p"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_t7ybi"]
-[ext_resource type="Resource" uid="uid://c5rh3rqcpd2th" path="res://data/enemies/chapter-1/chapter-1-miniboss.tres" id="3_lpv7p"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="3_t66fl"]
+[ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="4_23iyx"]
+[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="5_23iyx"]
+[ext_resource type="Resource" uid="uid://3kwri3g3ussa" path="res://data/enemies/chapter-1/stage1-5-boss.tres" id="6_js008"]
+
+[sub_resource type="Resource" id="Resource_7n3oi"]
+script = ExtResource("4_23iyx")
+enemy_data = ExtResource("5_23iyx")
+count = 3
+metadata/_custom_type_script = "uid://c347k4gxorl50"
 
 [resource]
 script = ExtResource("3_t66fl")
 chapter = 1
 stage = 5
-enemy_pool = Array[ExtResource("1_t7ybi")]([ExtResource("3_lpv7p")])
+enemy_pool = Array[ExtResource("1_t7ybi")]([])
+spawn_groups = Array[ExtResource("4_23iyx")]([SubResource("Resource_7n3oi"), ExtResource("6_js008")])
 enemy_count = 1
-spawn_interval = Vector2(1, 2)
+spawn_interval = Vector2(1, 3)
 max_alive = 1
 first_spawn_delay = 1.0
 stat_mult_health = 4.0

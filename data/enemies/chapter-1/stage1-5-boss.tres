@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemySpawnGroup" load_steps=3 format=3 uid="uid://3kwri3g3ussa"]
+
+[ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="1_83scw"]
+[ext_resource type="Resource" uid="uid://c5rh3rqcpd2th" path="res://data/enemies/chapter-1/chapter-1-miniboss.tres" id="1_jkfah"]
+
+[resource]
+script = ExtResource("1_83scw")
+enemy_data = ExtResource("1_jkfah")
+count = 1
+metadata/_custom_type_script = "uid://c347k4gxorl50"
