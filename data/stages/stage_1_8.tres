@@ -1,28 +1,42 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=5 format=3 uid="uid://daob3vld15qrh"]
+[gd_resource type="Resource" script_class="StageData" load_steps=8 format=3 uid="uid://daob3vld15qrh"]
 
 [ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/backdrop-ch1.tres" id="1_gacfs"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_yt7rm"]
 [ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="2_gacfs"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="3_ujsxm"]
+[ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_ujsxm"]
+
+[sub_resource type="Resource" id="Resource_wyg7o"]
+script = ExtResource("5_ujsxm")
+enemy_data = ExtResource("2_gacfs")
+wait_for_clear = true
+count = 5
+
+[sub_resource type="Resource" id="Resource_fgj7c"]
+script = ExtResource("5_ujsxm")
+enemy_data = ExtResource("2_gacfs")
+wait_for_clear = true
+count = 5
 
 [resource]
 script = ExtResource("3_ujsxm")
 chapter = 1
 stage = 8
 enemy_pool = Array[ExtResource("1_yt7rm")]([ExtResource("2_gacfs")])
+spawn_groups = Array[ExtResource("5_ujsxm")]([SubResource("Resource_wyg7o"), SubResource("Resource_fgj7c")])
 enemy_count = 10
 spawn_interval = Vector2(1, 3)
-max_alive = 10
+max_alive = 6
 first_spawn_delay = 1.0
-stat_mult_health = 2.4
-stat_mult_attack = 1.3
-stat_mult_defense = 1.15
+stat_mult_health = 3.1
+stat_mult_attack = 1.7
+stat_mult_defense = 1.7
 backdrop = ExtResource("1_gacfs")
-gold_mult = 1.0
+gold_mult = 2.4
 clear_bonus_gold = 0.0
 gear_drop_mult = 1.0
 gear_tier = 1
-xp_mult = 1.0
+xp_mult = 1.7
 chest_id = &"chest_wooden"
 chest_chance = 1.0
 metadata/_custom_type_script = "uid://cgmcilpfi05dm"

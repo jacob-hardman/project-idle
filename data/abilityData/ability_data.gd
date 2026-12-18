@@ -21,6 +21,7 @@ const SECONDS_KEYS := ["duration", "effect_duration", "cooldown"]
 @export var augments: Array[AbilityAugment] = []
 @export var attacks_to_charge: int = 8
 @export var slot: Slot = Slot.SKILL
+@export var unlock_level: int = 1
 @export var rank_levels: Array[int] = [1, 5, 10, 15, 20]   # hero level needed for ranks 1..5; 0 = locked
 @export var charge_mode: ChargeMode = ChargeMode.ATTACKS
 @export var cooldown: float = 8.0   # seconds to fill, used when charge_mode is TIME

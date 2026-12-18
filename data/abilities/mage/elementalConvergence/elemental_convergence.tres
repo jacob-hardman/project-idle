@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ElementalConvergence" load_steps=5 format=3 uid="uid://b5bypdkh76kdx"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_6miww"]
-[ext_resource type="Script" uid="uid://vrmqxnfrjr8d" path="res://data/abilities/elementalConvergence/elemental_convergence.gd.gd" id="2_bwuxg"]
+[ext_resource type="Script" uid="uid://vrmqxnfrjr8d" path="res://data/abilities/mage/elementalConvergence/elemental_convergence.gd.gd" id="2_bwuxg"]
 [ext_resource type="Resource" uid="uid://6pbrwr0b3ehf" path="res://data/capstones/mage/earth_and_sky.tres" id="2_s1y8e"]
 [ext_resource type="Resource" uid="uid://d2olgu2yundja" path="res://data/capstones/mage/fire_and_ice.tres" id="3_2nftm"]
 

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ShieldBreakerAbility" load_steps=3 format=3 uid="uid://ckwhaj3r1sm3s"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_yuabm"]
-[ext_resource type="Script" uid="uid://3j55u3t6j4rk" path="res://data/abilities/shieldBreaker/shield_breaker_ability.gd" id="2_q17el"]
+[ext_resource type="Script" uid="uid://3j55u3t6j4rk" path="res://data/abilities/warrior/shieldBreaker/shield_breaker_ability.gd" id="2_q17el"]
 
 [resource]
 script = ExtResource("2_q17el")

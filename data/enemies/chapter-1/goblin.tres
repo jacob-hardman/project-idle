@@ -101,7 +101,6 @@ hit_frame = 3
 queue_gap = 10.0
 reward = 5.0
 xp_value = 5.0
-gear_drop_chance = 0.05
 health = 10.0
 attack = 1.0
 defense = 1.0

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BerserkerAbility" load_steps=3 format=3 uid="uid://ee03g4uv5ytb"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_ru38i"]
-[ext_resource type="Script" uid="uid://dq4xlyfm2o2ts" path="res://data/abilities/berserker/berserker_ability.gd" id="2_vd84i"]
+[ext_resource type="Script" uid="uid://dq4xlyfm2o2ts" path="res://data/abilities/warrior/berserker/berserker_ability.gd" id="2_vd84i"]
 
 [resource]
 script = ExtResource("2_vd84i")

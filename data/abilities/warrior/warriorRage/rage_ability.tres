@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="RageAbility" load_steps=5 format=3 uid="uid://deib3gc3nss0e"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_ooott"]
-[ext_resource type="Script" uid="uid://c08vggphj3t56" path="res://data/abilities/warriorRage/rage_ability.gd" id="2_ooott"]
+[ext_resource type="Script" uid="uid://c08vggphj3t56" path="res://data/abilities/warrior/warriorRage/rage_ability.gd" id="2_ooott"]
 [ext_resource type="Resource" uid="uid://b120pv51abcpl" path="res://data/capstones/warrior/demoralizing_shout.tres" id="2_ypquv"]
 [ext_resource type="Resource" uid="uid://crky1q88jmgve" path="res://data/capstones/warrior/reinvigorating_shout.tres" id="3_6qohk"]
 
@@ -31,7 +31,7 @@ max_level = 5
 augments = Array[ExtResource("1_ooott")]([ExtResource("2_ypquv"), ExtResource("3_6qohk")])
 attacks_to_charge = 100
 slot = 2
-rank_levels = Array[int]([1, 2, 3, 4, 5])
+rank_levels = Array[int]([5, 10, 15, 20, 25])
 charge_mode = 0
 cooldown = 8.0
 show_bar = true

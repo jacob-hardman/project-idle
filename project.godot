@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Project Idle"
-run/main_scene="uid://bkwvcsck4wsv3"
+run/main_scene="uid://bo8qib7f45wbm"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 run/max_fps=60
 run/low_processor_mode=true

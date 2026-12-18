@@ -1,20 +1,28 @@
 extends Node
 
-const SAVE_PATH := "user://save.json"
+const SLOT_COUNT := 3
+const LEGACY_PATH := "user://save.json"
 const SAVE_VERSION := 1
 const AUTOSAVE_SECONDS := 30.0
 
+var active_slot := 0 # 0 = in the menu, nothing gets saved
+
 
 func _ready() -> void:
-	load_game()
 	var timer := Timer.new()
 	timer.wait_time = AUTOSAVE_SECONDS
 	timer.autostart = true
 	timer.timeout.connect(save_game)
 	add_child(timer)
+	
+	if FileAccess.file_exists(LEGACY_PATH) and not FileAccess.file_exists(slot_path(1)):
+		DirAccess.rename_absolute(LEGACY_PATH, slot_path(1))
 
 
 func save_game() -> void:
+	if active_slot == 0: 
+		return
+	
 	var progress_data: Dictionary = {}
 	for id in GameState.progress:
 		progress_data[str(id)] = (GameState.progress[id] as HeroProgress).to_dict()
@@ -37,9 +45,11 @@ func save_game() -> void:
 		"best_stage": GameState.best_stage,
 		"auto_advance": GameState.auto_advance,
 		"wallet": GameState.wallet,
+		"starter_hero_id": str(GameState.starter_hero_id),
+		"starter_weapon_chest_claimed": GameState.starter_weapon_chest_claimed,
 	}
 	
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(slot_path(active_slot), FileAccess.WRITE)
 	if file == null:
 		push_error("Could not write save file")
 		return
@@ -47,9 +57,9 @@ func save_game() -> void:
 
 
 func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(slot_path(active_slot)):
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(slot_path(active_slot), FileAccess.READ)
 	var data: Variant = JSON.parse_string(file.get_as_text())
 	if typeof(data) != TYPE_DICTIONARY:
 		return
@@ -72,6 +82,10 @@ func load_game() -> void:
 	GameState.best_chapter = maxi(1, int(data.get("best_chapter", GameState.chapter)))
 	GameState.best_stage = clampi(int(data.get("best_stage", GameState.stage)), 1, GameState.STAGES_PER_CHAPTER)
 	GameState.auto_advance = bool(data.get("auto_advance", true))
+	
+	# Restore starter weapon reward tracking
+	GameState.starter_hero_id = StringName(data.get("starter_hero_id", ""))
+	GameState.starter_weapon_chest_claimed = bool(data.get("starter_weapon_chest_claimed", false))
 	
 	# Roster and party are saved as ids, then looked up
 	var roster: Array[HeroData] = _ids_to_heroes(data.get("roster", []))
@@ -107,3 +121,61 @@ func _ids_to_heroes(ids: Array) -> Array[HeroData]:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_game()
+
+
+func slot_path(slot: int) -> String:
+	return "user://save_%d.json" % slot
+
+
+func slot_info(slot: int) -> Dictionary:
+	if not FileAccess.file_exists(slot_path(slot)):
+		return {}
+	var data = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
+	if data is Dictionary:
+		return data
+	return {"damaged": true}
+
+
+func has_any_save() -> bool:
+	for slot in range(1, SLOT_COUNT + 1):
+		if FileAccess.file_exists(slot_path(slot)):
+			return true
+	return false
+
+
+func latest_slot() -> int:
+	var best := 0
+	var best_time := -1.0
+	for slot in range(1, SLOT_COUNT + 1):
+		var info := slot_info(slot)
+		if info.is_empty() or info.has("damaged"):
+			continue
+		if float(info.get("last_saved", 0)) > best_time:
+			best_time = float(info.get("last_saved", 0))
+			best = slot
+	return best
+
+
+func new_game(slot: int) -> void:
+	GameState.reset_game()
+	active_slot = slot
+	save_game()
+
+
+func load_slot(slot: int) -> bool:
+	var info := slot_info(slot)
+	if info.is_empty() or info.has("damaged"):
+		return false
+	GameState.reset_game()
+	active_slot = slot
+	load_game()
+	return true
+
+
+func delete_save(slot: int) -> void:
+	DirAccess.remove_absolute(slot_path(slot))
+
+
+func close_slot() -> void:
+	save_game()
+	active_slot = 0

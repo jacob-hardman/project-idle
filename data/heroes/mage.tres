@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="HeroData" load_steps=21 format=3 uid="uid://c0ua3t7iona3i"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_kkco4"]
-[ext_resource type="Resource" uid="uid://bvfgn6s1ue5nm" path="res://data/abilities/prismaticBolt/prismatic_bolt_ability.tres" id="2_04y1t"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_gdagi"]
 [ext_resource type="PackedScene" uid="uid://bnrss7mkynd50" path="res://scenes/projectile/MageBasic.tscn" id="2_h2stu"]
+[ext_resource type="Resource" uid="uid://bvfgn6s1ue5nm" path="res://data/abilities/mage/prismaticBolt/prismatic_bolt_ability.tres" id="2_pwbj7"]
 [ext_resource type="Texture2D" uid="uid://0ys8anylkqq0" path="res://assets/art/sprites/heros/mage/attack/mage-attack1.png" id="3_gar6n"]
 [ext_resource type="Texture2D" uid="uid://uhvu246eyiw4" path="res://assets/art/sprites/heros/mage/idle/mage-idle1.png" id="3_ij7mj"]
 [ext_resource type="Texture2D" uid="uid://cqnwurtjtbrp2" path="res://assets/art/sprites/heros/mage/idle/mage-idle2.png" id="4_duldw"]
@@ -107,7 +107,7 @@ move_speed = 60.0
 body_radius = 10.0
 hit_frame = 4
 leash = 80.0
-basic_attack = ExtResource("2_04y1t")
+basic_attack = ExtResource("2_pwbj7")
 unlock = 0
 cost = 100.0
 dlc_id = &""

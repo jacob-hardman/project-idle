@@ -4,7 +4,7 @@ extends Resource
 @export_group("Stats")
 @export var health: float = 10.0
 @export var attack: float = 1.0
-@export var defense: float = 1
+@export var defense: float = 1.0
 @export var crit_chance: float = 0.05 # 0.05 = 5%
 @export var crit_damage: float = 1.5 # multiplier
 @export var attack_speed: float = 1.0 # multiplier

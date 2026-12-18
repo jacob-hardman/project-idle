@@ -33,7 +33,6 @@ var _stage_enemy_total: int = 0
 
 
 func _ready() -> void:
-	GameState.party_changed.connect(_spawn_party)
 	GameState.party_changed.connect(_sync_party)
 	_spawn_party()
 	stage_cleared.connect(_on_stage_cleared)
@@ -177,8 +176,14 @@ func start_stage(data: StageData) -> void:
 	_stage_active = true
 	
 	# Calculate total enemies for the stage progress bar.
-	if not data.spawn_groups.is_empty():
-		_stage_enemy_total = 0
+	_stage_enemy_total = 0
+	for group in data.spawn_groups:
+		if group != null and group.enemy_data != null:
+			_stage_enemy_total += maxi(0, group.count)
+	if data.spawn_groups.is_empty():
+		_stage_enemy_total = data.enemy_count
+		
+	stage_progress.emit(0, _stage_enemy_total)
 
 
 func _on_stage_cleared() -> void:
@@ -235,7 +240,7 @@ func _update_spawner(delta: float) -> void:
 					stage_data.spawn_interval.y
 				)
 		
-		elif _alive == 0:
+		elif _alive == 0 or not current_group.wait_for_clear:
 			_current_group_index += 1
 			_group_spawned = 0
 			
@@ -298,7 +303,7 @@ func _spawn_enemy(enemy_data: EnemyData) -> void:
 func _on_enemy_died(_enemy: Enemy) -> void:
 	_alive -= 1
 	_killed += 1
-	stage_progress.emit(_killed, stage_data.enemy_count)
+	stage_progress.emit(_killed, _stage_enemy_total)
 
 
 func _finish_stage() -> void:

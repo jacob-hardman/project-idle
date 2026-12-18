@@ -12,7 +12,7 @@ extends Resource
 
 @export var enemy_count: int = 10
 @export var spawn_interval: Vector2 = Vector2(1.0, 3.0)
-@export var max_alive: int = 7
+@export var max_alive: int = 6
 @export var first_spawn_delay: float = 1.0
 
 @export var stat_mult_health: float = 1.0

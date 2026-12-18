@@ -8,22 +8,24 @@ const PANEL_H := 144
 const FULL_H := 288
 const BAG_MAX_COLUMNS := 5
 const SLOT_SIZE := Vector2(24, 24)
-const CHEST_BTN_SIZE := Vector2(20, 20)   # 16 px sprite + 2 px theme margin
+const CHEST_BTN_SIZE := Vector2(20, 20)
 const TOAST_TIME := 2.5
-const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG", "BTS"]   # was 5 entries
+const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG", "BTS"]
 const GEAR_SLOT_SIZE := Vector2(16, 16)   # wide enough for 3 letters in Silkscreen 8
 const GEAR_LEFT := [GearItem.Slot.HANDS, GearItem.Slot.LEGS, GearItem.Slot.BOOTS]
 const GEAR_RIGHT := [GearItem.Slot.WEAPON, GearItem.Slot.HEAD, GearItem.Slot.CHEST]
 const RARITY_COLORS := [
-	Color("c8c8c8"), Color("4cd964"), Color("4a90e2"), Color("b45ce6"), Color("f5a623"),
+	Color("c8c8c8"), Color("4cd964"), 
+	Color("4a90e2"), Color("b45ce6"), 
+	Color("f5a623"), Color("4ae0d0"), 
+	Color("ff5a7a"),
 ]
 const BG_DARK := Color("1a1c2c")
 const BG_BUTTON := Color("333c57")
 const BG_HOVER := Color("41496b")
 const CURRENCIES := [
-	[&"gold", "GOLD:", false],
+	[&"bits", "BITS:", false],
 	[&"keys", "KEYS:", false],
-	#[&"gems", "GM", true],
 ]
 
 @export var world: Node2D
@@ -196,7 +198,7 @@ func set_panel_open(open: bool) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"test_inventory") and not event.is_echo():
 		var slot := GearItem.Slot.values().pick_random() as GearItem.Slot
-		var rarity := GearItem.Rarity.values().pick_random() as GearItem.Rarity
+		var rarity: GearItem.Rarity = [GearItem.Rarity.COMMON, GearItem.Rarity.UNCOMMON].pick_random()
 		var weapon_stat: StatBlock.Stat = [StatBlock.Stat.STRENGTH,
 			StatBlock.Stat.INTELLIGENCE, StatBlock.Stat.AGILITY].pick_random()
 		GameState.add_to_inventory(GearItem.roll(slot, rarity, 1, weapon_stat))
@@ -210,7 +212,7 @@ func _refresh_world_view() -> void:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(26, 20)
 		b.focus_mode = Control.FOCUS_NONE
-		b.text = "B" if s == GameState.STAGES_PER_CHAPTER else str(s)
+		b.text = "B" if s == 10 else ("M" if s == 5 else str(s))
 		b.disabled = GameState.stage_index(GameState.chapter, s) > frontier
 		if s == GameState.stage:
 			_style_slot(b, RARITY_COLORS[4])   # gold frame on the current stage
@@ -226,6 +228,8 @@ func _refresh_stage() -> void:
 	var text := "%d-%d" % [GameState.chapter, GameState.stage]
 	if GameState.is_boss_stage():
 		text += " BOSS"
+	elif GameState.stage == 5:
+		text += " MINI"
 	text += "  " + _difficulty_name()
 	if stage_label.text != text:
 		stage_label.text = text
@@ -509,7 +513,7 @@ func _format_amount(v: float) -> String:
 func _update_currency_bar() -> void:
 	for c in CURRENCIES:
 		var id: StringName = c[0]
-		var amount: float = GameState.currency if id == &"gold" else float(GameState.get_wallet(id))
+		var amount: float = GameState.currency if id == &"bits" else float(GameState.get_wallet(id))
 		var l: Label = _currency_labels[id]
 		l.visible = not (c[2] and amount <= 0.0)
 		var text := "%s%s" % [c[1], _format_amount(amount)]

@@ -2,28 +2,36 @@ class_name GearItem
 extends RefCounted
 
 enum Slot { WEAPON, HEAD, CHEST, HANDS, LEGS, BOOTS }
-enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
+enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, IRIDESCENT, UNIQUE }
 
-# Substat count = rarity index + 1 (common 1 ... legendary 5)
-const MAIN_MULT := [1.0, 1.15, 1.3, 1.5, 1.75]
-
-# Weapon main stat is the weapon's primary stat (chosen when rolled).
-const WEAPON_MAIN_BASE := 5.0
-
-# Substat pool: [stat, base value at item level 1, is_percent]
-# No STR / INT / AGI here: those come only from level and the weapon.
-const SUBSTAT_POOL := [
-	[StatBlock.Stat.HEALTH, 10.0, false],
-	[StatBlock.Stat.HEALTH, 0.04, true],
-	[StatBlock.Stat.DEFENSE, 2.0, false],
-	[StatBlock.Stat.DEFENSE, 0.04, true],
-	[StatBlock.Stat.CRIT_CHANCE, 0.01, false],
-	[StatBlock.Stat.CRIT_DAMAGE, 0.05, false],
-	[StatBlock.Stat.ATTACK_SPEED, 0.03, false],
-	[StatBlock.Stat.EFFECT_CHANCE, 0.02, false],
+# Indexed by rarity. Only Common and Uncommon are tuned; higher ones reuse Uncommon for now.
+const MAIN_VALUES := [
+	{ "primary": 2.0, StatBlock.Stat.ATTACK: 1.0, StatBlock.Stat.HEALTH: 4.0, StatBlock.Stat.DEFENSE: 1.0 },
+	{ "primary": 3.0, StatBlock.Stat.ATTACK: 2.0, StatBlock.Stat.HEALTH: 7.0, StatBlock.Stat.DEFENSE: 2.0 },
 ]
 
-const RARITY_NAMES := ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
+# One option is picked per item. The weapon also gets its primary stat.
+const MAIN_OPTIONS := {
+	Slot.WEAPON: [StatBlock.Stat.ATTACK],
+	Slot.HEAD: [StatBlock.Stat.HEALTH],
+	Slot.CHEST: [StatBlock.Stat.HEALTH],
+	Slot.HANDS: [StatBlock.Stat.HEALTH, StatBlock.Stat.ATTACK],
+	Slot.LEGS: [StatBlock.Stat.DEFENSE],
+	Slot.BOOTS: [StatBlock.Stat.DEFENSE],
+}
+
+# [stat, common range, uncommon range]
+const SUBSTAT_POOL := [
+	[StatBlock.Stat.HEALTH, Vector2(1, 2), Vector2(2, 3)],
+	[StatBlock.Stat.DEFENSE, Vector2(1, 1), Vector2(1, 2)],
+	[StatBlock.Stat.CRIT_CHANCE, Vector2(0.01, 0.02), Vector2(0.02, 0.03)],
+	[StatBlock.Stat.CRIT_DAMAGE, Vector2(0.05, 0.08), Vector2(0.08, 0.12)],
+	[StatBlock.Stat.ATTACK_SPEED, Vector2(0.02, 0.04), Vector2(0.04, 0.06)],
+	[StatBlock.Stat.EFFECT_CHANCE, Vector2(0.02, 0.03), Vector2(0.03, 0.05)],
+]
+const SUBSTAT_COUNT := [1, 1, 1, 1, 1, 1, 1]
+
+const RARITY_NAMES := ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Iridescent", "Unique"]
 const SLOT_NAMES := ["Weapon", "Head", "Chest", "Hands", "Legs", "Boots"]
 const STAT_NAMES := {
 	StatBlock.Stat.HEALTH: "Health",
@@ -38,8 +46,8 @@ const STAT_NAMES := {
 	StatBlock.Stat.AGILITY: "Agility",
 }
 const PERCENT_STATS := [
-	StatBlock.Stat.CRIT_CHANCE, 
-	StatBlock.Stat.CRIT_DAMAGE, 
+	StatBlock.Stat.CRIT_CHANCE,
+	StatBlock.Stat.CRIT_DAMAGE,
 	StatBlock.Stat.ATTACK_SPEED,
 	StatBlock.Stat.EFFECT_CHANCE,
 ]
@@ -47,10 +55,9 @@ const PERCENT_STATS := [
 var slot: Slot
 var rarity: Rarity
 var item_level: int = 1
-var has_main: bool = false          # only weapons have a main stat now
-var main_stat: StatBlock.Stat
-var main_value: float
-var substats: Array = []    # each: { "stat": int, "value": float, "pct": bool }
+var main_stat: StatBlock.Stat    # weapons: the primary stat, used by can_equip()
+var mains: Array = []            # each: { "stat": int, "value": float }
+var substats: Array = []         # each: { "stat": int, "value": float, "pct": bool }
 
 
 static func roll(p_slot: Slot, p_rarity: Rarity, p_level: int,
@@ -59,35 +66,29 @@ static func roll(p_slot: Slot, p_rarity: Rarity, p_level: int,
 	item.slot = p_slot
 	item.rarity = p_rarity
 	item.item_level = p_level
-	var level_mult: float = 1.0 + 0.1 * (p_level - 1)
-	var rarity_mult: float = MAIN_MULT[p_rarity]
-	
+
+	var values: Dictionary = MAIN_VALUES[mini(p_rarity, MAIN_VALUES.size() - 1)]
+	var line: int = MAIN_OPTIONS[p_slot].pick_random()
+	item.mains.append({ "stat": line, "value": values[line] })
 	if p_slot == Slot.WEAPON:
-		item.has_main = true
-		item.main_stat = p_weapon_stat   # sword = STR, staff = INT, bow = AGI
-		item.main_value = WEAPON_MAIN_BASE * level_mult * rarity_mult
-	
+		item.main_stat = p_weapon_stat
+		item.mains.append({ "stat": p_weapon_stat, "value": values["primary"] })
+
 	var pool: Array = SUBSTAT_POOL.duplicate()
 	pool.shuffle()
-	var count: int = mini(int(p_rarity) + 1, pool.size())
-	for i in count:
+	for i in SUBSTAT_COUNT[p_rarity]:
 		var entry: Array = pool[i]
-		item.substats.append({
-			"stat": entry[0],
-			"value": entry[1] * level_mult * rarity_mult * randf_range(0.8, 1.2),
-			"pct": entry[2],
-		})
+		var span: Vector2 = entry[1] if p_rarity == Rarity.COMMON else entry[2]
+		var value: float = randf_range(span.x, span.y)
+		if entry[0] == StatBlock.Stat.HEALTH or entry[0] == StatBlock.Stat.DEFENSE:
+			value = roundf(value)
+		item.substats.append({ "stat": entry[0], "value": value, "pct": false })
 	return item
 
 
 func apply_to(stats: StatBlock, source: StringName) -> void:
-	if has_main:
-		stats.add_modifier(source, main_stat, main_value)
-	for s in substats:
-		if s["pct"]:
-			stats.add_modifier(source, s["stat"], 0.0, s["value"])
-		else:
-			stats.add_modifier(source, s["stat"], s["value"], 0.0)
+	for line in mains + substats:
+		stats.add_modifier(source, line["stat"], line["value"])
 
 
 func to_dict() -> Dictionary:
@@ -95,9 +96,8 @@ func to_dict() -> Dictionary:
 		"slot": slot,
 		"rarity": rarity,
 		"item_level": item_level,
-		"has_main": has_main,
+		"mains": mains,
 		"main_stat": main_stat,
-		"main_value": main_value,
 		"substats": substats,
 	}
 
@@ -107,15 +107,18 @@ static func from_dict(d: Dictionary) -> GearItem:
 	item.slot = int(d.get("slot", 0)) as Slot
 	item.rarity = int(d.get("rarity", 0)) as Rarity
 	item.item_level = int(d.get("item_level", 1))
-	item.has_main = bool(d.get("has_main", false))
 	item.main_stat = int(d.get("main_stat", 0)) as StatBlock.Stat
-	item.main_value = float(d.get("main_value", 0.0))
+	
+	for m in d.get("mains", []):
+		item.mains.append({ "stat": int(m["stat"]), "value": float(m["value"]) })
+	
 	for s in d.get("substats", []):
 		item.substats.append({
 			"stat": int(s["stat"]),
 			"value": float(s["value"]),
 			"pct": bool(s["pct"]),
 		})
+	
 	return item
 
 
@@ -126,9 +129,10 @@ static func format_stat(stat: int, value: float, pct: bool) -> String:
 
 
 func describe() -> String:
-	var lines: PackedStringArray = ["%s %s (iLv %d)" % [RARITY_NAMES[rarity], SLOT_NAMES[slot], item_level]]
-	if has_main:
-		lines.append(format_stat(main_stat, main_value, false))
+	var lines: PackedStringArray = ["%s %s" % [RARITY_NAMES[rarity], SLOT_NAMES[slot]]]
+	for m in mains:
+		lines.append(format_stat(m["stat"], m["value"], false))
+	lines.append("--")
 	for s in substats:
 		lines.append(format_stat(s["stat"], s["value"], s["pct"]))
 	return "\n".join(lines)

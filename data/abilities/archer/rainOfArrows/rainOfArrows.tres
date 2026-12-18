@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="RainOfArrowsAbility" load_steps=3 format=3 uid="uid://tw4ybi6evr71"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_nbwwa"]
-[ext_resource type="Script" uid="uid://dk8r2uug0dmly" path="res://data/abilities/rainOfArrows/rain_of_arrows.gd" id="2_a1t74"]
+[ext_resource type="Script" uid="uid://dk8r2uug0dmly" path="res://data/abilities/archer/rainOfArrows/rain_of_arrows.gd" id="2_a1t74"]
 
 [resource]
 script = ExtResource("2_a1t74")

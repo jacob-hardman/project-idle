@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=9 format=3 uid="uid://cfvyf8j172p8u"]
+
+[ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/backdrop-ch1.tres" id="1_jx6i1"]
+[ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="2_0j2qb"]
+[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="3_3wu67"]
+[ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="4_ub4ij"]
+[ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_5d7gs"]
+
+[sub_resource type="Resource" id="Resource_fou3i"]
+script = ExtResource("5_5d7gs")
+enemy_data = ExtResource("3_3wu67")
+wait_for_clear = true
+count = 3
+
+[sub_resource type="Resource" id="Resource_lx34n"]
+script = ExtResource("5_5d7gs")
+enemy_data = ExtResource("3_3wu67")
+wait_for_clear = true
+count = 3
+
+[sub_resource type="Resource" id="Resource_u7y4t"]
+script = ExtResource("5_5d7gs")
+enemy_data = ExtResource("3_3wu67")
+wait_for_clear = true
+count = 4
+
+[resource]
+script = ExtResource("4_ub4ij")
+chapter = 2
+stage = 3
+enemy_pool = Array[ExtResource("2_0j2qb")]([ExtResource("3_3wu67")])
+spawn_groups = Array[ExtResource("5_5d7gs")]([SubResource("Resource_fou3i"), SubResource("Resource_lx34n"), SubResource("Resource_u7y4t")])
+enemy_count = 10
+spawn_interval = Vector2(1, 3)
+max_alive = 6
+first_spawn_delay = 1.0
+stat_mult_health = 2.44
+stat_mult_attack = 1.96
+stat_mult_defense = 2.2
+backdrop = ExtResource("1_jx6i1")
+gold_mult = 1.0
+clear_bonus_gold = 0.0
+gear_drop_mult = 1.0
+gear_tier = 1
+xp_mult = 2.8
+chest_id = &"chest_wooden"
+chest_chance = 1.0

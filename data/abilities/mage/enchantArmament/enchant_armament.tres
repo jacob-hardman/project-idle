@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnchantArmamentAbility" load_steps=5 format=3 uid="uid://tlu8ob6udedx"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_2hk0x"]
-[ext_resource type="Script" uid="uid://wckewqr482yo" path="res://data/abilities/enchantArmament/enchant_armament_ability.gd" id="2_rwrn1"]
+[ext_resource type="Script" uid="uid://wckewqr482yo" path="res://data/abilities/mage/enchantArmament/enchant_armament_ability.gd" id="2_rwrn1"]
 [ext_resource type="Resource" uid="uid://bmnyiu3s52rha" path="res://data/capstones/mage/lightning_imbuement.tres" id="2_urhqk"]
 [ext_resource type="Resource" uid="uid://dagwdsqsolary" path="res://data/capstones/mage/ice_imbuement.tres" id="3_kxwds"]
 

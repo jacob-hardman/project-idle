@@ -10,6 +10,8 @@ const ABILITY_BAR_Y := -30.0
 # Stat conversion tuning
 const ATTACK_PER_PRIMARY := 1.0
 const MAX_CRIT_CHANCE := 0.75
+const DEFENSE_K := 20.0
+const MIN_DAMAGE := 0.1
 
 const FLASH_SHADER_CODE := """
 shader_type canvas_item;
@@ -150,7 +152,7 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 		return
 	
 	var defense: float = maxf(0.0, stats.get_stat(StatBlock.Stat.DEFENSE))
-	var final_amount: float = maxf(1.0, amount * 100.0 / (100.0 + defense))
+	var final_amount: float = maxf(MIN_DAMAGE, amount * DEFENSE_K / (DEFENSE_K + defense))
 	health = maxf(0.0, health - final_amount)
 	
 	if health_bar != null:
@@ -318,7 +320,8 @@ func _resolve_hit() -> void:
 		return
 	
 	var dmg: float = attack_damage
-	if basic_state != null and basic_state.rank > 0:
+	
+	if basic_state != null:
 		dmg = basic_state.data.modify_damage(self, dmg, basic_state.params)
 	var crit: bool = roll_crit(_swing_target)
 	if crit:
@@ -337,7 +340,7 @@ func _resolve_hit() -> void:
 
 
 func _on_basic_impact(victim: Combatant, dmg: float) -> void:
-	if basic_state == null or basic_state.rank <= 0 or not is_instance_valid(victim):
+	if basic_state == null or not is_instance_valid(victim):
 		return
 	basic_state.data.on_basic_hit(self, victim, dmg, basic_state)
 

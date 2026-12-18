@@ -16,9 +16,10 @@ enum BuyState { OWNED, BUYABLE, TOO_POOR, DLC_LOCKED, REWARD_LOCKED }
 
 const DEV_UNLOCK_ALL := false   # testing only: set false for real play
 
+const MAX_CHAPTER := 5
 const MAX_LEVEL := 100
 const XP_BASE := 50.0
-const XP_GROWTH := 1.5
+const XP_GROWTH := 1.35
 const MAX_PARTY_SIZE := 4
 const STAGES_PER_CHAPTER := 10
 const REMOVE_COOLDOWN := 5.0
@@ -43,14 +44,50 @@ var _removed_at: Dictionary = {}
 var gold_find: float = 0.0   # fractional bonus, e.g. 0.1 = +10%, fed by upgrades/gear later
 var wallet: Dictionary = {}
 
+var starter_hero_id: StringName = &""
+var starter_weapon_chest_claimed: bool = false
+
 
 func _ready() -> void:
 	_load_hero_db()
-	_load_chest_db() 
-	if DEV_UNLOCK_ALL:
-		for hd in all_heroes_sorted():
-			roster.append(hd)
-		party = roster.slice(0, MAX_PARTY_SIZE)
+	_load_chest_db()
+	_apply_dev_unlock()
+
+
+# Puts all per-save state back to a brand new game.
+# hero_db and chest_db are game data, so they stay loaded.
+func reset_game() -> void:
+	roster.clear()
+	party.clear()
+	progress.clear()
+	inventory.clear()
+	wallet.clear()
+	_removed_at.clear()
+	
+	currency = 0.0
+	income_per_second = 0.0
+	gold_find = 0.0
+	is_scrolling = true
+	in_combat = false
+	
+	chapter = 1
+	stage = 1
+	best_chapter = 1
+	best_stage = 1
+	auto_advance = true
+	
+	starter_hero_id = &""
+	starter_weapon_chest_claimed = false
+	
+	_apply_dev_unlock()
+
+
+func _apply_dev_unlock() -> void:
+	if not DEV_UNLOCK_ALL:
+		return
+	for hd in all_heroes_sorted():
+		roster.append(hd)
+	party = roster.slice(0, MAX_PARTY_SIZE)
 
 
 func _process(delta: float) -> void:
@@ -126,6 +163,9 @@ func buy_hero(hd: HeroData) -> bool:
 
 
 func choose_starter(hd: HeroData) -> void:
+	starter_hero_id = hd.id
+	starter_weapon_chest_claimed = false
+	
 	roster = [hd]
 	roster_changed.emit()
 	set_party([hd])
@@ -212,6 +252,11 @@ func _give_xp(id: StringName, amount: float) -> void:
 		xp_changed.emit(id)
 
 
+func ability_unlocked(hero_id: StringName, ability: AbilityData) -> bool:
+	var lvl: int = get_progress(hero_id).level
+	return lvl >= ability.unlock_level
+
+
 func ability_rank(hero_id: StringName, ability: AbilityData) -> int:
 	var lvl: int = get_progress(hero_id).level
 	var rank := 0
@@ -296,8 +341,7 @@ func add_currency(amount: float) -> void:
 	currency_changed.emit(currency)
 
 
-func award_gold(base: float, world_pos: Vector2 = Vector2.ZERO) -> float:
-	var amount: float = maxf(1.0, roundf(base * (1.0 + gold_find) * randf_range(0.9, 1.1)))
+func award_gold(amount: float, world_pos: Vector2 = Vector2.ZERO) -> float:
 	add_currency(amount)
 	gold_earned.emit(amount, world_pos)
 	return amount
@@ -331,30 +375,70 @@ func open_chest(id: StringName) -> Dictionary:
 	var cd: ChestData = chest_db.get(id)
 	if cd == null or get_wallet(id) <= 0:
 		return {}
+	
 	if INVENTORY_CAPACITY - inventory.size() < cd.gear_count:
-		return {"error": "BAG FULL"}   # don't consume the chest
+		return {"error": "BAG FULL"}
+	
+	var starter_hero: HeroData = hero_db.get(starter_hero_id)
+	var give_starter_weapon := (
+		not starter_weapon_chest_claimed
+		and starter_hero != null
+	)
 	
 	add_wallet(id, -1)
 	
-	# Gear: item level follows the furthest stage reached (tuning point)
-	var item_level: int = maxi(1, stage_index(best_chapter, best_stage))
+	# Gear: item level follows the furthest stage reached.
+	var item_level: int = maxi(
+		1,
+		stage_index(best_chapter, best_stage)
+	)
+	
 	var gear: Array[GearItem] = []
+	
 	for i in cd.gear_count:
-		var slot := GearItem.Slot.values().pick_random() as GearItem.Slot
-		var item := GearItem.roll(slot, cd.roll_rarity(), item_level, _roll_weapon_stat())
+		var item: GearItem
+		
+		if i == 0 and give_starter_weapon:
+			# Guaranteed Common weapon matching the starter hero.
+			item = GearItem.roll(
+				GearItem.Slot.WEAPON,
+				GearItem.Rarity.COMMON,
+				item_level,
+				starter_hero.primary_stat
+			)
+			starter_weapon_chest_claimed = true
+		else:
+			# All subsequent gear remains random.
+			var slot := GearItem.Slot.values().pick_random() as GearItem.Slot
+			item = GearItem.roll(
+				slot,
+				cd.roll_rarity(item_level),
+				item_level,
+				_roll_weapon_stat()
+			)
+		
 		inventory.append(item)
 		gear.append(item)
+	
 	inventory_changed.emit()
 	
-	# Gold uses the same slope as stage gold_mult (+20% per stage index)
-	var gold: float = award_gold(cd.gold_base * (1.0 + 0.2 * (item_level - 1)))
+	# Gold reward
+	var gold: float = award_gold(
+		cd.gold_base * (1.0 + 0.2 * (item_level - 1))
+	)
 	
+	# Key reward
 	var key_count := 0
 	if randf() < cd.key_chance:
 		key_count = 1
 		add_wallet(&"keys", key_count)
 	
-	var result := {"gear": gear, "gold": gold, "key_count": key_count}
+	var result := {
+		"gear": gear,
+		"gold": gold,
+		"key_count": key_count
+	}
+	
 	chest_opened.emit(id, result)
 	return result
 
@@ -379,6 +463,8 @@ func get_stage_data() -> StageData:
 
 
 func advance_stage() -> void:
+	if stage_index(chapter, stage) >= MAX_CHAPTER * STAGES_PER_CHAPTER:
+		return
 	stage += 1
 	if stage > STAGES_PER_CHAPTER:
 		stage = 1

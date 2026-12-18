@@ -8,19 +8,19 @@ extends Resource
 
 @export_group("Rewards")
 @export var gear_count: int = 1
-## Weights for COMMON, UNCOMMON, RARE, EPIC, LEGENDARY (same order as GearItem.Rarity)
-@export var rarity_weights: PackedFloat32Array = PackedFloat32Array([60.0, 25.0, 10.0, 4.0, 1.0])
 @export var gold_base: float = 20.0
 @export_range(0.0, 1.0) var key_chance: float = 0.05
 
+# [first stage index, [common, uncommon]]
+const RARITY_TABLE := [
+	[1, [100, 0]], [4, [90, 10]], [8, [80, 20]],
+	[11, [70, 30]], [14, [55, 45]], [18, [40, 60]],
+]
 
-func roll_rarity() -> GearItem.Rarity:
-	var total := 0.0
-	for w in rarity_weights:
-		total += w
-	var r := randf() * total
-	for i in rarity_weights.size():
-		r -= rarity_weights[i]
-		if r <= 0.0:
-			return i as GearItem.Rarity
-	return GearItem.Rarity.COMMON
+
+func roll_rarity(stage_index: int) -> GearItem.Rarity:
+	var weights: Array = RARITY_TABLE[0][1]
+	for row in RARITY_TABLE:
+		if stage_index >= row[0]:
+			weights = row[1]
+	return GearItem.Rarity.UNCOMMON if randf() * 100.0 < weights[1] else GearItem.Rarity.COMMON

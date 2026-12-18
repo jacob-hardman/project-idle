@@ -58,18 +58,62 @@ func modify_damage(c: Combatant, dmg: float, p: Dictionary) -> float:
 func on_basic_hit(c: Combatant, victim: Combatant, dmg: float, st: AbilityState) -> void:
 	var p: Dictionary = st.params
 	
+	print("\n--- PRISMATIC BOLT HIT ---")
+	print("Caster: ", c.name)
+	print("Victim: ", victim.name)
+	print("Damage: ", dmg)
+	print("Enemy group: ", c.enemy_group)
+	print("Splash radius: ", p["splash_radius"])
+	print("Splash multiplier: ", p["splash_mult"])
+	
 	# Primary target
 	_try_apply_effects(c, victim, p)
 	
-	# Splash: everything near the impact point, even if the main target just died
-	if p["splash_radius"] > 0.0:
-		for n in c.get_tree().get_nodes_in_group(c.enemy_group):
-			var e := n as Combatant
-			if e == null or e == victim or e.is_dead or not e.is_on_screen():
-				continue
-			if absf(e.global_position.x - victim.global_position.x) <= p["splash_radius"]:
-				e.take_damage(dmg * p["splash_mult"], c, false)
-				_try_apply_effects(c, e, p)
+	var candidates := c.get_tree().get_nodes_in_group(c.enemy_group)
+	print("Enemies found in group: ", candidates.size())
+	
+	if p["splash_radius"] <= 0.0:
+		print("Splash disabled: radius is zero.")
+		return
+	
+	for n in candidates:
+		var e := n as Combatant
+		
+		if e == null:
+			print("Skipped: node is not a Combatant: ", n.name)
+			continue
+		
+		if e == victim:
+			print("Skipped primary target: ", e.name)
+			continue
+		
+		if e.is_dead:
+			print("Skipped dead enemy: ", e.name)
+			continue
+		
+		var distance_x := absf(e.global_position.x - victim.global_position.x)
+		
+		print(
+			"Candidate: ", e.name,
+			" | Distance: ", distance_x,
+			" | On screen: ", e.is_on_screen()
+		)
+		
+		if not e.is_on_screen():
+			print("Skipped: not on screen.")
+			continue
+		
+		if distance_x > p["splash_radius"]:
+			print("Skipped: outside splash radius.")
+			continue
+		
+		var splash_damage : float = dmg * p["splash_mult"]
+		print("SPLASH HIT: ", e.name, " for ", splash_damage)
+		
+		e.take_damage(splash_damage, c, false)
+		_try_apply_effects(c, e, p)
+	
+	print("--- END PRISMATIC BOLT ---\n")
 
 
 func _try_apply_effects(c: Combatant, target: Combatant, p: Dictionary) -> void:
