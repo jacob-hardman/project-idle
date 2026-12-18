@@ -313,17 +313,22 @@ func _on_sprite_animation_finished() -> void:
 func _resolve_hit() -> void:
 	if not _pending_hit:
 		return
+	
 	_pending_hit = false
+	
 	if is_dead:
 		return
+	
 	if not is_instance_valid(_swing_target) or _swing_target.is_dead:
 		return
 	
 	var dmg: float = attack_damage
 	
-	if basic_state != null:
+	if basic_state != null and basic_state.unlocked:
 		dmg = basic_state.data.modify_damage(self, dmg, basic_state.params)
+	
 	var crit: bool = roll_crit(_swing_target)
+	
 	if crit:
 		dmg *= crit_damage
 	
@@ -334,8 +339,10 @@ func _resolve_hit() -> void:
 		_on_basic_impact(_swing_target, dmg)
 	
 	_tick_attack_buffs()
-	if basic_state != null:
+	
+	if basic_state != null and basic_state.unlocked:
 		basic_state.data.on_attack_landed(self, basic_state)
+	
 	_charge_abilities()
 
 
@@ -430,7 +437,7 @@ func _tick_attack_buffs() -> void:
 
 func _charge_abilities() -> void:
 	for s in abilities:
-		if s.data.charge_mode != AbilityData.ChargeMode.ATTACKS or s.rank <= 0:
+		if not s.unlocked or s.data.charge_mode != AbilityData.ChargeMode.ATTACKS:
 			continue
 		
 		s.charge = minf(s.charge + 1.0, s.needed())
@@ -439,6 +446,7 @@ func _charge_abilities() -> void:
 				continue   # stay full until there's a target
 			s.charge = 0.0
 			s.data.cast(self, s.params)
+	
 	if ability_bar != null:
 		ability_bar.refresh()
 
@@ -446,9 +454,10 @@ func _charge_abilities() -> void:
 func _tick_ability_cooldowns(delta: float) -> void:
 	if is_dead:
 		return
+	
 	var changed := false
 	for s in abilities:
-		if s.data.charge_mode != AbilityData.ChargeMode.TIME or s.rank <= 0:
+		if not s.unlocked or s.data.charge_mode != AbilityData.ChargeMode.TIME:
 			continue
 		
 		# Always charge, whether walking or fighting
@@ -458,7 +467,7 @@ func _tick_ability_cooldowns(delta: float) -> void:
 		
 		# Only cast when full AND someone is actually in range
 		if s.charge >= s.needed() and _can_cast_on_target(s):
-			_swing_target = target      # so TARGET-mode abilities hit the current enemy
+			_swing_target = target
 			s.charge = 0.0
 			s.data.cast(self, s.params)
 			changed = true

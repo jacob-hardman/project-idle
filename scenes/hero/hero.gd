@@ -123,7 +123,9 @@ func apply_progression() -> void:
 			(progress.equipment[slot] as GearItem).apply_to(stats, source)
 	
 	for s in abilities:
-		s.rebuild(GameState.ability_rank(data.id, s.data), progress.augments.get(s.data.id, []))
+		var ability_unlocked: bool = GameState.ability_unlocked(data.id, s.data)
+		var ability_rank: int = GameState.ability_rank(data.id, s.data)
+		s.rebuild(ability_rank, ability_unlocked, progress.augments.get(s.data.id, []))
 	
 	refresh_stats()
 	

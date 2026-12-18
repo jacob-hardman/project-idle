@@ -4,18 +4,31 @@ extends RefCounted
 var data: AbilityData
 var charge: float = 0.0
 var params: Dictionary = {}
-var rank: int = 1
+var rank: int = 0
+var unlocked: bool = false
 
 
-func rebuild(p_rank: int, unlocked: Array) -> void:
+func rebuild(p_rank: int, p_unlocked: bool, unlocked_augments: Array) -> void:
 	rank = p_rank
+	unlocked = p_unlocked
+	
 	params = data.base_params()
+	
+	# Rank 0 is the functional base ability.
 	if rank > 0:
 		data.apply_level(params, rank)
+	
+	# Augments are still governed by their required rank.
+	if unlocked:
 		for aug in data.augments:
-			if aug.id in unlocked and rank >= aug.required_level:
+			if aug.id in unlocked_augments and rank >= aug.required_level:
 				aug.apply(params)
-	charge = minf(charge, needed())
+	
+	# Don't retain charge while the ability is locked.
+	if not unlocked:
+		charge = 0.0
+	else:
+		charge = minf(charge, needed())
 
 
 func needed() -> float:

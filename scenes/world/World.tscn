@@ -799,3 +799,5 @@ position = Vector2(336, 234)
 
 [node name="Projectiles" type="Node2D" parent="." groups=["projectile_layer"]]
 z_index = 5
+
+[node name="Node" type="Node" parent="."]

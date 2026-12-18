@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=19 format=3 uid="uid://ctppaw7j2k62f"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=20 format=3 uid="uid://ctppaw7j2k62f"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_ejxpk"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_37rqw"]
+[ext_resource type="Resource" uid="uid://tw4ybi6evr71" path="res://data/abilities/archer/rainOfArrows/rainOfArrows.tres" id="2_ncvpd"]
 [ext_resource type="PackedScene" uid="uid://bid74dyj2c8ul" path="res://scenes/projectile/Projectile.tscn" id="2_sy7wx"]
 [ext_resource type="Texture2D" uid="uid://dwfbi376xxewd" path="res://assets/art/sprites/heros/archer/attack/archer-attack1.png" id="3_hlh1h"]
 [ext_resource type="Texture2D" uid="uid://b14jx3a4m4vd3" path="res://assets/art/sprites/heros/archer/attack/archer-attack2.png" id="4_sy7wx"]
@@ -95,7 +96,7 @@ id = &"archer"
 display_name = "Archer"
 sprite_frames = SubResource("SpriteFrames_tj55y")
 primary_stat = 8
-abilities = Array[ExtResource("1_ejxpk")]([])
+abilities = Array[ExtResource("1_ejxpk")]([ExtResource("2_ncvpd")])
 attack_range = 160.0
 attack_cooldown = 1.0
 is_ranged = true

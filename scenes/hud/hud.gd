@@ -691,8 +691,10 @@ func _refresh_skills() -> void:
 	_refresh_skill_view()
 
 
+
 func _refresh_skill_view() -> void:
 	_clear(augment_list)
+	
 	var hd: HeroData = _selected_hero_data()
 	var hero := _find_hero(selected_id)
 	if hd == null or hero == null:
@@ -710,55 +712,88 @@ func _refresh_skill_view() -> void:
 	
 	var data: AbilityData = null
 	var state: AbilityState = null
+	
 	for s in hero.abilities:
 		if s.data.id == selected_skill:
 			data = s.data
 			state = s
-	if data == null:
+			break
+	
+	if data == null or state == null:
 		return
 	
-	var p: HeroProgress = GameState.get_progress(selected_id)
 	var rank: int = state.rank
-	skill_title.text = "%s  \nCurrent Rank: %d" % [data.display_name.to_upper(), rank]
-	skill_desc.text = data.describe(state.params) if rank > 0 else "Unlocks at LV %d" % data.rank_levels[0]
 	
-		# Next rank preview
+	# Locked abilities only show their name and unlock level.
+	if not state.unlocked:
+		skill_title.text = data.display_name.to_upper()
+		skill_desc.text = "UNLOCKS AT LEVEL: %d" % data.unlock_level
+		return
+	
+	# Unlocked ability information.
+	skill_title.text = "%s\nCURRENT RANK: %d" % [
+		data.display_name.to_upper(), rank
+	]
+	skill_desc.text = data.describe(state.params)
+	
+	# Next rank preview.
 	var last: int = data.max_level
-	if rank <= 0:
-		rank_label.text = ""
-	elif rank < last - 1:
-		# The next rank is a plain stat step (ranks 2 to 4)
-		rank_label.text = "NEXT RANK (LV %d):\n%s" % [
-			data.rank_levels[rank], data.rank_gain_text(rank + 1)]
-	elif rank == last - 1:
-		rank_label.text = "NEXT RANK (LV %d):\nUNLOCKS CAPSTONE" % data.rank_levels[rank]
-	else:
+	
+	if rank < last and rank < data.rank_levels.size():
+		if rank == last - 1:
+			rank_label.text = "NEXT RANK (LV %d):\nUNLOCKS CAPSTONE" % data.rank_levels[rank]
+		elif rank + 1 <= data.rank_levels.size():
+			rank_label.text = "NEXT RANK (LV %d):\n%s" % [
+				data.rank_levels[rank],
+				data.rank_gain_text(rank + 1)
+			]
+	elif rank >= last:
 		rank_label.text = "MAX RANK"
 	
-	# Capstones header only appears when the skill has capstones
-	capstone_header.visible = not data.augments.is_empty()
-	capstone_header.text = "CAPSTONES (RANK %d):" % last
+	# Capstone section.
+	if data.augments.is_empty():
+		return
 	
-	# The two capstone choices, always visible so players can plan ahead
+	capstone_header.show()
+	
+	var capstone_rank: int = 0
+	for aug in data.augments:
+		capstone_rank = maxi(capstone_rank, aug.required_level)
+	
+	if capstone_rank > 0 and capstone_rank <= data.rank_levels.size():
+		capstone_header.text = "CAPSTONE LEARNED AT LEVEL: %d" % data.rank_levels[capstone_rank - 1]
+	else:
+		capstone_header.text = "CAPSTONE"
+	
+	# Show capstone choices, but keep unavailable choices disabled.
+	var p: HeroProgress = GameState.get_progress(selected_id)
 	var chosen: Array = p.augments.get(data.id, [])
+	
 	for aug in data.augments:
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		
 		var sibling_taken := false
 		for other in data.augments:
-			if aug.group != &"" and other != aug and other.group == aug.group and chosen.has(other.id):
+			if aug.group != &"" and other != aug \
+					and other.group == aug.group and chosen.has(other.id):
 				sibling_taken = true
+			
 		if chosen.has(aug.id):
 			b.text = "* " + aug.display_name
 			_style_slot(b, RARITY_COLORS[4])
 		else:
 			b.text = aug.display_name
 			b.disabled = rank < aug.required_level or sibling_taken
+			
 			if not b.disabled:
-				b.pressed.connect(func(): GameState.choose_augment(selected_id, data, aug))
+				b.pressed.connect(func():
+					GameState.choose_augment(selected_id, data, aug)
+				)
+		
 		_hook_hover(b, aug.description)
 		augment_list.add_child(b)
 
