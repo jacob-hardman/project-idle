@@ -180,7 +180,7 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 			ability_bar.hide()
 		_die()
 	
-	if not is_dead and not is_dot and basic_state != null:
+	if not is_dead and not is_dot and basic_state != null and basic_state.unlocked:
 		basic_state.data.on_hit_taken(self, basic_state)
 
 
@@ -347,7 +347,7 @@ func _resolve_hit() -> void:
 
 
 func _on_basic_impact(victim: Combatant, dmg: float) -> void:
-	if basic_state == null or not is_instance_valid(victim):
+	if basic_state == null or not basic_state.unlocked or not is_instance_valid(victim):
 		return
 	basic_state.data.on_basic_hit(self, victim, dmg, basic_state)
 

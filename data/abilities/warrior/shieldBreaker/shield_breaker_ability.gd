@@ -39,5 +39,10 @@ func cast(caster: Combatant, p: Dictionary) -> void:
 
 
 func describe(p: Dictionary) -> String:
-	return "DMG x%.2f (+STR)\n-%d%% enemy defense for %ds\n(reduction scales with STR)" % [
-		p["damage_mult"], roundi(p["reduction"] * 100.0), int(p["duration"])]
+	return "DMG x%.2f (+STR)\n-%d%% enemy defense for %ds\n(%.1f%% additional reduction per STR, capped at %d%%)" % [
+		p["damage_mult"],
+		roundi(p["reduction"] * 100.0),
+		int(p["duration"]),
+		p["reduction_str_scale"] * 100.0,
+		roundi(p["max_reduction"] * 100.0)
+	]

@@ -31,6 +31,7 @@ max_level = 5
 augments = Array[ExtResource("1_ooott")]([ExtResource("2_ypquv"), ExtResource("3_6qohk")])
 attacks_to_charge = 100
 slot = 2
+unlock_level = 1
 rank_levels = Array[int]([5, 10, 15, 20, 25])
 charge_mode = 0
 cooldown = 8.0

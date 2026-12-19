@@ -54,6 +54,11 @@ const CURRENCIES := [
 @onready var detail_popup: PanelContainer = %DetailPopup
 @onready var detail_label: Label = %DetailLabel
 
+@onready var header_panel: PanelContainer = %HeaderPanel
+@onready var skill_rank: Label = %SkillRank
+@onready var description_panel: PanelContainer = %DescriptionPanel
+@onready var next_rank_panel: PanelContainer = %NextRankPanel
+@onready var capstone_panel: PanelContainer = %CapstonePanel
 @onready var skills_tab: Button = %SkillsTab
 @onready var skill_scroll: ScrollContainer = %SkillScroll
 @onready var skill_list: HBoxContainer = %SkillList
@@ -147,6 +152,7 @@ func _ready() -> void:
 	_rebuild_tabs()
 	_update_toggle_icon()
 	_ready_cooldown_timer()
+	_style_skill_panels()
 	
 	_toast_timer = Timer.new()
 	_toast_timer.one_shot = true
@@ -697,14 +703,22 @@ func _refresh_skill_view() -> void:
 	
 	var hd: HeroData = _selected_hero_data()
 	var hero := _find_hero(selected_id)
+	
 	if hd == null or hero == null:
 		return
 	
+	header_panel.show()
+	description_panel.show()
+	next_rank_panel.hide()
+	capstone_panel.hide()
+	skill_rank.show()
 	rank_label.text = ""
 	capstone_header.hide()
 	
 	if selected_skill == &"basic":
 		skill_title.text = "BASIC ATTACK"
+		skill_rank.hide()
+		
 		skill_desc.text = "DMG %d  SPD %.2f\nCRIT %d%% x%.2f" % [
 			roundi(hero.attack_damage), hero.attack_speed,
 			roundi(hero.crit_chance * 100.0), hero.crit_damage]
@@ -727,19 +741,26 @@ func _refresh_skill_view() -> void:
 	# Locked abilities only show their name and unlock level.
 	if not state.unlocked:
 		skill_title.text = data.display_name.to_upper()
-		skill_desc.text = "UNLOCKS AT LEVEL: %d" % data.unlock_level
+		skill_rank.text = "LOCKED - UNLOCKS AT LEVEL: %d" % data.unlock_level
+		
+		description_panel.hide()
+		next_rank_panel.hide()
+		capstone_panel.hide()
 		return
 	
+	# HEADER
+	skill_title.text = data.display_name.to_upper()
+	skill_rank.text = "CURRENT RANK: %d" % rank
+	
 	# Unlocked ability information.
-	skill_title.text = "%s\nCURRENT RANK: %d" % [
-		data.display_name.to_upper(), rank
-	]
 	skill_desc.text = data.describe(state.params)
 	
 	# Next rank preview.
 	var last: int = data.max_level
 	
 	if rank < last and rank < data.rank_levels.size():
+		next_rank_panel.show()
+		
 		if rank == last - 1:
 			rank_label.text = "NEXT RANK (LV %d):\nUNLOCKS CAPSTONE" % data.rank_levels[rank]
 		elif rank + 1 <= data.rank_levels.size():
@@ -748,15 +769,18 @@ func _refresh_skill_view() -> void:
 				data.rank_gain_text(rank + 1)
 			]
 	elif rank >= last:
+		next_rank_panel.show()
 		rank_label.text = "MAX RANK"
 	
 	# Capstone section.
 	if data.augments.is_empty():
 		return
 	
+	capstone_panel.show()
 	capstone_header.show()
 	
 	var capstone_rank: int = 0
+	
 	for aug in data.augments:
 		capstone_rank = maxi(capstone_rank, aug.required_level)
 	
@@ -843,6 +867,19 @@ func _style_slot(b: Button, border: Color, dim: bool = false) -> void:
 	b.add_theme_stylebox_override("hover", _box(BG_HOVER, border.lightened(0.3)))
 	b.add_theme_stylebox_override("pressed", _box(BG_DARK, border))
 	b.add_theme_stylebox_override("disabled", _box(BG_DARK, border.darkened(0.6)))
+
+
+func _style_skill_panels() -> void:
+	header_panel.add_theme_stylebox_override("panel", _box(BG_BUTTON, Color("5c6590"), 3))
+	
+	for p: PanelContainer in [description_panel,next_rank_panel,capstone_panel]:
+		p.add_theme_stylebox_override("panel", _box(BG_DARK, Color("41496b"), 3))
+	
+	skill_view.add_theme_constant_override("separation", 3)
+	skill_title.add_theme_color_override("font_color", Color("f5c66b"))
+	skill_rank.add_theme_color_override("font_color", Color("aeb8df"))
+	
+	capstone_header.add_theme_color_override("font_color", Color("f5c66b"))
 
 
 func _update_toggle_icon() -> void:

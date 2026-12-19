@@ -68,7 +68,7 @@ func on_hit_taken(c: Combatant, st: AbilityState) -> void:
 
 
 func _add_rage(c: Combatant, st: AbilityState, amount: float) -> void:
-	if st.rank <= 0 or c.is_dead:
+	if not st.unlocked or c.is_dead:
 		return
 	st.charge = minf(st.charge + amount, st.needed())
 	if st.charge >= st.needed():
