@@ -33,6 +33,10 @@ const CURRENCIES := [
 @onready var starter_picker: PanelContainer = %StarterPicker
 @onready var starter_row: HBoxContainer = %StarterRow
 @onready var roster_action: Button = %RosterActionButton
+@onready var starter_preview_area: Control = %StarterPreviewArea
+@onready var starter_preview_sprite: AnimatedSprite2D = %HeroPreviewSprite
+@onready var starter_hero_name: Label = %StarterHeroName
+@onready var confirm_starter_button: Button = %ConfirmStarterButton
 
 @onready var panel: Control = %Panel
 @onready var toggle_button: Button = %ToggleButton
@@ -102,6 +106,7 @@ var roster_pick: HeroData = null
 var _currency_labels: Dictionary = {}   # id -> Label
 var _chest_buttons: Dictionary = {}   # chest id -> Button
 var _toast_timer: Timer
+var _starter_selected: HeroData = null
 
 
 func _ready() -> void:
@@ -111,6 +116,11 @@ func _ready() -> void:
 	GameState.currency_changed.connect(func(_a): if mode == Mode.PARTY: _update_roster_action())
 	GameState.wallet_changed.connect(_update_chests)
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
+	
+	starter_preview_area.resized.connect(_center_starter_sprite)
+	confirm_starter_button.focus_mode = Control.FOCUS_NONE
+	confirm_starter_button.disabled = true
+	confirm_starter_button.pressed.connect(_confirm_starter)
 	
 	inventory_scroll.resized.connect(_update_columns)
 	
@@ -167,19 +177,60 @@ func _ready() -> void:
 
 func _build_starter_picker() -> void:
 	_clear(starter_row)
+	
+	_starter_selected = null
+	starter_preview_sprite.sprite_frames = null
+	starter_preview_sprite.hide()
+	confirm_starter_button.disabled = true
+	
 	for hd in GameState.all_heroes_sorted():
 		if hd.unlock != HeroData.Unlock.STARTER:
 			continue
+		
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(44, 44)
 		b.focus_mode = Control.FOCUS_NONE
 		b.icon = _portrait_for(hd)
 		b.expand_icon = true
-		b.pressed.connect(func():
-			GameState.choose_starter(hd)
-			starter_picker.hide())
+		
+		b.pressed.connect(_preview_starter.bind(hd))
+		
 		_hook_hover(b, "%s\n%s" % [hd.display_name, hd.bio])
 		starter_row.add_child(b)
+
+
+func _preview_starter(hd: HeroData) -> void:
+	_starter_selected = hd
+	
+	# Show the selected hero's name.
+	starter_hero_name.text = hd.bio
+	
+	# Load the hero's idle animation.
+	if hd.sprite_frames != null \
+			and hd.sprite_frames.has_animation(&"idle"):
+		
+		starter_preview_sprite.sprite_frames = hd.sprite_frames
+		starter_preview_sprite.animation = &"idle"
+		starter_preview_sprite.frame = 0
+		starter_preview_sprite.play(&"idle")
+		starter_preview_sprite.show()
+	else:
+		starter_preview_sprite.stop()
+		starter_preview_sprite.hide()
+	
+	confirm_starter_button.disabled = false
+
+
+func _confirm_starter() -> void:
+	if _starter_selected == null:
+		return
+	
+	GameState.choose_starter(_starter_selected)
+	starter_picker.hide()
+
+
+func _center_starter_sprite() -> void:
+	starter_preview_sprite.position = starter_preview_area.size / 2.0
 
 
 func set_panel_open(open: bool) -> void:
@@ -772,22 +823,14 @@ func _refresh_skill_view() -> void:
 		next_rank_panel.show()
 		rank_label.text = "MAX RANK"
 	
+	
 	# Capstone section.
 	if data.augments.is_empty():
 		return
 	
 	capstone_panel.show()
 	capstone_header.show()
-	
-	var capstone_rank: int = 0
-	
-	for aug in data.augments:
-		capstone_rank = maxi(capstone_rank, aug.required_level)
-	
-	if capstone_rank > 0 and capstone_rank <= data.rank_levels.size():
-		capstone_header.text = "CAPSTONE LEARNED AT LEVEL: %d" % data.rank_levels[capstone_rank - 1]
-	else:
-		capstone_header.text = "CAPSTONE"
+	capstone_header.text = "CAPSTONES"
 	
 	# Show capstone choices, but keep unavailable choices disabled.
 	var p: HeroProgress = GameState.get_progress(selected_id)
@@ -797,28 +840,33 @@ func _refresh_skill_view() -> void:
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 32)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # Button has this in 4.4
+		
+		var title: String = aug.display_name.to_upper()
+		var blurb: String = aug.description 
+		
+		#if aug.short_description != "" \
+		#	else aug.description
 		
 		var sibling_taken := false
 		for other in data.augments:
 			if aug.group != &"" and other != aug \
 					and other.group == aug.group and chosen.has(other.id):
 				sibling_taken = true
-			
+		
 		if chosen.has(aug.id):
-			b.text = "* " + aug.display_name
+			title = "* " + title
 			_style_slot(b, RARITY_COLORS[4])
 		else:
-			b.text = aug.display_name
 			b.disabled = rank < aug.required_level or sibling_taken
-			
 			if not b.disabled:
 				b.pressed.connect(func():
 					GameState.choose_augment(selected_id, data, aug)
 				)
 		
-		_hook_hover(b, aug.description)
+		b.text = "%s\n%s" % [title, blurb]
 		augment_list.add_child(b)
 
 

@@ -6,10 +6,14 @@ enum Targets { SELF, PARTY, TARGET, ALL_ENEMIES }
 enum ChargeMode { ATTACKS, TIME, HOOKS }
 
 const PARAM_LABELS := {
-	"damage_mult": "DMG", "heal_percent": "HEAL", "crit_bonus": "CRIT",
-	"crit_dmg_bonus": "CRIT DMG", "reduction": "ARMOR BREAK", "splash_mult": "SPLASH",
-	"effect_duration": "EFFECT TIME", "duration": "DURATION", "int_percent": "BUFF",
-	"cooldown": "COOLDOWN", "burn_percent": "BURN", "str_bonus": "STR", "aspd_bonus": "ATK SPD",
+	"damage_mult": "DMG", "heal_percent": "HEAL", 
+	"crit_bonus": "CRIT", "crit_dmg_bonus": "CRIT DMG", 
+	"reduction": "ARMOR BREAK", "splash_mult": "SPLASH",
+	"effect_duration": "EFFECT TIME", "duration": "DURATION", 
+	"int_percent": "BUFF", "cooldown": "COOLDOWN", 
+	"burn_percent": "BURN", "str_bonus": "STR", 
+	"aspd_bonus": "ATK SPD", "heal_ratio": "LEECH", 
+	"party_heal": "PARTY HEAL", "revive_hp": "REVIVE HP",
 }
 const SECONDS_KEYS := ["duration", "effect_duration", "cooldown"]
 
@@ -90,3 +94,14 @@ func rank_gain_text(rank: int) -> String:
 		else:
 			parts.append("%s %+.1f" % [label, delta])
 	return ", ".join(parts)
+
+
+# ADD below describe()
+# Single place to fix if your StatBlock getter has a different name.
+func _stat(caster: Combatant, stat: StatBlock.Stat) -> float:
+	return caster.stats.get_stat(stat)   # <-- verify this name in stat_block.gd
+
+
+# Optional gate for TIME abilities. Default: always castable.
+func can_cast(_caster: Combatant, _params: Dictionary) -> bool:
+	return true

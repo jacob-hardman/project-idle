@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=18 format=3 uid="uid://c4r7x6c5najy4"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=19 format=3 uid="uid://c4r7x6c5najy4"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_n7vcb"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_1gmxv"]
+[ext_resource type="Resource" uid="uid://d0vnekqqvhgj6" path="res://data/abilities/cleric/mendingMace/mending_mace.tres" id="2_pbpnm"]
 [ext_resource type="Texture2D" uid="uid://5cexmxydqyan" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack1.png" id="3_yr35r"]
 [ext_resource type="Texture2D" uid="uid://bh2lrph4udr8b" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack2.png" id="4_pbpnm"]
 [ext_resource type="Texture2D" uid="uid://cnik1ysy1qme7" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack3.png" id="5_51j0r"]
@@ -62,7 +63,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle",
-"speed": 5.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -103,6 +104,7 @@ move_speed = 60.0
 body_radius = 10.0
 hit_frame = 4
 leash = 80.0
+basic_attack = ExtResource("2_pbpnm")
 unlock = 0
 cost = 100.0
 dlc_id = &""
@@ -112,8 +114,8 @@ health_per_level = 1.0
 defense_per_level = 0.1
 primary_per_level = 1.0
 health = 15.0
-attack = 5.0
-defense = 0.0
+attack = 1.0
+defense = 1.5
 crit_chance = 0.05
 crit_damage = 1.5
 attack_speed = 1.0

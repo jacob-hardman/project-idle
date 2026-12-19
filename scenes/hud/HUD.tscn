@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://dsc0s5b8f2h4p"]
+[gd_scene load_steps=3 format=3 uid="uid://dsc0s5b8f2h4p"]
 
 [ext_resource type="Script" uid="uid://7643b3s7ec4j" path="res://scenes/hud/hud.gd" id="1_fdg6f"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_fdg6f"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_fdg6f")
@@ -32,7 +34,7 @@ theme_override_constants/separation = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 
 [node name="StatsTab" type="Button" parent="Panel/VBoxContainer/TopMenuTab/MenuButtons"]
 unique_name_in_owner = true
@@ -187,77 +189,90 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="SkillView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll"]
+[node name="MarginContainer" type="MarginContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_right = 4
+
+[node name="SkillView" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer"]
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="SkillList" type="HBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+[node name="SkillList" type="HBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="HeaderPanel" type="PanelContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+[node name="HeaderPanel" type="PanelContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="HeaderContent" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/HeaderPanel"]
+[node name="HeaderContent" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/HeaderPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SkillTitle" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/HeaderPanel/HeaderContent"]
+[node name="SkillTitle" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/HeaderPanel/HeaderContent"]
 unique_name_in_owner = true
 layout_mode = 2
 clip_text = true
 text_overrun_behavior = 4
 
-[node name="SkillRank" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/HeaderPanel/HeaderContent"]
+[node name="SkillRank" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/HeaderPanel/HeaderContent"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="DescriptionPanel" type="PanelContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+[node name="DescriptionPanel" type="PanelContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="DescriptionMargin" type="MarginContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/DescriptionPanel"]
+[node name="DescriptionMargin" type="MarginContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/DescriptionPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SkillDesc" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/DescriptionPanel/DescriptionMargin"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(1, 0)
-layout_mode = 2
-autowrap_mode = 2
-
-[node name="NextRankPanel" type="PanelContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="NextRankMargin" type="MarginContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/NextRankPanel"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="RankLabel" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/NextRankPanel/NextRankMargin"]
+[node name="SkillDesc" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/DescriptionPanel/DescriptionMargin"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(1, 0)
 layout_mode = 2
 autowrap_mode = 2
 
-[node name="CapstonePanel" type="PanelContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView"]
+[node name="NextRankPanel" type="PanelContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="CapstoneMargin" type="MarginContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/CapstonePanel"]
+[node name="NextRankMargin" type="MarginContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/NextRankPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="CapstoneHeader" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/CapstonePanel/CapstoneMargin"]
+[node name="RankLabel" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/NextRankPanel/NextRankMargin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="CapstonePanel" type="PanelContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="CapstoneList" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/SkillView/CapstonePanel/CapstoneMargin"]
+[node name="CapstoneMargin" type="MarginContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/CapstonePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/CapstonePanel/CapstoneMargin"]
+layout_mode = 2
+
+[node name="CapstoneHeader" type="Label" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/CapstonePanel/CapstoneMargin/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CapstoneList" type="VBoxContainer" parent="Panel/VBoxContainer/Body/RightColumn/SkillScroll/MarginContainer/SkillView/CapstonePanel/CapstoneMargin/VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 
@@ -356,21 +371,52 @@ layout_mode = 2
 
 [node name="StarterPicker" type="PanelContainer" parent="."]
 unique_name_in_owner = true
-visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="StarterPicker"]
+[node name="MarginContainer" type="MarginContainer" parent="StarterPicker"]
 layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 8
 
-[node name="Label" type="Label" parent="StarterPicker/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="StarterPicker/MarginContainer"]
 layout_mode = 2
-text = "Choose your hero"
+theme_override_constants/separation = 0
 
-[node name="StarterRow" type="HBoxContainer" parent="StarterPicker/VBoxContainer"]
+[node name="Label" type="Label" parent="StarterPicker/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+text = "CHOOSE YOUR HERO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StarterRow" type="HBoxContainer" parent="StarterPicker/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
+
+[node name="StarterPreviewArea" type="Control" parent="StarterPicker/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+
+[node name="HeroPreviewSprite" type="AnimatedSprite2D" parent="StarterPicker/MarginContainer/VBoxContainer/StarterPreviewArea"]
+unique_name_in_owner = true
+sprite_frames = SubResource("SpriteFrames_fdg6f")
+
+[node name="StarterHeroName" type="Label" parent="StarterPicker/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ConfirmStarterButton" type="Button" parent="StarterPicker/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "CONFIRM HERO"

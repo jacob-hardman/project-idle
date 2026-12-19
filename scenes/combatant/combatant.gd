@@ -352,6 +352,19 @@ func _on_basic_impact(victim: Combatant, dmg: float) -> void:
 	basic_state.data.on_basic_hit(self, victim, dmg, basic_state)
 
 
+func lowest_hp_ally() -> Combatant:
+	var best: Combatant = null
+	var best_ratio := 2.0
+	for a in get_tree().get_nodes_in_group(ally_group):
+		if a.is_dead:
+			continue
+		var r: float = a.health / a.max_health   # verify var names
+		if r < best_ratio:
+			best_ratio = r
+			best = a
+	return best
+
+
 func _fire_projectile(dmg: float, crit: bool) -> void:
 	var p := projectile_scene.instantiate() as Projectile
 	p.damage = dmg
