@@ -7,6 +7,10 @@ const QUEUE_GAP := 24.0          # how close a unit may stand behind the ally in
 const HEALTH_BAR_Y := -25.0
 const ABILITY_BAR_Y := -25.0
 
+const FOCUS_MARKER_Y := -35.0   # above the status bar (-39)
+const PICK_HEIGHT := 40.0
+const PICK_PAD := 4.0
+
 # Stat conversion tuning
 const ATTACK_PER_PRIMARY := 1.0
 const MAX_CRIT_CHANCE := 0.75
@@ -24,7 +28,7 @@ void fragment() {
 
 const SHIELD_STATUS := &"shield"
 const BURN_TICK := 0.5
-const STATUS_BAR_Y := -37.0   # above the ability bar
+const STATUS_BAR_Y := -39.0   # above the ability bar
 #endregion
 
 static var _flash_shader: Shader
@@ -80,6 +84,10 @@ var _pending_hit: bool = false
 var _swing_target: Combatant = null
 var abilities: Array[AbilityState] = []
 var _attack_buffs: Dictionary = {}   # source name -> attacks remaining
+
+var can_focus: bool = false          # set by Hero from HeroData.can_focus
+var focus_target: Combatant = null
+var _focus_marker: FocusMarker
 #endregion
 
 #region Visual state
@@ -184,6 +192,7 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 	
 	if health <= 0.0:
 		_pending_hit = false
+		clear_focus() 
 		_burns.clear()
 		_status_colors.clear()
 		_shield = 0.0
@@ -192,7 +201,16 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 		if status_bar != null:
 			status_bar.hide()
 		
+		for src in _timed_mods:
+			stats.remove_source(src)
+			
 		_timed_mods.clear()
+		
+		for src in _attack_buffs:
+			stats.remove_source(src)
+			
+		_attack_buffs.clear()
+		refresh_stats()
 		
 		if health_bar != null:
 			health_bar.hide()
@@ -211,6 +229,44 @@ func _on_damaged(_source: Combatant) -> void:
 
 func _die() -> void:
 	pass   # Enemy and Hero override
+
+
+func revive_at(fraction: float) -> void:
+	if not is_dead:
+		return
+	
+	is_dead = false
+	
+	# Reset combat state
+	target = null
+	target_in_range = false
+	_pending_hit = false
+	_swing_target = null
+	_cooldown = 0.5          # brief grace period before the first swing
+	clear_focus()
+	
+	# HP: set directly. refresh_stats() would keep the old ratio (0), so don't rely on it.
+	refresh_stats()
+	health = maxf(1.0, max_health * clampf(fraction, 0.0, 1.0))
+	
+	# Undo the visual state from take_damage() and _die()
+	add_to_group(ally_group)          # harmless if _die() didn't remove it
+	show()
+	modulate = Color.WHITE
+	sprite.modulate = Color.WHITE
+	_refresh_status_visuals()         # resets self_modulate now that is_dead is false
+	sprite.play(&"idle")
+	
+	if health_bar != null:
+		health_bar.show()
+		health_bar.set_ratio(health / max_health)
+	if ability_bar != null:
+		ability_bar.show()
+		ability_bar.refresh()
+	if status_bar != null:
+		status_bar.show()
+	
+	_flash(0.25, Color("7dff9a"))
 #endregion
 
 
@@ -221,6 +277,15 @@ func _distance_to(other: Node2D) -> float:
 
 
 func _find_target() -> Combatant:
+	# NEW: focus wins once it's in range
+	if focus_target != null:
+		if not is_instance_valid(focus_target) or focus_target.is_dead:
+			clear_focus()
+		else:
+			var fd: float = _distance_to(focus_target)
+			if focus_target.is_on_screen() and fd >= -4.0 and fd <= attack_range:
+				return focus_target
+	
 	var best: Combatant = null
 	var best_dist: float = INF
 	var view_w: float = get_viewport_rect().size.x
@@ -228,7 +293,6 @@ func _find_target() -> Combatant:
 		var c := node as Combatant
 		if c == null or c.is_dead:
 			continue
-		# Units that haven't entered the screen yet can't be targeted
 		if c.global_position.x > view_w or c.global_position.x < 0.0:
 			continue
 		var d: float = _distance_to(c)
@@ -394,6 +458,7 @@ func _fire_projectile(dmg: float, crit: bool) -> void:
 	p.enemy_group = enemy_group
 	p.hit_callback = _on_basic_impact
 	p.shooter = self
+	p.locked_target = _swing_target if can_focus else null
 	
 	var layer: Node = get_tree().get_first_node_in_group(&"projectile_layer")
 	if layer == null:
@@ -435,6 +500,57 @@ func _setup_abilities(list: Array[AbilityData]) -> void:
 		if s.data.show_bar:
 			bar_states.append(s)
 	ability_bar.setup(bar_states)
+
+
+#region Focus
+func set_focus(enemy: Combatant) -> void:
+	if not can_focus or is_dead:
+		return
+	var toggle_off: bool = enemy == null or enemy == focus_target
+	clear_focus()
+	if toggle_off or enemy.is_dead:
+		return
+	focus_target = enemy
+	_focus_marker = FocusMarker.new()
+	enemy.add_child(_focus_marker)
+	_focus_marker.position = Vector2(0.0, FOCUS_MARKER_Y)
+
+
+func clear_focus() -> void:
+	focus_target = null
+	if is_instance_valid(_focus_marker):
+		_focus_marker.queue_free()
+	_focus_marker = null
+
+
+# Used by World to pick an enemy under the mouse.
+func contains_point(p: Vector2) -> bool:
+	var half: float = body_radius + PICK_PAD
+	var r := Rect2(global_position + Vector2(-half, -PICK_HEIGHT),
+			Vector2(half * 2.0, PICK_HEIGHT + 4.0))
+	return r.has_point(p)
+#endregion
+
+
+#region Bonus shots
+# Extra arrows that don't count as attacks (no buff ticks, no ability charge).
+func fire_bonus_shots(count: int, dmg_mult: float, delay: float) -> void:
+	for i in count:
+		await get_tree().create_timer(delay).timeout
+		if is_dead or not is_inside_tree():
+			return
+		var victim: Combatant = _find_target()   # respects focus
+		if victim == null or _distance_to(victim) > attack_range:
+			return
+		var dmg: float = attack_damage
+		if basic_state != null and basic_state.unlocked:
+			dmg = basic_state.data.modify_damage(self, dmg, basic_state.params)
+		var crit: bool = roll_crit(victim)
+		if crit:
+			dmg *= crit_damage
+		_swing_target = victim
+		_fire_projectile(dmg * dmg_mult, crit)
+#endregion
 
 
 func heal(amount: float) -> void:

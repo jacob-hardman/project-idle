@@ -9,6 +9,8 @@ var enemy_group: StringName = &"enemies"
 var shooter: Combatant = null
 var hit_callback: Callable
 
+var locked_target: Combatant = null
+
 var _done: bool = false
 
 
@@ -33,6 +35,17 @@ func _process(delta: float) -> void:
 
 # Swept check, so a fast arrow can never skip over a body between frames.
 func _find_victim(prev_x: float, new_x: float, view_w: float) -> Combatant:
+	if is_instance_valid(locked_target) and not locked_target.is_dead:
+		var tx: float = locked_target.global_position.x
+		var r: float = locked_target.body_radius
+		var t_lo: float = minf(prev_x, new_x)
+		var t_hi: float = maxf(prev_x, new_x)
+		if tx < 0.0 or tx > view_w:
+			return null
+		if tx + r < t_lo or tx - r > t_hi:
+			return null
+		return locked_target
+	
 	var lo: float = minf(prev_x, new_x)
 	var hi: float = maxf(prev_x, new_x)
 	var best: Combatant = null

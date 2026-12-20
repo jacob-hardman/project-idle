@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=20 format=3 uid="uid://ctppaw7j2k62f"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=22 format=3 uid="uid://ctppaw7j2k62f"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_ejxpk"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_37rqw"]
 [ext_resource type="Resource" uid="uid://tw4ybi6evr71" path="res://data/abilities/archer/rainOfArrows/rainOfArrows.tres" id="2_ncvpd"]
 [ext_resource type="PackedScene" uid="uid://bid74dyj2c8ul" path="res://scenes/projectile/Projectile.tscn" id="2_sy7wx"]
+[ext_resource type="Resource" uid="uid://cm0tn7lkcp64k" path="res://data/abilities/archer/rapidShot/rapid_shot.tres" id="3_gmoqm"]
 [ext_resource type="Texture2D" uid="uid://dwfbi376xxewd" path="res://assets/art/sprites/heros/archer/attack/archer-attack1.png" id="3_hlh1h"]
+[ext_resource type="Resource" uid="uid://cf1wee4yf705" path="res://data/abilities/archer/rangersFocus/rangers_focus.tres" id="3_l6pen"]
 [ext_resource type="Texture2D" uid="uid://b14jx3a4m4vd3" path="res://assets/art/sprites/heros/archer/attack/archer-attack2.png" id="4_sy7wx"]
 [ext_resource type="Texture2D" uid="uid://cmmb1syssoxj" path="res://assets/art/sprites/heros/archer/attack/archer-attack3.png" id="5_ncvpd"]
 [ext_resource type="Texture2D" uid="uid://c4x71hcw81y0b" path="res://assets/art/sprites/heros/archer/attack/archer-attack4.png" id="6_gmoqm"]
@@ -96,7 +98,7 @@ id = &"archer"
 display_name = "Archer"
 sprite_frames = SubResource("SpriteFrames_tj55y")
 primary_stat = 8
-abilities = Array[ExtResource("1_ejxpk")]([ExtResource("2_ncvpd")])
+abilities = Array[ExtResource("1_ejxpk")]([ExtResource("2_ncvpd"), ExtResource("3_l6pen")])
 attack_range = 160.0
 attack_cooldown = 1.0
 is_ranged = true
@@ -105,6 +107,8 @@ move_speed = 60.0
 body_radius = 10.0
 hit_frame = 4
 leash = 80.0
+basic_attack = ExtResource("3_gmoqm")
+can_focus = true
 unlock = 0
 cost = 100.0
 dlc_id = &""

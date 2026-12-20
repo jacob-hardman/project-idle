@@ -5,6 +5,7 @@ signal died(hero: Hero)
 
 # Must stay below the world's scroll_speed so returning heroes still look like they move forward.
 const RETURN_SPEED := 40.0
+const FX_FEET_Y := 15.0
 
 @export var data: HeroData
 
@@ -12,6 +13,8 @@ var slot_x: float   # formation position, set by World
 var progress: HeroProgress
 var leash: float
 var _last_applied_level: int = -1
+var _death_tween: Tween 
+var _level_fx: LevelUpEffect
 
 
 func _ready() -> void:
@@ -57,6 +60,7 @@ func _ready() -> void:
 	projectile_scene = data.projectile_scene
 	projectile_speed = data.projectile_speed
 	muzzle_offset = data.muzzle_offset
+	can_focus = data.can_focus
 	
 	add_to_group("heroes")
 	sprite.play(&"run")
@@ -100,12 +104,23 @@ func _die() -> void:
 		sprite.pause()
 	
 	# Let the death animation play for the first half, then fade out completely
-	var tween: Tween = create_tween()
-	tween.tween_interval(fade_time * 0.5)
-	tween.tween_property(sprite, "modulate:a", 0.0, fade_time * 0.5)
-	tween.tween_callback(hide)
+	_death_tween = create_tween()
+	_death_tween.tween_interval(fade_time * 0.5)
+	_death_tween.tween_property(sprite, "modulate:a", 0.0, fade_time * 0.5)
+	_death_tween.tween_callback(hide)
 	
 	died.emit(self)
+
+
+func revive_at(fraction: float) -> void:
+	if not is_dead:
+		return
+	if _death_tween != null and _death_tween.is_valid():
+		_death_tween.kill()
+	_death_tween = null
+	super.revive_at(fraction)
+	# Optional: snap to formation instead of walking back at RETURN_SPEED.
+	# position.x = slot_x
 
 
 func apply_progression() -> void:
@@ -129,6 +144,9 @@ func apply_progression() -> void:
 	
 	refresh_stats()
 	
+	if ability_bar != null:
+		ability_bar.refresh()
+	
 	# Initial setup: start at full health.
 	if _last_applied_level == -1:
 		health = max_health
@@ -136,11 +154,27 @@ func apply_progression() -> void:
 	# Level-up: restore health completely.
 	elif progress.level > _last_applied_level:
 		health = max_health
+		_play_level_up_effect()
 	
 	if health_bar != null:
 		health_bar.set_ratio(health / max_health)
 	
 	_last_applied_level = progress.level
+
+
+func _play_level_up_effect() -> void:
+	if is_dead or not is_inside_tree():
+		return   # dead party members still gain levels but are hidden
+	
+	if is_instance_valid(_level_fx):
+		_level_fx.queue_free()   # back-to-back level-ups restart the effect
+	
+	_level_fx = LevelUpEffect.new()
+	_level_fx.position = Vector2(0.0, FX_FEET_Y)
+	add_child(_level_fx)
+	move_child(_level_fx, 0)   # draw order: beam is behind the AnimatedSprite2D
+	
+	_flash(0.35, LevelUpEffect.COLOR_CORE)
 
 
 func _on_progress_changed(id: StringName) -> void:

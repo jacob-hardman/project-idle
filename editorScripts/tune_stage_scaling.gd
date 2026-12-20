@@ -7,35 +7,35 @@ extends EditorScript
 # Index 0 = Stage 1, Index 9 = Stage 10.
 # ============================================================
 
-const CHAPTER := 1
+const CHAPTER := 2
 const STAGE_COUNT := 10
 const STAGE_PATH := "res://data/stages/stage_%d_%d.tres"
 
 # Enemy stat multipliers
 const HEALTH_MULTIPLIERS: Array[float] = [
-	1.00, 1.30, 1.60, 1.90, 2.20,
-	2.50, 2.80, 3.10, 3.40, 3.70
+	4.00, 4.30, 4.60, 4.90, 5.20,
+	5.50, 5.80, 6.10, 6.40, 6.70
 ]
 
 const ATTACK_MULTIPLIERS: Array[float] = [
-	1.00, 1.10, 1.20, 1.30, 1.40,
-	1.50, 1.60, 1.70, 1.80, 1.90
+	2.00, 2.10, 2.20, 2.30, 2.40,
+	2.50, 2.60, 2.70, 2.80, 2.90
 ]
 
 const DEFENSE_MULTIPLIERS: Array[float] = [
-	1.00, 1.10, 1.20, 1.30, 1.40,
-	1.50, 1.60, 1.70, 1.80, 1.90
+	2.00, 2.10, 2.20, 2.30, 2.40,
+	2.50, 2.60, 2.70, 2.80, 2.90
 ]
 
 # Reward multipliers
 const XP_MULTIPLIERS: Array[float] = [
-	1.00, 1.10, 1.20, 1.30, 1.40,
-	1.50, 1.60, 1.70, 1.80, 2.00
+	2.00, 2.10, 2.20, 2.30, 2.40,
+	2.50, 2.60, 2.70, 2.80, 3.00
 ]
 
 const GOLD_MULTIPLIERS: Array[float] = [
-	1.00, 1.20, 1.40, 1.60, 1.80,
-	2.00, 2.20, 2.40, 2.60, 2.80
+	3.00, 3.20, 3.40, 3.60, 3.80,
+	4.00, 4.20, 4.40, 4.60, 4.80
 ]
 
 

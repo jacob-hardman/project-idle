@@ -14,7 +14,8 @@ const PARAM_LABELS := {
 	"burn_percent": "BURN", "str_bonus": "STR", 
 	"aspd_bonus": "ATK SPD", "heal_ratio": "LEECH", 
 	"party_heal": "PARTY HEAL", "revive_hp": "REVIVE HP",
-	"shield_percent": "SHIELD",
+	"shield_percent": "SHIELD", "bonus_mult": "BONUS SHOT",
+	"extra_shots": "BONUS ARROWS",
 }
 const SECONDS_KEYS := ["duration", "effect_duration", "cooldown"]
 
@@ -97,12 +98,15 @@ func rank_gain_text(rank: int) -> String:
 	return ", ".join(parts)
 
 
-# ADD below describe()
-# Single place to fix if your StatBlock getter has a different name.
 func _stat(caster: Combatant, stat: StatBlock.Stat) -> float:
-	return caster.stats.get_stat(stat)   # <-- verify this name in stat_block.gd
+	return caster.stats.get_stat(stat)
 
 
 # Optional gate for TIME abilities. Default: always castable.
 func can_cast(_caster: Combatant, _params: Dictionary) -> bool:
+	return true
+
+
+# Offensive abilities need an enemy in range. Support abilities override to false.
+func requires_enemy_in_range() -> bool:
 	return true

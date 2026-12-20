@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RapidShot" load_steps=3 format=3 uid="uid://cm0tn7lkcp64k"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_r7vb7"]
+[ext_resource type="Script" uid="uid://rq25ffswwslf" path="res://data/abilities/archer/rapidShot/rapid_shot.gd" id="2_1sfu3"]
+
+[resource]
+script = ExtResource("2_1sfu3")
+id = &"rapid_shot"
+display_name = "Rapid Shot"
+description = ""
+color = Color(0.44047, 0.671885, 0.416292, 1)
+max_level = 5
+augments = Array[ExtResource("1_r7vb7")]([])
+attacks_to_charge = 5
+slot = 2
+unlock_level = 1
+rank_levels = Array[int]([4, 6, 8, 10, 12])
+charge_mode = 2
+cooldown = 8.0
+show_bar = true
+metadata/_custom_type_script = "uid://rq25ffswwslf"

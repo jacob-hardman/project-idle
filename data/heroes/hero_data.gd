@@ -18,6 +18,7 @@ enum Unlock { STARTER, GOLD, DLC, REWARD }
 @export var hit_frame: int = 2
 @export var leash: float = 80.0   # max px a hero will advance from their formation slot
 @export var basic_attack: AbilityData
+@export var can_focus: bool = false
 
 @export_group("Unlock")
 @export var unlock: Unlock = Unlock.GOLD

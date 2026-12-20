@@ -16,6 +16,8 @@ signal stage_progress(killed: int, total: int)
 @onready var hero_anchor: Marker2D = $HeroAnchor
 @onready var enemy_anchor: Marker2D = $EnemyAnchor
 
+const REVIVE_HEALTH_FRACTION: float = 0.25
+
 var chunks: Array[Node2D] = []
 var _scroll_offset: float = 0.0
 var stage_data: StageData
@@ -217,6 +219,7 @@ func _on_stage_cleared() -> void:
 		GameState.award_gold(stage_data.clear_bonus_gold)
 	
 	GameState.complete_stage()
+	_revive_fallen_heroes(REVIVE_HEALTH_FRACTION)
 	await get_tree().create_timer(1.5).timeout
 	start_stage(GameState.get_stage_data())
 
@@ -286,6 +289,34 @@ func _update_spawner(delta: float) -> void:
 	elif _alive == 0:
 		_stage_active = false
 		stage_cleared.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	var enemy: Combatant = _pick_enemy(get_global_mouse_position())
+	if enemy == null:
+		return
+	for n in get_tree().get_nodes_in_group(&"heroes"):
+		var hero := n as Combatant
+		if hero != null and hero.can_focus and not hero.is_dead:
+			hero.set_focus(enemy)   # clicking the same enemy again clears focus
+	get_viewport().set_input_as_handled()
+
+
+func _pick_enemy(p: Vector2) -> Combatant:
+	var best: Combatant = null
+	var best_d: float = INF
+	for n in get_tree().get_nodes_in_group(&"enemies"):
+		var e := n as Combatant
+		if e == null or e.is_dead or not e.is_on_screen() or not e.contains_point(p):
+			continue
+		var d: float = absf(e.global_position.x - p.x)   # packed enemies overlap, closest wins
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
 
 
 func _spawn_enemy(enemy_data: EnemyData) -> void:
@@ -362,3 +393,10 @@ func _on_party_wiped() -> void:
 	GameState.fall_back()
 	start_stage(GameState.get_stage_data())
 	_wiping = false
+
+
+func _revive_fallen_heroes(fraction: float) -> void:
+	for n in get_tree().get_nodes_in_group("heroes"):
+		var h := n as Hero
+		if h != null and h.is_dead:
+			h.revive_at(fraction)

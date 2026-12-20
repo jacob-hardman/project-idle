@@ -20,19 +20,28 @@ func refresh() -> void:
 	queue_redraw()
 
 
+func _unlocked_states() -> Array[AbilityState]:
+	var out: Array[AbilityState] = []
+	for s in states:
+		if s.unlocked:
+			out.append(s)
+	return out
+
+
 func _draw() -> void:
-	var n: int = states.size()
+	var list: Array[AbilityState] = _unlocked_states()
+	var n: int = list.size()
 	if n == 0:
 		return
 	
 	# Gauges are centered as a group over the health bar
 	var group_w: float = n * BAR_W + (n - 1) * GAP
-	var x0: float = floorf(-group_w / 2.0)   # whole pixel so edges stay crisp
+	var x0: float = floorf(-group_w / 2.0)
 	var bottom: float = BOTTOM_OFFSET
 	var top: float = bottom - BAR_H
 	
 	for i in n:
-		var s: AbilityState = states[i]
+		var s: AbilityState = list[i]  
 		var x: float = x0 + i * (BAR_W + GAP)
 		var r: float = clampf(s.ratio(), 0.0, 1.0)
 		
