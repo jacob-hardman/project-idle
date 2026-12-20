@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=19 format=3 uid="uid://c4r7x6c5najy4"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=21 format=3 uid="uid://c4r7x6c5najy4"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_n7vcb"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_1gmxv"]
-[ext_resource type="Resource" uid="uid://d0vnekqqvhgj6" path="res://data/abilities/cleric/mendingMace/mending_mace.tres" id="2_pbpnm"]
+[ext_resource type="Resource" uid="uid://bx6hfcc7css8w" path="res://data/abilities/cleric/divineProtection/divine_protection.tres" id="2_51j0r"]
+[ext_resource type="Resource" uid="uid://c8lt6nu5hnwpp" path="res://data/abilities/cleric/gloriousLight/glorious_light.tres" id="3_1vfrw"]
 [ext_resource type="Texture2D" uid="uid://5cexmxydqyan" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack1.png" id="3_yr35r"]
+[ext_resource type="Resource" uid="uid://d0vnekqqvhgj6" path="res://data/abilities/cleric/healingHammer/healing_hammer.tres" id="4_grsaw"]
 [ext_resource type="Texture2D" uid="uid://bh2lrph4udr8b" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack2.png" id="4_pbpnm"]
 [ext_resource type="Texture2D" uid="uid://cnik1ysy1qme7" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack3.png" id="5_51j0r"]
 [ext_resource type="Texture2D" uid="uid://birt0on0gys55" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack4.png" id="6_1vfrw"]
@@ -95,7 +97,7 @@ id = &"cleric"
 display_name = "Cleric"
 sprite_frames = SubResource("SpriteFrames_8y0cu")
 primary_stat = 7
-abilities = Array[ExtResource("1_n7vcb")]([])
+abilities = Array[ExtResource("1_n7vcb")]([ExtResource("2_51j0r"), ExtResource("3_1vfrw")])
 attack_range = 50.0
 attack_cooldown = 1.0
 is_ranged = false
@@ -104,7 +106,7 @@ move_speed = 60.0
 body_radius = 10.0
 hit_frame = 4
 leash = 80.0
-basic_attack = ExtResource("2_pbpnm")
+basic_attack = ExtResource("4_grsaw")
 unlock = 0
 cost = 100.0
 dlc_id = &""

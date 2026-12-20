@@ -1,11 +1,13 @@
 class_name AbilityBar
 extends Node2D
 
-const BAR_HEIGHT := 2.0
-const GAP := 2.0 # space between segments
+const BAR_W := 3.0              # width of each vertical gauge
+const BAR_H := 5.0              # height of each gauge
+const GAP := 3.0                # space between gauges (frames are 1 px each side)
+const BOTTOM_OFFSET := -3.0     # gauge bottom edge, relative to the health bar's top (y = 0 here)
 const BACK_COLOR := Color(0.1, 0.1, 0.1, 0.85)
 
-var total_width: float = 20.0 # set to match the health bar
+var total_width: float = 20.0   # kept for API compatibility, set to match the health bar
 var states: Array[AbilityState] = []
 
 
@@ -23,20 +25,26 @@ func _draw() -> void:
 	if n == 0:
 		return
 	
-	# Whole-pixel segment widths keep the bars crisp
-	var seg_w: float = floorf((total_width - GAP * (n - 1)) / n)
-	var total: float = seg_w * n + GAP * (n - 1)
-	var x0: float = -total / 2.0
+	# Gauges are centered as a group over the health bar
+	var group_w: float = n * BAR_W + (n - 1) * GAP
+	var x0: float = floorf(-group_w / 2.0)   # whole pixel so edges stay crisp
+	var bottom: float = BOTTOM_OFFSET
+	var top: float = bottom - BAR_H
 	
 	for i in n:
 		var s: AbilityState = states[i]
-		var x: float = x0 + i * (seg_w + GAP)
-		var r: float = s.ratio()
+		var x: float = x0 + i * (BAR_W + GAP)
+		var r: float = clampf(s.ratio(), 0.0, 1.0)
 		
-		# 1px border + background, same style as the health bar
-		draw_rect(Rect2(x - 1.0, -1.0, seg_w + 2.0, BAR_HEIGHT + 2.0), BACK_COLOR)
+		# 1 px border + background, same style as the health bar
+		draw_rect(Rect2(x - 1.0, top - 1.0, BAR_W + 2.0, BAR_H + 2.0), BACK_COLOR)
 		
-		var fill_w: float = floorf(seg_w * r)
+		# Fill grows bottom to top in whole pixels
+		var fill_h: float = floorf(BAR_H * r)
 		if r > 0.0:
-			fill_w = maxf(fill_w, 1.0)
-		draw_rect(Rect2(x, 0.0, fill_w, BAR_HEIGHT), s.data.color)
+			fill_h = maxf(fill_h, 1.0)
+		if fill_h > 0.0:
+			var col: Color = s.data.color
+			if r >= 1.0:
+				col = col.lightened(0.3)   # full = ready
+			draw_rect(Rect2(x, bottom - fill_h, BAR_W, fill_h), col)

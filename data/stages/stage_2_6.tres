@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="StageData" load_steps=8 format=3 uid="uid://c28l1txk17cu0"]
 
-[ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/backdrop-ch1.tres" id="1_s2je4"]
+[ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/chapter-2/backdrop-ch1.tres" id="1_s2je4"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="2_fmsdt"]
 [ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="3_ayp46"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="4_hax3d"]

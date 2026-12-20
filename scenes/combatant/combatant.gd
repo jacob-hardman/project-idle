@@ -5,7 +5,7 @@ extends Node2D
 #region Constants
 const QUEUE_GAP := 24.0          # how close a unit may stand behind the ally in front
 const HEALTH_BAR_Y := -25.0
-const ABILITY_BAR_Y := -30.0
+const ABILITY_BAR_Y := -25.0
 
 # Stat conversion tuning
 const ATTACK_PER_PRIMARY := 1.0
@@ -22,6 +22,7 @@ void fragment() {
 }
 """
 
+const SHIELD_STATUS := &"shield"
 const BURN_TICK := 0.5
 const STATUS_BAR_Y := -37.0   # above the ability bar
 #endregion
@@ -52,6 +53,9 @@ var effect_chance: float = 0.0
 var _timed_mods: Dictionary = {}   # source -> seconds remaining
 var move_mult: float = 1.0
 var cooldown_rate: float = 1.0
+
+var _shield: float = 0.0
+var _shield_time: float = 0.0
 
 # Copied straight from the data resource
 var attack_range: float
@@ -153,21 +157,37 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 	
 	var defense: float = maxf(0.0, stats.get_stat(StatBlock.Stat.DEFENSE))
 	var final_amount: float = maxf(MIN_DAMAGE, amount * DEFENSE_K / (DEFENSE_K + defense))
+	
+	# Shield soaks damage after defense
+	var shield_hit := false
+	if _shield > 0.0:
+		var absorbed: float = minf(_shield, final_amount)
+		_shield -= absorbed
+		final_amount -= absorbed
+		shield_hit = true
+		if _shield <= 0.0:
+			_clear_shield()
+	
 	health = maxf(0.0, health - final_amount)
 	
 	if health_bar != null:
 		health_bar.set_ratio(health / max_health)
 	
-	if is_dot:
+	if shield_hit and final_amount <= 0.0:
+		_flash(0.08, Color("7ad7ff"))
+	elif is_dot:
 		_flash(0.08, Color("ff8a3d"))
 	else:
 		_flash()
+	
 	_on_damaged(source)
 	
 	if health <= 0.0:
 		_pending_hit = false
 		_burns.clear()
 		_status_colors.clear()
+		_shield = 0.0
+		_shield_time = 0.0
 		_refresh_status_visuals()
 		if status_bar != null:
 			status_bar.hide()
@@ -426,6 +446,35 @@ func heal(amount: float) -> void:
 	_flash(0.2, Color("7dff9a"))
 
 
+func frontmost_ally() -> Combatant:
+	var best: Combatant = null
+	var best_x: float = -INF
+	for n in get_tree().get_nodes_in_group(ally_group):
+		var c := n as Combatant
+		if c == null or c.is_dead:
+			continue
+		var x: float = c.global_position.x * facing
+		if x > best_x:
+			best_x = x
+			best = c
+	return best
+
+
+func add_shield(amount: float, duration: float, status_color: Color) -> void:
+	if is_dead:
+		return
+	_shield = amount
+	_shield_time = duration
+	_set_status(SHIELD_STATUS, status_color)
+	_flash(0.2, status_color)
+
+
+func _clear_shield() -> void:
+	_shield = 0.0
+	_shield_time = 0.0
+	_clear_status(SHIELD_STATUS)
+
+
 # A stat buff that lasts for a number of attacks. Recasting refreshes it instead of stacking.
 func add_attack_buff(id: StringName, stat: StatBlock.Stat, flat: float, percent: float, attacks: int) -> void:
 	var source := StringName("buff_%s" % id)
@@ -480,7 +529,8 @@ func _tick_ability_cooldowns(delta: float) -> void:
 		
 		# Only cast when full AND someone is actually in range
 		if s.charge >= s.needed() and _can_cast_on_target(s):
-			_swing_target = target
+			if target != null:
+				_swing_target = target
 			s.charge = 0.0
 			s.data.cast(self, s.params)
 			changed = true
@@ -490,9 +540,11 @@ func _tick_ability_cooldowns(delta: float) -> void:
 
 
 func _can_cast_on_target(s: AbilityState) -> bool:
-	if target == null or not target_in_range:
+	if not s.data.can_cast(self, s.params):
 		return false
-	# Also make sure the ability's own targeting finds something (e.g. on-screen enemies)
+	if s.data.requires_enemy_in_range():
+		if target == null or not target_in_range:
+			return false
 	return not resolve_targets(int(s.params["targets"])).is_empty()
 
 
@@ -619,8 +671,14 @@ func _physics_process(delta: float) -> void:
 		return
 	
 	_tick_ability_cooldowns(delta)
+	
 	if not _timed_mods.is_empty():
 		_tick_timed_mods(delta)
+	
+	if _shield > 0.0:
+		_shield_time -= delta
+		if _shield_time <= 0.0:
+			_clear_shield()
 	
 	if _burns.is_empty():
 		return

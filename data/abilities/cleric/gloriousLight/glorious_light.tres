@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GloriousLight" load_steps=3 format=3 uid="uid://c8lt6nu5hnwpp"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_fn3vm"]
+[ext_resource type="Script" uid="uid://b021xblx5n5su" path="res://data/abilities/cleric/gloriousLight/glorious_light.gd" id="2_kfor1"]
+
+[resource]
+script = ExtResource("2_kfor1")
+id = &"glorious_light"
+display_name = "Glorious Light"
+description = ""
+color = Color(1, 0.886275, 0.478431, 1)
+max_level = 5
+augments = Array[ExtResource("1_fn3vm")]([])
+attacks_to_charge = 8
+slot = 1
+unlock_level = 5
+rank_levels = Array[int]([7, 10, 13, 16, 19])
+charge_mode = 1
+cooldown = 8.0
+show_bar = true
+metadata/_custom_type_script = "uid://b021xblx5n5su"

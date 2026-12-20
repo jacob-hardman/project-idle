@@ -1,6 +1,18 @@
-[gd_scene load_steps=3 format=3 uid="uid://dsc0s5b8f2h4p"]
+[gd_scene load_steps=4 format=3 uid="uid://dsc0s5b8f2h4p"]
 
 [ext_resource type="Script" uid="uid://7643b3s7ec4j" path="res://scenes/hud/hud.gd" id="1_fdg6f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fdg6f"]
+bg_color = Color(0.0941176, 0.0705882, 0.0784314, 0.647059)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.686275, 0.690196, 0.701961, 1)
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fdg6f"]
 
@@ -299,29 +311,30 @@ offset_bottom = 19.0
 theme_override_font_sizes/font_size = 8
 text = "-"
 
-[node name="StageBar" type="VBoxContainer" parent="."]
+[node name="PanelContainer" type="PanelContainer" parent="."]
+offset_left = 5.0
+offset_top = 146.0
+offset_right = 111.0
+offset_bottom = 180.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_fdg6f")
+
+[node name="StageBar" type="VBoxContainer" parent="PanelContainer"]
 unique_name_in_owner = true
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -143.0
-offset_right = 90.0
-offset_bottom = -115.0
-grow_vertical = 0
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
 mouse_filter = 2
 
-[node name="StageLabel" type="Label" parent="StageBar"]
+[node name="StageLabel" type="Label" parent="PanelContainer/StageBar"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="StageRow" type="HBoxContainer" parent="StageBar"]
+[node name="StageRow" type="HBoxContainer" parent="PanelContainer/StageBar"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 3
 
-[node name="StageProgress" type="ProgressBar" parent="StageBar/StageRow"]
+[node name="StageProgress" type="ProgressBar" parent="PanelContainer/StageBar/StageRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
@@ -331,12 +344,12 @@ mouse_filter = 2
 theme_type_variation = &"StageBar"
 show_percentage = false
 
-[node name="FarmButton" type="Button" parent="StageBar/StageRow"]
+[node name="FarmButton" type="Button" parent="PanelContainer/StageBar/StageRow"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "FARM"
 
-[node name="PushButton" type="Button" parent="StageBar/StageRow"]
+[node name="PushButton" type="Button" parent="PanelContainer/StageBar/StageRow"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "PUSH"
@@ -346,9 +359,9 @@ unique_name_in_owner = true
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 110.0
+offset_left = 125.0
 offset_top = -123.0
-offset_right = 210.0
+offset_right = 225.0
 offset_bottom = -123.0
 grow_vertical = 0
 mouse_filter = 2
@@ -371,6 +384,7 @@ layout_mode = 2
 
 [node name="StarterPicker" type="PanelContainer" parent="."]
 unique_name_in_owner = true
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

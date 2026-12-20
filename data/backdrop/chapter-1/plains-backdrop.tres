@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BackdropData" load_steps=7 format=3 uid="uid://cobpm8ovip8q4"]
+
+[ext_resource type="Script" uid="uid://d0tot71a4ibvx" path="res://data/backdrop/backdrop_layer_data.gd" id="1_8irtl"]
+[ext_resource type="PackedScene" uid="uid://c6wrgjk0xsxm6" path="res://data/backdrop/chapter-1/ground-ch1.tscn" id="1_jgp3o"]
+[ext_resource type="Resource" uid="uid://c8gyy2bw4xnxm" path="res://data/backdrop/chapter-1/plains-sky.tres" id="2_34fn0"]
+[ext_resource type="Script" uid="uid://d11h2jt606s8s" path="res://data/backdrop/backdrop_data.gd" id="2_hofyq"]
+[ext_resource type="Resource" uid="uid://bcfmd012bk7wf" path="res://data/backdrop/chapter-1/plains-sun.tres" id="3_oc21f"]
+[ext_resource type="Resource" uid="uid://cej2kq1t0fb6m" path="res://data/backdrop/chapter-1/plains-clouds.tres" id="4_jgp3o"]
+
+[resource]
+script = ExtResource("2_hofyq")
+layers = Array[ExtResource("1_8irtl")]([ExtResource("2_34fn0"), ExtResource("3_oc21f"), ExtResource("4_jgp3o")])
+ground_chunk = ExtResource("1_jgp3o")
+metadata/_custom_type_script = "uid://d11h2jt606s8s"

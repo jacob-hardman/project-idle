@@ -1,4 +1,4 @@
-class_name MendingMace
+class_name HealingHammer
 extends AbilityData
 
 
@@ -65,3 +65,14 @@ func on_attack_landed(_caster: Combatant, state: AbilityState) -> void:
 	state.charge += 1.0
 	if state.charge >= state.needed():
 		state.charge = 0.0
+
+
+func describe(params: Dictionary) -> String:
+	return "Strikes for %d%% damage and heals the most wounded ally for %d%% of the damage dealt. Every %d hits is a Judgment: %d%% damage and %dx healing." \
+			% [
+				roundi(params["damage_mult"] * 100.0),
+				roundi(params["heal_ratio"] * 100.0),
+				int(params["attacks_to_charge"]),
+				roundi(params["damage_mult"] * params["judgment_mult"] * 100.0),
+				roundi(params["judgment_heal_mult"]),
+			]

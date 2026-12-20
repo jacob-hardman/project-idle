@@ -8,7 +8,6 @@ const PANEL_H := 144
 const FULL_H := 288
 const BAG_MAX_COLUMNS := 5
 const SLOT_SIZE := Vector2(24, 24)
-const CHEST_BTN_SIZE := Vector2(20, 20)
 const TOAST_TIME := 2.5
 const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG", "BTS"]
 const GEAR_SLOT_SIZE := Vector2(16, 16)   # wide enough for 3 letters in Silkscreen 8
@@ -23,10 +22,15 @@ const RARITY_COLORS := [
 const BG_DARK := Color("1a1c2c")
 const BG_BUTTON := Color("333c57")
 const BG_HOVER := Color("41496b")
+
 const CURRENCIES := [
-	[&"bits", "BITS:", false],
-	[&"keys", "KEYS:", false],
+	# id, icon path, tooltip name, hide_if_zero
+	[&"bits", "res://assets/art/ui/bits.png", "BITS", false],
+	[&"keys", "res://assets/art/ui/dungeon-key.png", "DUNGEON KEYS", false],
 ]
+const CHEST_BTN_SIZE := Vector2(34, 20)
+const CURRENCY_TEXT_COLOR := Color("f4f4f4")      # theme text; try f5c66b for gold-tinted counts
+const CURRENCY_OUTLINE_COLOR := Color("1a1c2c")   # darkest palette color
 
 @export var world: Node2D
 
@@ -103,7 +107,8 @@ var _total: int = 0
 var _bar_tween: Tween
 var _cd_timer: Timer
 var roster_pick: HeroData = null
-var _currency_labels: Dictionary = {}   # id -> Label
+
+var _currency_slots: Dictionary = {}   # id -> Control
 var _chest_buttons: Dictionary = {}   # chest id -> Button
 var _toast_timer: Timer
 var _starter_selected: HeroData = null
@@ -482,16 +487,14 @@ func _update_columns() -> void:
 
 func _build_currency_bar() -> void:
 	_clear(currency_bar)
-	_currency_labels.clear()
+	_currency_slots.clear()
 	_chest_buttons.clear()
 	for c in CURRENCIES:
-		var l := Label.new()
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		currency_bar.add_child(l)
-		_currency_labels[c[0]] = l
+		var slot := _make_currency_slot(c[0], c[1], c[2])
+		currency_bar.add_child(slot)
+		_currency_slots[c[0]] = slot
 	
-	# Chest buttons are built once and always shown (dimmed at 0),
-	# so the bar never changes width when a count hits zero
+	# (chest loop unchanged)
 	for cd in GameState.all_chests_sorted():
 		var b := _make_chest_button(cd)
 		currency_bar.add_child(b)
@@ -501,24 +504,50 @@ func _build_currency_bar() -> void:
 	_update_chests()
 
 
+func _make_currency_slot(id: StringName, icon_path: String, title: String) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = CHEST_BTN_SIZE   # or your wider size
+	b.icon = load(icon_path)
+	_setup_icon_button(b)
+	_add_count_label(b)
+	
+	b.mouse_entered.connect(func():
+		_show_detail(b, "%s\n%d" % [title, int(_currency_amount(id))]))
+	b.mouse_exited.connect(_hide_detail)
+	return b
+
+
 func _make_chest_button(cd: ChestData) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = CHEST_BTN_SIZE
-	b.focus_mode = Control.FOCUS_NONE
 	b.icon = cd.icon
-	b.expand_icon = true
+	_setup_icon_button(b)
 	b.pressed.connect(_on_chest_pressed.bind(cd.id))
 	_hook_hover(b, "%s\nCLICK TO OPEN" % cd.display_name.to_upper())
-	
-	# Count sits on the bottom-right of the sprite, e.g. x19
+	_add_count_label(b)
+	return b
+
+
+func _setup_icon_button(b: Button) -> void:
+	b.focus_mode = Control.FOCUS_NONE
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+
+
+func _add_count_label(b: Button) -> void:
 	var count := Label.new()
 	count.name = "Count"
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	count.add_theme_color_override("font_color", CURRENCY_TEXT_COLOR)
+	count.add_theme_color_override("font_outline_color", CURRENCY_OUTLINE_COLOR)
+	count.add_theme_constant_override("outline_size", 2)
 	b.add_child(count)
 	count.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	count.grow_horizontal = Control.GROW_DIRECTION_BEGIN   # text grows leftward
 	count.grow_vertical = Control.GROW_DIRECTION_BEGIN     # and upward
-	return b
+	count.offset_right = -2
+	count.offset_bottom = -1
 
 
 func _update_chests() -> void:
@@ -567,15 +596,20 @@ func _format_amount(v: float) -> String:
 	return str(int(v))
 
 
+func _currency_amount(id: StringName) -> float:
+	return GameState.currency if id == &"bits" else float(GameState.get_wallet(id))
+
+
 func _update_currency_bar() -> void:
 	for c in CURRENCIES:
 		var id: StringName = c[0]
-		var amount: float = GameState.currency if id == &"bits" else float(GameState.get_wallet(id))
-		var l: Label = _currency_labels[id]
-		l.visible = not (c[2] and amount <= 0.0)
-		var text := "%s%s" % [c[1], _format_amount(amount)]
-		if l.text != text:      # gold changes every frame, so only write on change
-			l.text = text
+		var amount: float = _currency_amount(id)
+		var slot: Button = _currency_slots[id]
+		slot.visible = not (c[3] and amount <= 0.0)
+		var count := slot.get_node("Count") as Label
+		var text := _format_amount(amount)
+		if count.text != text:      # gold changes every frame, only write on change
+			count.text = text
 
 
 func set_mode(m: Mode) -> void:

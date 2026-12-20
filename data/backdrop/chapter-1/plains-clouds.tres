@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BackdropLayerData" load_steps=3 format=3 uid="uid://cej2kq1t0fb6m"]
+
+[ext_resource type="Script" uid="uid://d0tot71a4ibvx" path="res://data/backdrop/backdrop_layer_data.gd" id="1_4ef5v"]
+[ext_resource type="Texture2D" uid="uid://b7uwr1n0lxaub" path="res://assets/art/tilemaps/plains/plains-clouds.png" id="2_kqtak"]
+
+[resource]
+script = ExtResource("1_4ef5v")
+texture = ExtResource("2_kqtak")
+factor = 0.2
+drift = 10.0
+y = 144.0
+metadata/_custom_type_script = "uid://d0tot71a4ibvx"

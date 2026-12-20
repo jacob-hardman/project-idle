@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="StageData" load_steps=8 format=3 uid="uid://cumgknto0lylj"]
 
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_1m2el"]
-[ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/backdrop-ch1.tres" id="1_1wdkm"]
+[ext_resource type="Resource" uid="uid://cobpm8ovip8q4" path="res://data/backdrop/chapter-1/plains-backdrop.tres" id="1_p1xbm"]
 [ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="2_1wdkm"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="3_wb6tu"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_wb6tu"]
@@ -31,7 +31,7 @@ first_spawn_delay = 1.0
 stat_mult_health = 2.8
 stat_mult_attack = 1.6
 stat_mult_defense = 1.6
-backdrop = ExtResource("1_1wdkm")
+backdrop = ExtResource("1_p1xbm")
 gold_mult = 2.2
 clear_bonus_gold = 0.0
 gear_drop_mult = 1.0

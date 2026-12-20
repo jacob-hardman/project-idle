@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DivineProtection" load_steps=3 format=3 uid="uid://bx6hfcc7css8w"]
+
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_blwrf"]
+[ext_resource type="Script" uid="uid://cg2e2borns1sl" path="res://data/abilities/cleric/divineProtection/divine_protection.gd" id="2_x5oar"]
+
+[resource]
+script = ExtResource("2_x5oar")
+id = &"divine_protection"
+display_name = "Divine Protection"
+description = ""
+color = Color(0.70652, 0.590185, 0.25529, 1)
+max_level = 10
+augments = Array[ExtResource("1_blwrf")]([])
+attacks_to_charge = 8
+slot = 0
+unlock_level = 3
+rank_levels = Array[int]([5, 8, 13, 16, 19])
+charge_mode = 1
+cooldown = 20.0
+show_bar = true
+metadata/_custom_type_script = "uid://cg2e2borns1sl"

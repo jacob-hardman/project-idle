@@ -1,16 +1,16 @@
 [gd_resource type="Resource" script_class="MendingMace" load_steps=3 format=3 uid="uid://d0vnekqqvhgj6"]
 
-[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_8f1ut"]
-[ext_resource type="Script" uid="uid://u7halygwh6ev" path="res://data/abilities/cleric/mendingMace/mending_mace.gd" id="2_n02us"]
+[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_y81ak"]
+[ext_resource type="Script" uid="uid://u7halygwh6ev" path="res://data/abilities/cleric/healingHammer/healing_hammer.gd" id="2_hnaoh"]
 
 [resource]
-script = ExtResource("2_n02us")
-id = &"mending_mace"
-display_name = "Mending Mace"
+script = ExtResource("2_hnaoh")
+id = &"healing_hammer"
+display_name = "Healing Hammer"
 description = ""
 color = Color(0.364706, 0.623529, 0.870588, 1)
 max_level = 10
-augments = Array[ExtResource("1_8f1ut")]([])
+augments = Array[ExtResource("1_y81ak")]([])
 attacks_to_charge = 5
 slot = 2
 unlock_level = 1

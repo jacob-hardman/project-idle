@@ -12,11 +12,11 @@ signal stage_progress(killed: int, total: int)
 
 @onready var backdrop_root: Node2D = $Backdrop
 @onready var heroes: Node2D = $Heroes
-@onready var chunks: Array[Node2D] = [$Tile1, $Tile2]
 @onready var enemies: Node2D = $Enemies
 @onready var hero_anchor: Marker2D = $HeroAnchor
 @onready var enemy_anchor: Marker2D = $EnemyAnchor
 
+var chunks: Array[Node2D] = []
 var _scroll_offset: float = 0.0
 var stage_data: StageData
 var _spawned: int = 0
@@ -54,9 +54,8 @@ func _process(delta: float) -> void:
 	
 	var dx: float = scroll_speed * delta
 	_scroll_offset = fposmod(_scroll_offset + dx, chunk_width)
-	var x: float = -floorf(_scroll_offset)
-	chunks[0].position.x = x
-	chunks[1].position.x = x + chunk_width
+	
+	_place_chunks() 
 	
 	for layer in backdrop_root.get_children():
 		(layer as BackdropLayer).advance(dx)
@@ -67,7 +66,7 @@ func _process(delta: float) -> void:
 
 func _set_backdrop(bd: BackdropData) -> void:
 	if bd == null or bd == _current_backdrop:
-		return   # same chapter set -> no rebuild, offsets keep running
+		return 
 	_current_backdrop = bd
 	for c in backdrop_root.get_children():
 		backdrop_root.remove_child(c)
@@ -78,6 +77,33 @@ func _set_backdrop(bd: BackdropData) -> void:
 		var layer := BackdropLayer.new()
 		backdrop_root.add_child(layer)
 		layer.setup(ld, chunk_width)
+	
+	_set_ground(bd.ground_chunk)
+
+
+func _set_ground(scene: PackedScene) -> void:
+	if scene == null:
+		return
+	for c in chunks:
+		remove_child(c)
+		c.queue_free()
+	chunks.clear()
+	
+	var base: int = backdrop_root.get_index() + 1   # directly above the backdrop
+	for i in 2:
+		var chunk := scene.instantiate() as Node2D
+		add_child(chunk)
+		move_child(chunk, base + i)   # draw order: backdrop < ground < heroes/enemies
+		chunks.append(chunk)
+	_place_chunks()
+
+
+func _place_chunks() -> void:
+	if chunks.size() < 2:
+		return
+	var x: float = -floorf(_scroll_offset)
+	chunks[0].position.x = x
+	chunks[1].position.x = x + chunk_width
 
 
 func _update_combat_state() -> void:

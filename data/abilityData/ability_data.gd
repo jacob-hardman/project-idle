@@ -14,6 +14,7 @@ const PARAM_LABELS := {
 	"burn_percent": "BURN", "str_bonus": "STR", 
 	"aspd_bonus": "ATK SPD", "heal_ratio": "LEECH", 
 	"party_heal": "PARTY HEAL", "revive_hp": "REVIVE HP",
+	"shield_percent": "SHIELD",
 }
 const SECONDS_KEYS := ["duration", "effect_duration", "cooldown"]
 
