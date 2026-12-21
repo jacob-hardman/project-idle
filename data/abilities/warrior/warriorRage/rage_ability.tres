@@ -8,10 +8,10 @@
 [resource]
 script = ExtResource("2_ooott")
 damage_mult = 1.0
-str_damage_scale = 0.01
+str_damage_scale = 0.05
 rage_per_hit = 10.0
-rage_per_taken = 8.0
-heal_percent = 0.08
+rage_per_taken = 10.0
+heal_percent = 0.1
 heal_str_scale = 0.01
 crit_bonus = 0.1
 crit_dmg_bonus = 0.25
@@ -26,7 +26,7 @@ reinvig_def_str_scale = 0.5
 id = &"rage"
 display_name = "Rage"
 description = ""
-color = Color(0.364706, 0.623529, 0.870588, 1)
+color = Color(0.805308, 0.510286, 0.506805, 1)
 max_level = 5
 augments = Array[ExtResource("1_ooott")]([ExtResource("2_ypquv"), ExtResource("3_6qohk")])
 attacks_to_charge = 100

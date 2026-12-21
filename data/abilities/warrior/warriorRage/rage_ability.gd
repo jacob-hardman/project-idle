@@ -2,10 +2,10 @@ class_name RageAbility
 extends AbilityData
 
 @export var damage_mult: float = 1.0
-@export var str_damage_scale: float = 0.01     # +1% basic damage per Strength
+@export var str_damage_scale: float = 0.05     # +1% basic damage per Strength
 @export var rage_per_hit: float = 10.0
-@export var rage_per_taken: float = 8.0
-@export var heal_percent: float = 0.08         # of max HP
+@export var rage_per_taken: float = 10.0
+@export var heal_percent: float = 0.10
 @export var heal_str_scale: float = 0.01       # +1% healing per Strength
 @export var crit_bonus: float = 0.10
 @export var crit_dmg_bonus: float = 0.25
