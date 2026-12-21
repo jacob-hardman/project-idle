@@ -6,7 +6,7 @@ const VIEW_W := 320
 const ACTION_H := 144
 const PANEL_H := 144
 const FULL_H := 288
-const BAG_MAX_COLUMNS := 5
+const BAG_MAX_COLUMNS := 6
 const SLOT_SIZE := Vector2(24, 24)
 const TOAST_TIME := 2.5
 const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG", "BTS"]
@@ -40,10 +40,17 @@ const CURRENCY_OUTLINE_COLOR := Color("1a1c2c")   # darkest palette color
 @onready var starter_preview_area: Control = %StarterPreviewArea
 @onready var starter_preview_sprite: AnimatedSprite2D = %HeroPreviewSprite
 @onready var starter_hero_name: Label = %StarterHeroName
+@onready var starter_role_label: Label = %StarterRoleLabel
+@onready var starter_description: Label = %StarterDescription
+@onready var starter_formation_row: HBoxContainer = %FormationRow2
+@onready var formation_position_label: Label = %FormationPositionLabel
 @onready var confirm_starter_button: Button = %ConfirmStarterButton
 
 @onready var panel: Control = %Panel
+
 @onready var toggle_button: Button = %ToggleButton
+@onready var close_button: Button = %CloseButton
+
 @onready var hero_tabs: HBoxContainer = %HeroTabs
 @onready var portrait: TextureRect = %Portrait
 @onready var name_label: Label = %NameLabel
@@ -112,6 +119,7 @@ var _currency_slots: Dictionary = {}   # id -> Control
 var _chest_buttons: Dictionary = {}   # chest id -> Button
 var _toast_timer: Timer
 var _starter_selected: HeroData = null
+var _quit_dialog: Control
 
 
 func _ready() -> void:
@@ -120,7 +128,11 @@ func _ready() -> void:
 	GameState.roster_changed.connect(func(): if mode == Mode.PARTY: _refresh_party_view())
 	GameState.currency_changed.connect(func(_a): if mode == Mode.PARTY: _update_roster_action())
 	GameState.wallet_changed.connect(_update_chests)
+	
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
+	
+	close_button.pressed.connect(_open_quit_dialog)
+	_build_quit_dialog()
 	
 	starter_preview_area.resized.connect(_center_starter_sprite)
 	confirm_starter_button.focus_mode = Control.FOCUS_NONE
@@ -182,11 +194,22 @@ func _ready() -> void:
 
 func _build_starter_picker() -> void:
 	_clear(starter_row)
+	_clear(starter_formation_row)
 	
 	_starter_selected = null
+	
+	starter_hero_name.text = "SELECT A HERO"
+	starter_role_label.text = ""
+	starter_description.text = ""
+	
+	starter_preview_sprite.stop()
 	starter_preview_sprite.sprite_frames = null
 	starter_preview_sprite.hide()
+	
+	formation_position_label.text = ""
 	confirm_starter_button.disabled = true
+	
+	var group := ButtonGroup.new()
 	
 	for hd in GameState.all_heroes_sorted():
 		if hd.unlock != HeroData.Unlock.STARTER:
@@ -195,6 +218,8 @@ func _build_starter_picker() -> void:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(44, 44)
 		b.focus_mode = Control.FOCUS_NONE
+		b.toggle_mode = true
+		b.button_group = group
 		b.icon = _portrait_for(hd)
 		b.expand_icon = true
 		
@@ -202,28 +227,105 @@ func _build_starter_picker() -> void:
 		
 		_hook_hover(b, "%s\n%s" % [hd.display_name, hd.bio])
 		starter_row.add_child(b)
+	
+	_build_starter_formation()
+
+
+func _build_starter_formation() -> void:
+	_clear(starter_formation_row)
+	
+	var positions := [
+		"FRONT",
+		"MID-FRONT",
+		"MID-BACK",
+		"BACK"
+	]
+	
+	for position in range(4, 0, -1):
+		var slot := PanelContainer.new()
+		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot.custom_minimum_size = Vector2(0, 25)
+		
+		var content := VBoxContainer.new()
+		content.add_theme_constant_override("separation", 0)
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		slot.add_child(content)
+		
+		var number := Label.new()
+		number.text = str(position)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(number)
+		
+		var position_label := Label.new()
+		position_label.text = positions[position - 1]
+		position_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		position_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(position_label)
+		
+		slot.add_theme_stylebox_override(
+			"panel",
+			_box(BG_DARK, Color("41496b"), 2)
+		)
+		
+		starter_formation_row.add_child(slot)
 
 
 func _preview_starter(hd: HeroData) -> void:
 	_starter_selected = hd
 	
-	# Show the selected hero's name.
-	starter_hero_name.text = hd.bio
+	starter_hero_name.text = hd.display_name.to_upper()
+	starter_role_label.text = hd.role_name.to_upper()
+	starter_description.text = hd.bio
 	
-	# Load the hero's idle animation.
 	if hd.sprite_frames != null \
 			and hd.sprite_frames.has_animation(&"idle"):
 		
 		starter_preview_sprite.sprite_frames = hd.sprite_frames
 		starter_preview_sprite.animation = &"idle"
 		starter_preview_sprite.frame = 0
-		starter_preview_sprite.play(&"idle")
 		starter_preview_sprite.show()
+		starter_preview_sprite.play(&"idle")
 	else:
 		starter_preview_sprite.stop()
 		starter_preview_sprite.hide()
 	
+	_center_starter_sprite()
+	_update_starter_formation(hd)
+	
+	formation_position_label.text = "SUGGESTED POSITION: %d — %s" % [
+		hd.suggested_party_position,
+		_starter_position_name(hd.suggested_party_position)
+	]
+	
 	confirm_starter_button.disabled = false
+
+
+func _starter_position_name(position: int) -> String:
+	var names := [
+		"FRONT",
+		"MID-FRONT",
+		"MID-BACK",
+		"BACK"
+	]
+	
+	return names[clampi(position - 1, 0, 3)]
+
+
+func _update_starter_formation(hd: HeroData) -> void:
+	for i in range(starter_formation_row.get_child_count()):
+		var slot := starter_formation_row.get_child(i) as PanelContainer
+		
+		var position := 4 - i
+		var selected := position == hd.suggested_party_position
+		
+		var bg := BG_BUTTON if selected else BG_DARK
+		var border := Color("e5bc70") if selected else Color("41496b")
+		
+		slot.add_theme_stylebox_override(
+			"panel",
+			_box(bg, border, 2)
+		)
 
 
 func _confirm_starter() -> void:
@@ -254,16 +356,6 @@ func set_panel_open(open: bool) -> void:
 	win.size = Vector2i(VIEW_W * _px, new_h * _px)
 	win.position.y += (old_h - new_h) * _px   # keep the bottom edge in place
 	world.position.y = new_h - FULL_H
-
-
-# Debug: F1 adds a random item to the bag. Remove once drops exist.
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"test_inventory") and not event.is_echo():
-		var slot := GearItem.Slot.values().pick_random() as GearItem.Slot
-		var rarity: GearItem.Rarity = [GearItem.Rarity.COMMON, GearItem.Rarity.UNCOMMON].pick_random()
-		var weapon_stat: StatBlock.Stat = [StatBlock.Stat.STRENGTH,
-			StatBlock.Stat.INTELLIGENCE, StatBlock.Stat.AGILITY].pick_random()
-		GameState.add_to_inventory(GearItem.roll(slot, rarity, 1, weapon_stat))
 
 
 func _refresh_world_view() -> void:
@@ -966,6 +1058,79 @@ func _style_skill_panels() -> void:
 
 func _update_toggle_icon() -> void:
 	toggle_button.text = "-" if _open else "+"
+
+
+# --- Quit confirmation ---------------------------------------------------
+
+func _build_quit_dialog() -> void:
+	# Full-rect overlay. PROCESS_MODE_ALWAYS lets its buttons work while paused,
+	# and children inherit it.
+	_quit_dialog = Control.new()
+	_quit_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	_quit_dialog.mouse_filter = Control.MOUSE_FILTER_STOP   # blocks clicks behind it
+	_quit_dialog.hide()
+	add_child(_quit_dialog)   # added last, so it draws above everything
+	_quit_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	
+	var dim := ColorRect.new()
+	dim.color = Color(BG_DARK, 0.7)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quit_dialog.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quit_dialog.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	
+	var box := PanelContainer.new()
+	center.add_child(box)
+	
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	box.add_child(vb)
+	
+	var title := Label.new()
+	title.text = "QUIT GAME?"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(title)
+	
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 4)
+	vb.add_child(row)
+	
+	var yes := Button.new()
+	yes.text = "YES"
+	yes.custom_minimum_size = Vector2(40, 16)
+	yes.focus_mode = Control.FOCUS_NONE
+	yes.pressed.connect(_confirm_quit)
+	row.add_child(yes)
+	
+	var no := Button.new()
+	no.text = "NO"
+	no.custom_minimum_size = Vector2(40, 16)
+	no.focus_mode = Control.FOCUS_NONE
+	no.pressed.connect(_cancel_quit)
+	row.add_child(no)
+
+
+func _open_quit_dialog() -> void:
+	_hide_detail()
+	get_tree().paused = true
+	_quit_dialog.show()
+
+
+func _cancel_quit() -> void:
+	_quit_dialog.hide()
+	get_tree().paused = false
+
+
+func _confirm_quit() -> void:
+	# get_tree().quit() does NOT send NOTIFICATION_WM_CLOSE_REQUEST,
+	# so save explicitly. close_slot() calls save_game() then sets active_slot = 0.
+	SaveManager.close_slot()
+	get_tree().quit()
 
 
 func _show_detail(anchor: Control, text: String) -> void:

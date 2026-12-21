@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://dsc0s5b8f2h4p"]
+[gd_scene load_steps=6 format=3 uid="uid://dsc0s5b8f2h4p"]
 
 [ext_resource type="Script" uid="uid://7643b3s7ec4j" path="res://scenes/hud/hud.gd" id="1_fdg6f"]
 
@@ -14,7 +14,17 @@ expand_margin_top = 1.0
 expand_margin_right = 1.0
 expand_margin_bottom = 1.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xvj7f"]
+bg_color = Color(0.0941176, 0.0705882, 0.0784314, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.686275, 0.690196, 0.701961, 1)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_fdg6f"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fdg6f"]
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_fdg6f")
@@ -304,12 +314,22 @@ columns = 5
 
 [node name="ToggleButton" type="Button" parent="."]
 unique_name_in_owner = true
+offset_left = 284.0
+offset_top = 3.0
+offset_right = 300.0
+offset_bottom = 19.0
+theme_override_font_sizes/font_size = 8
+text = "-"
+
+[node name="CloseButton" type="Button" parent="."]
+unique_name_in_owner = true
 offset_left = 301.0
 offset_top = 3.0
 offset_right = 317.0
 offset_bottom = 19.0
+focus_mode = 0
 theme_override_font_sizes/font_size = 8
-text = "-"
+text = "X"
 
 [node name="PanelContainer" type="PanelContainer" parent="."]
 offset_left = 5.0
@@ -385,16 +405,18 @@ layout_mode = 2
 [node name="StarterPicker" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 visible = false
+custom_minimum_size = Vector2(320, 0)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xvj7f")
 
 [node name="MarginContainer" type="MarginContainer" parent="StarterPicker"]
 layout_mode = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 2
+theme_override_constants/margin_top = 1
 theme_override_constants/margin_right = 8
 
 [node name="VBoxContainer" type="VBoxContainer" parent="StarterPicker/MarginContainer"]
@@ -415,20 +437,83 @@ alignment = 1
 
 [node name="StarterPreviewArea" type="Control" parent="StarterPicker/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 120)
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 
 [node name="HeroPreviewSprite" type="AnimatedSprite2D" parent="StarterPicker/MarginContainer/VBoxContainer/StarterPreviewArea"]
 unique_name_in_owner = true
 sprite_frames = SubResource("SpriteFrames_fdg6f")
 
-[node name="StarterHeroName" type="Label" parent="StarterPicker/MarginContainer/VBoxContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="StarterPicker/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_fdg6f")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="StarterPicker/MarginContainer/VBoxContainer/PanelContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="StarterPicker/MarginContainer/VBoxContainer/PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="StarterHeroName" type="Label" parent="StarterPicker/MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="ConfirmStarterButton" type="Button" parent="StarterPicker/MarginContainer/VBoxContainer"]
+[node name="StarterRoleLabel" type="Label" parent="StarterPicker/MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StarterDescription" type="Label" parent="StarterPicker/MarginContainer/VBoxContainer/PanelContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="FormationPanel" type="PanelContainer" parent="StarterPicker/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+
+[node name="FormationContent" type="VBoxContainer" parent="StarterPicker/MarginContainer/VBoxContainer/FormationPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FormationTitle" type="Label" parent="StarterPicker/MarginContainer/VBoxContainer/FormationPanel/FormationContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FormationRow2" type="HBoxContainer" parent="StarterPicker/MarginContainer/VBoxContainer/FormationPanel/FormationContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Slot1" type="PanelContainer" parent="StarterPicker/MarginContainer/VBoxContainer/FormationPanel/FormationContent/FormationRow2"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Slot2" type="PanelContainer" parent="StarterPicker/MarginContainer/VBoxContainer/FormationPanel/FormationContent/FormationRow2"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Slot3" type="PanelContainer" parent="StarterPicker/MarginContainer/VBoxContainer/FormationPanel/FormationContent/FormationRow2"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Slot4" type="PanelContainer" parent="StarterPicker/MarginContainer/VBoxContainer/FormationPanel/FormationContent/FormationRow2"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FormationPositionLabel" type="Label" parent="StarterPicker/MarginContainer/VBoxContainer/FormationPanel/FormationContent"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="StarterPicker/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_top = 2
+
+[node name="ConfirmStarterButton" type="Button" parent="StarterPicker/MarginContainer/VBoxContainer/MarginContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2

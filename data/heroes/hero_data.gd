@@ -31,3 +31,7 @@ enum Unlock { STARTER, GOLD, DLC, REWARD }
 @export var health_per_level: float = 1.0
 @export var defense_per_level: float = 0.1
 @export var primary_per_level: float = 1.0   # applied to this hero's primary stat
+
+@export_group("Starter Profile")
+@export var role_name: String = ""
+@export_range(1, 4) var suggested_party_position: int = 1

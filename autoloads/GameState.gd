@@ -23,7 +23,7 @@ const XP_GROWTH := 1.35
 const MAX_PARTY_SIZE := 4
 const STAGES_PER_CHAPTER := 10
 const REMOVE_COOLDOWN := 5.0
-const INVENTORY_CAPACITY := 50
+const INVENTORY_CAPACITY := 60
 
 var roster: Array[HeroData] = [] # every hero the player owns
 var party: Array[HeroData] = [] # selected heroes, index 0 = front
