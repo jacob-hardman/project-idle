@@ -151,6 +151,7 @@ func _spawn_party() -> void:
 		hero.z_index = count - i
 		hero.died.connect(_on_hero_died)
 		heroes.add_child(hero)
+		SpawnEffect.play(hero)
 
 
 func _sync_party() -> void:
@@ -174,10 +175,13 @@ func _sync_party() -> void:
 		var hd: HeroData = wanted[i]
 		var slot_pos: Vector2 = hero_anchor.position + Vector2(-i * slot_spacing, 0.0)
 		var hero: Hero = existing.get(hd.id)
-		if hero == null:
+		var is_new: bool = hero == null                 # NEW
+		if is_new:
 			hero = _make_hero(hd, slot_pos)   # new heroes appear in their slot
 		hero.slot_x = slot_pos.x              # existing heroes walk to the new slot
 		hero.z_index = count - i
+		if is_new:                                      # NEW
+			SpawnEffect.play(hero)                      # NEW, after z_index is set
 	
 	
 	if heroes.get_child_count() == 0:
@@ -400,3 +404,4 @@ func _revive_fallen_heroes(fraction: float) -> void:
 		var h := n as Hero
 		if h != null and h.is_dead:
 			h.revive_at(fraction)
+			SpawnEffect.play(h)

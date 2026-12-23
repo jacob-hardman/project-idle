@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=21 format=3 uid="uid://c4r7x6c5najy4"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=22 format=3 uid="uid://c4r7x6c5najy4"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_n7vcb"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_1gmxv"]
@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://d0vnekqqvhgj6" path="res://data/abilities/cleric/healingHammer/healing_hammer.tres" id="4_grsaw"]
 [ext_resource type="Texture2D" uid="uid://bh2lrph4udr8b" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack2.png" id="4_pbpnm"]
 [ext_resource type="Texture2D" uid="uid://cnik1ysy1qme7" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack3.png" id="5_51j0r"]
+[ext_resource type="Texture2D" uid="uid://dw470wq2rods5" path="res://assets/art/sprites/heros/cleric/cleric-pfp.png" id="5_grsaw"]
 [ext_resource type="Texture2D" uid="uid://birt0on0gys55" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack4.png" id="6_1vfrw"]
 [ext_resource type="Texture2D" uid="uid://dj1i6yeckoyfa" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack5.png" id="7_grsaw"]
 [ext_resource type="Texture2D" uid="uid://8l4d0nphtr40" path="res://assets/art/sprites/heros/cleric/attack/cleric-attack6.png" id="8_7xbko"]
@@ -96,6 +97,7 @@ script = ExtResource("2_1gmxv")
 id = &"cleric"
 display_name = "Cleric"
 sprite_frames = SubResource("SpriteFrames_8y0cu")
+portrait = ExtResource("5_grsaw")
 primary_stat = 7
 abilities = Array[ExtResource("1_n7vcb")]([ExtResource("2_51j0r"), ExtResource("3_1vfrw")])
 attack_range = 50.0

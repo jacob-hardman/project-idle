@@ -11,6 +11,9 @@ extends Resource
 @export var gold_base: float = 20.0
 @export_range(0.0, 1.0) var key_chance: float = 0.05
 
+@export_group("Visuals")
+@export var glow_color: Color = Color("ffe9a8")
+
 # [first stage index, [common, uncommon]]
 const RARITY_TABLE := [
 	[1, [100, 0]], [4, [90, 10]], [8, [80, 20]],

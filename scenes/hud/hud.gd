@@ -120,6 +120,7 @@ var _chest_buttons: Dictionary = {}   # chest id -> Button
 var _toast_timer: Timer
 var _starter_selected: HeroData = null
 var _quit_dialog: Control
+var _compare_popup: GearComparePopup
 
 
 func _ready() -> void:
@@ -130,6 +131,10 @@ func _ready() -> void:
 	GameState.wallet_changed.connect(_update_chests)
 	
 	toggle_button.pressed.connect(func(): set_panel_open(not _open))
+	
+	# Created before the quit dialog so the dialog still draws on top.
+	_compare_popup = GearComparePopup.new()
+	add_child(_compare_popup)
 	
 	close_button.pressed.connect(_open_quit_dialog)
 	_build_quit_dialog()
@@ -531,7 +536,9 @@ func _make_gear_button(p: HeroProgress, slot: GearItem.Slot) -> Button:
 	if p.equipment.has(slot):
 		var item: GearItem = p.equipment[slot]
 		b.self_modulate = RARITY_COLORS[item.rarity]
-		_hook_hover(b, item.describe())
+		b.mouse_entered.connect(_show_item_card.bind(
+			b, item, "EQUIPPED", GearComparePopup.COL_DIM))
+		b.mouse_exited.connect(_hide_detail)
 		b.pressed.connect(GameState.unequip_slot.bind(selected_id, slot))
 	else:
 		b.self_modulate = Color(1, 1, 1, 0.4)
@@ -549,7 +556,7 @@ func _refresh_inventory() -> void:
 		b.text = SLOT_SHORT[item.slot]
 		b.self_modulate = RARITY_COLORS[item.rarity]
 		b.disabled = not GameState.can_equip(selected_id, item)
-		_hook_hover(b, item.describe())
+		_hook_compare(b, item)
 		b.pressed.connect(GameState.equip_item.bind(selected_id, item))
 		inventory_grid.add_child(b)
 	
@@ -562,6 +569,37 @@ func _refresh_inventory() -> void:
 		e.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_style_slot(e, BG_BUTTON.lightened(0.1), true)
 		inventory_grid.add_child(e)
+
+
+# Compare against the equipped piece in the same slot, or fall back to the
+# single card when that slot is empty.
+func _hook_compare(b: Button, item: GearItem) -> void:
+	b.mouse_entered.connect(_show_compare.bind(b, item))
+	b.mouse_exited.connect(_hide_detail)
+
+
+func _show_compare(anchor: Button, item: GearItem) -> void:
+	var p: HeroProgress = null
+	if selected_id != &"":
+		p = GameState.get_progress(selected_id)
+	if p == null or not p.equipment.has(item.slot):
+		if GameState.can_equip(selected_id, item):
+			_show_item_card(anchor, item, "NEW", GearComparePopup.COL_BETTER)
+		else:
+			_show_item_card(anchor, item, "CAN'T EQUIP", GearComparePopup.COL_SAME)
+		return
+	
+	_toast_timer.stop()   # a running chest toast must not close the comparison
+	detail_popup.hide()
+	_compare_popup.show_compare(anchor, item, p.equipment[item.slot],
+		RARITY_COLORS, GameState.can_equip(selected_id, item))
+
+
+func _show_item_card(anchor: Control, item: GearItem, title: String,
+		color: Color) -> void:
+	_toast_timer.stop()   # a running chest toast must not close the card
+	detail_popup.hide()
+	_compare_popup.show_item(anchor, item, RARITY_COLORS, title, color)
 
 
 func _show_bags() -> void:
@@ -658,7 +696,55 @@ func _on_chest_pressed(id: StringName) -> void:
 	var result: Dictionary = GameState.open_chest(id)
 	if result.is_empty():
 		return
+	if not result.has("error"):
+		_play_chest_effect(id, result)
 	_show_toast(_chest_buttons[id], _chest_result_text(id, result))
+
+
+func _play_chest_effect(id: StringName, result: Dictionary) -> void:
+	var btn: Button = _chest_buttons.get(id)
+	if btn == null:
+		return
+	
+	_pop_chest_button(btn)
+	
+	var cd: ChestData = GameState.chest_db.get(id)
+	var glow: Color = cd.glow_color if cd != null else Color("ffe9a8")
+	
+	# Orbs fly into the HUD element they belong to.
+	var targets := {}
+	var bits_slot: Control = _currency_slots.get(&"bits")
+	var keys_slot: Control = _currency_slots.get(&"keys")
+	if bits_slot != null:
+		targets["gold"] = _center_of(bits_slot)
+	if keys_slot != null:
+		targets["key"] = _center_of(keys_slot)
+	if _open:   # the bag button is hidden when the panel is collapsed
+		targets["gear"] = _center_of(bags_button)
+	
+	var fx := ChestOpenEffect.play(self, _center_of(btn), result, glow, targets)
+	
+	# Draw under the toast so orbs never cover the result text.
+	if detail_popup.get_parent() == self:
+		move_child(fx, detail_popup.get_index())
+
+
+func _center_of(c: Control) -> Vector2:
+	return c.global_position + c.size * 0.5
+
+
+func _pop_chest_button(btn: Button) -> void:
+	if btn.has_meta(&"pop_tween"):
+		var old = btn.get_meta(&"pop_tween")
+		if old is Tween and old.is_valid():
+			old.kill()
+	
+	btn.pivot_offset = btn.size * 0.5
+	btn.scale = Vector2.ONE
+	var tw := create_tween()
+	tw.tween_property(btn, "scale", Vector2(1.3, 1.3), 0.06)
+	tw.tween_property(btn, "scale", Vector2.ONE, 0.1)
+	btn.set_meta(&"pop_tween", tw)
 
 
 func _chest_result_text(id: StringName, result: Dictionary) -> String:
@@ -1134,6 +1220,7 @@ func _confirm_quit() -> void:
 
 
 func _show_detail(anchor: Control, text: String) -> void:
+	_compare_popup.hide()
 	detail_label.text = text
 	detail_popup.reset_size()
 	detail_popup.show()
@@ -1153,6 +1240,8 @@ func _show_detail(anchor: Control, text: String) -> void:
 
 func _hide_detail() -> void:
 	detail_popup.hide()
+	if _compare_popup != null:
+		_compare_popup.hide()
 
 
 func _hook_hover(b: Button, text: String) -> void:

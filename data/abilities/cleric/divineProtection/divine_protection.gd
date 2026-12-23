@@ -1,6 +1,8 @@
 class_name DivineProtection
 extends AbilityData
 
+@export var buff_color: Color = Color("b48cff")
+
 const SHIELD_COLOR := Color("7ad7ff")
 
 
@@ -36,7 +38,7 @@ func cast(caster: Combatant, params: Dictionary) -> void:
 	if front == null:
 		return
 	var amount: float = _stat(caster, StatBlock.Stat.INTELLIGENCE) * params["shield_percent"]
-	front.add_shield(amount, params["duration"], SHIELD_COLOR)
+	front.add_shield(amount, params["duration"], "cdbeaf")
 
 
 func describe(params: Dictionary) -> String:
