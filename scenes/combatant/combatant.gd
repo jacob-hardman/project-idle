@@ -82,6 +82,8 @@ var target_in_range: bool = false
 var _cooldown: float = 0.0
 var _pending_hit: bool = false
 var _swing_target: Combatant = null
+var _cast_state: AbilityState = null   # non-null while a skill/ult animation plays
+var _cast_released: bool = false
 var abilities: Array[AbilityState] = []
 var _attack_buffs: Dictionary = {}   # source name -> attacks remaining
 
@@ -192,6 +194,7 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 	
 	if health <= 0.0:
 		_pending_hit = false
+		_cast_state = null
 		clear_focus() 
 		_burns.clear()
 		_status_colors.clear()
@@ -376,8 +379,84 @@ func is_on_screen() -> bool:
 #endregion
 
 
+#region Casting
+func is_casting() -> bool:
+	return _cast_state != null
+
+
+# Overridden by Hero
+func _cast_release_frame(_anim: StringName) -> int:
+	return 0
+
+
+# Starts the first ready ability. Returns true if one was used.
+func _try_cast_ready() -> bool:
+	if is_dead or is_casting() or _pending_hit:
+		return false
+	for s in abilities:
+		if not s.unlocked or s.data.charge_mode == AbilityData.ChargeMode.HOOKS:
+			continue
+		if s.charge < s.needed():
+			continue
+		if target != null:
+			_swing_target = target
+		if not _can_cast_on_target(s):
+			continue
+		_start_cast(s)
+		return true
+	return false
+
+
+func _start_cast(state: AbilityState) -> void:
+	_cast_state = state
+	_cast_released = false
+	state.charge = 0.0
+	if ability_bar != null:
+		ability_bar.refresh()
+	
+	var anim: StringName = &"ult" if state.data.slot == AbilityData.Slot.ULT else &"skill"
+	if not sprite.sprite_frames.has_animation(anim):
+		_release_cast()      # no art yet: cast instantly
+		_cast_state = null
+		return
+	
+	sprite.play(anim)
+	_check_cast_frame()      # covers a release frame of 0
+
+
+func _check_cast_frame() -> void:
+	var last: int = sprite.sprite_frames.get_frame_count(sprite.animation) - 1
+	if sprite.frame >= mini(_cast_release_frame(sprite.animation), last):
+		_release_cast()
+
+
+func _release_cast() -> void:
+	if _cast_released or _cast_state == null:
+		return
+	_cast_released = true
+	
+	# The target may have died during the wind-up
+	if not is_instance_valid(_swing_target) or _swing_target.is_dead:
+		_swing_target = _find_target()
+	
+	if resolve_targets(int(_cast_state.params["targets"])).is_empty():
+		_cast_state.charge = _cast_state.needed()   # refund
+		return
+	
+	_cast_state.data.cast(self, _cast_state.params)
+
+
+func _end_cast() -> void:
+	_release_cast()          # safety net
+	_cast_state = null
+	sprite.play(&"idle")
+#endregion
+
+
 #region Attacking
 func _try_attack() -> void:
+	if _try_cast_ready():    # a ready ability takes the place of this swing
+		return
 	_cooldown = attack_cooldown
 	_swing_target = target
 	_pending_hit = true
@@ -385,13 +464,17 @@ func _try_attack() -> void:
 
 
 func _on_sprite_frame_changed() -> void:
-	if _pending_hit and sprite.animation == &"attack" and sprite.frame >= hit_frame:
+	if is_casting():
+		_check_cast_frame()
+	elif _pending_hit and sprite.animation == &"attack" and sprite.frame >= hit_frame:
 		_resolve_hit()
 
 
 func _on_sprite_animation_finished() -> void:
-	if sprite.animation == &"attack":
-		_resolve_hit()   # safety net in case the hit frame was skipped
+	if is_casting():
+		_end_cast()
+	elif sprite.animation == &"attack":
+		_resolve_hit()   # safety net in case the hit frame was skippeded
 
 
 func _resolve_hit() -> void:
@@ -617,13 +700,7 @@ func _charge_abilities() -> void:
 	for s in abilities:
 		if not s.unlocked or s.data.charge_mode != AbilityData.ChargeMode.ATTACKS:
 			continue
-		
 		s.charge = minf(s.charge + 1.0, s.needed())
-		if s.charge >= s.needed():
-			if resolve_targets(int(s.params["targets"])).is_empty():
-				continue   # stay full until there's a target
-			s.charge = 0.0
-			s.data.cast(self, s.params)
 	
 	if ability_bar != null:
 		ability_bar.refresh()
@@ -637,22 +714,16 @@ func _tick_ability_cooldowns(delta: float) -> void:
 	for s in abilities:
 		if not s.unlocked or s.data.charge_mode != AbilityData.ChargeMode.TIME:
 			continue
-		
-		# Always charge, whether walking or fighting
 		if s.charge < s.needed():
 			s.charge = minf(s.charge + delta * cooldown_rate, s.needed())
-			changed = true
-		
-		# Only cast when full AND someone is actually in range
-		if s.charge >= s.needed() and _can_cast_on_target(s):
-			if target != null:
-				_swing_target = target
-			s.charge = 0.0
-			s.data.cast(self, s.params)
 			changed = true
 	
 	if changed and ability_bar != null:
 		ability_bar.refresh()
+	
+	# Don't cut off a swing that's still playing
+	if not (sprite.animation == &"attack" and sprite.is_playing()):
+		_try_cast_ready()
 
 
 func _can_cast_on_target(s: AbilityState) -> bool:

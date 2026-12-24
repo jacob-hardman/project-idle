@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("2_bwuxg")
+beam_offset = Vector2(20, -32)
 id = &"elemental_convergence"
 display_name = "Elemental Convergence"
 description = ""

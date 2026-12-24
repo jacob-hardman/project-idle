@@ -27,8 +27,9 @@ func _ready() -> void:
 	enemy_group = &"enemies"
 	
 	sprite.sprite_frames = data.sprite_frames
-	if sprite.sprite_frames.has_animation(&"attack"):
-		sprite.sprite_frames.set_animation_loop(&"attack", false)
+	for anim: StringName in [&"attack", &"skill", &"ult"]:
+		if sprite.sprite_frames.has_animation(anim):
+			sprite.sprite_frames.set_animation_loop(anim, false)
 	
 	_setup_combat_signals()
 	_setup_health_bar(Color("4cd964"))
@@ -74,6 +75,9 @@ func _process(delta: float) -> void:
 	target = _find_target()
 	target_in_range = target != null and _distance_to(target) <= attack_range
 	
+	if is_casting():    # ADD: no walking or attacking mid-cast
+		return
+	
 	if GameState.in_combat:
 		if target != null:
 			_fight(delta)
@@ -82,6 +86,10 @@ func _process(delta: float) -> void:
 	else:
 		position.x = move_toward(position.x, slot_x, RETURN_SPEED * delta)
 		_play(&"run")
+
+
+func _cast_release_frame(anim: StringName) -> int:
+	return data.ult_hit_frame if anim == &"ult" else data.skill_hit_frame
 
 
 func _die() -> void:

@@ -122,6 +122,11 @@ var _starter_selected: HeroData = null
 var _quit_dialog: Control
 var _compare_popup: GearComparePopup
 
+var _view_chapter: int = 1    # chapter shown in the World tab
+var _seen_chapter: int = 0    # last GameState.chapter the tab synced to
+var _prev_chapter_button: Button
+var _next_chapter_button: Button
+
 
 func _ready() -> void:
 	roster_action.focus_mode = Control.FOCUS_NONE
@@ -155,6 +160,8 @@ func _ready() -> void:
 	move_front_button.pressed.connect(func(): GameState.move_in_party(_selected_hero_data(), -1))
 	move_back_button.pressed.connect(func(): GameState.move_in_party(_selected_hero_data(), 1))
 	remove_button.pressed.connect(func(): GameState.remove_from_party(_selected_hero_data()))
+	
+	_build_chapter_selector() 
 	
 	set_mode(Mode.STATS)
 	
@@ -363,19 +370,61 @@ func set_panel_open(open: bool) -> void:
 	world.position.y = new_h - FULL_H
 
 
+# Puts < > around the existing WorldTitle label.
+func _build_chapter_selector() -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	row.add_theme_constant_override("separation", 6)
+	
+	var parent := world_title.get_parent()
+	var index := world_title.get_index()
+	parent.add_child(row)
+	parent.move_child(row, index)
+	
+	_prev_chapter_button = _make_chapter_button("<", -1)
+	_next_chapter_button = _make_chapter_button(">", 1)
+	row.add_child(_prev_chapter_button)
+	world_title.reparent(row, false)
+	row.add_child(_next_chapter_button)
+
+
+func _make_chapter_button(text: String, dir: int) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(16, 16)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(_change_chapter.bind(dir))
+	return b
+
+
+func _change_chapter(dir: int) -> void:
+	_view_chapter = clampi(_view_chapter + dir, 1, GameState.best_chapter)
+	_refresh_world_view()
+
+
 func _refresh_world_view() -> void:
+	# Jump to the current chapter only when it changes, so clearing a farm
+	# stage doesn't yank you away from the chapter you're browsing.
+	if GameState.chapter != _seen_chapter:
+		_seen_chapter = GameState.chapter
+		_view_chapter = GameState.chapter
+	
 	_clear(stage_grid)
-	world_title.text = "CHAPTER %d" % GameState.chapter
+	world_title.text = "CHAPTER %d" % _view_chapter
+	_prev_chapter_button.disabled = _view_chapter <= 1
+	_next_chapter_button.disabled = _view_chapter >= GameState.best_chapter
+	
+	var shown: int = _view_chapter
 	var frontier: int = GameState.stage_index(GameState.best_chapter, GameState.best_stage)
 	for s in range(1, GameState.STAGES_PER_CHAPTER + 1):
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(26, 20)
 		b.focus_mode = Control.FOCUS_NONE
 		b.text = "B" if s == 10 else ("M" if s == 5 else str(s))
-		b.disabled = GameState.stage_index(GameState.chapter, s) > frontier
-		if s == GameState.stage:
+		b.disabled = GameState.stage_index(shown, s) > frontier
+		if shown == GameState.chapter and s == GameState.stage:
 			_style_slot(b, RARITY_COLORS[4])   # gold frame on the current stage
-		b.pressed.connect(func(): GameState.travel_to(GameState.chapter, s))
+		b.pressed.connect(func(): GameState.travel_to(shown, s))
 		stage_grid.add_child(b)
 
 
@@ -802,7 +851,9 @@ func set_mode(m: Mode) -> void:
 	match m:
 		Mode.SKILLS: _refresh_skills()
 		Mode.PARTY: _refresh_party_view()
-		Mode.WORLD: _refresh_world_view()
+		Mode.WORLD: 
+			_seen_chapter = 0 
+			_refresh_world_view()
 
 
 func _selected_hero_data() -> HeroData:

@@ -33,6 +33,10 @@ var _current_group_index: int = 0
 var _group_spawned: int = 0
 var _stage_enemy_total: int = 0
 
+var _last_stage_index: int = 0
+var _stage_banner: StageStartEffect
+var _transitioning: bool = false   # NEW: chapter change in progress
+
 
 func _ready() -> void:
 	GameState.party_changed.connect(_sync_party)
@@ -41,7 +45,7 @@ func _ready() -> void:
 	start_stage(GameState.get_stage_data())
 	
 	GameState.stage_travel.connect(func():
-		if not _wiping:
+		if not _wiping and not _transitioning:
 			start_stage(GameState.get_stage_data()))
 
 
@@ -183,6 +187,7 @@ func _sync_party() -> void:
 		if is_new:                                      # NEW
 			SpawnEffect.play(hero)                      # NEW, after z_index is set
 	
+	_announce_stage()
 	
 	if heroes.get_child_count() == 0:
 		return
@@ -216,19 +221,69 @@ func start_stage(data: StageData) -> void:
 		_stage_enemy_total = data.enemy_count
 		
 	stage_progress.emit(0, _stage_enemy_total)
+	
+	_announce_stage()
+
+
+func _announce_stage() -> void:
+	if GameState.party.is_empty():
+		return   # new game: wait until a starter is picked
+	
+	var index: int = GameState.stage_index(GameState.chapter, GameState.stage)
+	if _transitioning:   # NEW: the chapter effect is the announcement
+		_last_stage_index = index
+		return
+	if index == _last_stage_index:
+		return
+	
+	var advanced: bool = index > _last_stage_index
+	var farming_on_launch: bool = _last_stage_index == 0 and not GameState.auto_advance
+	_last_stage_index = index
+	
+	if is_instance_valid(_stage_banner):
+		_stage_banner.queue_free()   # don't leave an old stage number up
+	
+	if advanced and not farming_on_launch:
+		_stage_banner = StageStartEffect.play(self, GameState.chapter, GameState.stage)
 
 
 func _on_stage_cleared() -> void:
 	if stage_data.clear_bonus_gold > 0.0:
 		GameState.award_gold(stage_data.clear_bonus_gold)
 	
+	var old_chapter: int = GameState.chapter
+	# Set before complete_stage(), so nothing announces the new stage early
+	_transitioning = true
 	GameState.complete_stage()
 	_revive_fallen_heroes(REVIVE_HEALTH_FRACTION)
-	await get_tree().create_timer(1.5).timeout
+	
+	if GameState.chapter > old_chapter:
+		await _play_chapter_transition()
+	else:
+		_transitioning = false
+		await get_tree().create_timer(1.5, false).timeout
+		start_stage(GameState.get_stage_data())
+
+
+func _play_chapter_transition() -> void:
+	await get_tree().create_timer(0.8, false).timeout
+	
+	var fx := ChapterTransitionEffect.play(self, GameState.chapter)
+	await fx.covered
 	start_stage(GameState.get_stage_data())
+	var started: int = GameState.stage_index(GameState.chapter, GameState.stage)
+	await fx.finished
+	_transitioning = false
+	
+	# NEW: the player picked another stage during the transition
+	if GameState.stage_index(GameState.chapter, GameState.stage) != started:
+		start_stage(GameState.get_stage_data())
 
 
 func _update_spawner(delta: float) -> void:
+	if _transitioning:   # NEW
+		return
+	
 	if GameState.party.is_empty():
 		return   # no enemies until the player has a hero
 	
@@ -391,7 +446,12 @@ func _on_party_wiped() -> void:
 	GameState.in_combat = false
 	GameState.is_scrolling = false   # freeze the ground while the party is down
 	
-	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(_stage_banner):   # NEW: don't stack the two banners
+		_stage_banner.queue_free()
+	WipeEffect.play(self)                  # NEW
+	
+	# CHANGED: the effect sets the delay, and `false` makes the timer pause with the game
+	await get_tree().create_timer(WipeEffect.DURATION, false).timeout
 	
 	_spawn_party()
 	GameState.fall_back()

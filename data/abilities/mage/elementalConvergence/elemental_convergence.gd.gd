@@ -3,6 +3,8 @@ extends AbilityData
 
 const INT_SCALE := 0.015
 
+@export var beam_offset: Vector2 = Vector2(20.0, -32.0)   # staff tip, relative to the mage
+
 
 func base_params() -> Dictionary:
 	var p := super.base_params()
@@ -37,30 +39,30 @@ func apply_level(p: Dictionary, rank: int) -> void:
 
 
 func cast(caster: Combatant, p: Dictionary) -> void:
-	var targets: Array = caster.resolve_targets(int(p["targets"]))
+	# Snapshot damage now, so a buff expiring mid-effect doesn't change it
 	var i: float = caster.stats.get_stat(StatBlock.Stat.INTELLIGENCE)
 	var base_dmg: float = caster.attack_damage * p["damage_mult"] * (1.0 + i * p["int_scale"])
 	
-	# Build one params copy per element, with its own stack count. Done once, outside the loop.
-	var per_element: Array = []   # [[element, params], ...]
+	# One params copy per element, each with its own stack count
+	var per_element: Array = []
 	for el in [PrismaticBoltAbility.Element.LIGHTNING, PrismaticBoltAbility.Element.EARTH,
 			PrismaticBoltAbility.Element.FIRE, PrismaticBoltAbility.Element.ICE]:
 		var ep: Dictionary = p.duplicate()
 		ep["stacks_applied"] = _stacks_for(el, p)
 		per_element.append([el, ep])
 	
-	for t in targets:
-		var e := t as Combatant
-		if e == null or e.is_dead:
-			continue   # may have died earlier in this loop
-		
-		# Debuffs first so Earth's defense cut applies to this hit
-		for entry in per_element:
-			PrismaticBoltAbility.apply_element(caster, e, entry[0], entry[1])
-		
-		var crit: bool = caster.roll_crit(e)
-		var dmg: float = base_dmg * (caster.crit_damage if crit else 1.0)
-		e.take_damage(dmg, caster, crit)
+	ConvergenceEffect.play(caster, beam_offset, _hit_enemy.bind(caster, per_element, base_dmg))
+
+
+# Called by the effect as each strike lands
+func _hit_enemy(e: Combatant, caster: Combatant, per_element: Array, base_dmg: float) -> void:
+	# Debuffs first so Earth's defense cut applies to this hit
+	for entry in per_element:
+		PrismaticBoltAbility.apply_element(caster, e, entry[0], entry[1])
+	
+	var crit: bool = caster.roll_crit(e)
+	var dmg: float = base_dmg * (caster.crit_damage if crit else 1.0)
+	e.take_damage(dmg, caster, crit)
 
 
 func _stacks_for(el: int, p: Dictionary) -> float:

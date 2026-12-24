@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=9 format=3 uid="uid://dl3drg0x3lyap"]
+[gd_resource type="Resource" script_class="StageData" load_steps=7 format=3 uid="uid://dl3drg0x3lyap"]
 
 [ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/chapter-2/backdrop-ch1.tres" id="1_2es40"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="2_jgcgn"]
@@ -10,26 +10,14 @@
 script = ExtResource("5_mp25s")
 enemy_data = ExtResource("3_kprhv")
 wait_for_clear = true
-count = 3
-
-[sub_resource type="Resource" id="Resource_5xia3"]
-script = ExtResource("5_mp25s")
-enemy_data = ExtResource("3_kprhv")
-wait_for_clear = true
-count = 3
-
-[sub_resource type="Resource" id="Resource_wxcti"]
-script = ExtResource("5_mp25s")
-enemy_data = ExtResource("3_kprhv")
-wait_for_clear = true
-count = 4
+count = 10
 
 [resource]
 script = ExtResource("4_gmbhs")
 chapter = 2
 stage = 2
 enemy_pool = Array[ExtResource("2_jgcgn")]([])
-spawn_groups = Array[ExtResource("5_mp25s")]([SubResource("Resource_w8yi7"), SubResource("Resource_5xia3"), SubResource("Resource_wxcti")])
+spawn_groups = Array[ExtResource("5_mp25s")]([SubResource("Resource_w8yi7")])
 enemy_count = 10
 spawn_interval = Vector2(1, 3)
 max_alive = 6

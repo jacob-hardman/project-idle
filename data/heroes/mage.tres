@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=23 format=3 uid="uid://c0ua3t7iona3i"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=35 format=3 uid="uid://c0ua3t7iona3i"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_kkco4"]
 [ext_resource type="Resource" uid="uid://tlu8ob6udedx" path="res://data/abilities/mage/enchantArmament/enchant_armament.tres" id="2_d0ct0"]
@@ -21,6 +21,18 @@
 [ext_resource type="Texture2D" uid="uid://dl5tejaxrh7d2" path="res://assets/art/sprites/heros/mage/attack/mage-attack6.png" id="8_d0ct0"]
 [ext_resource type="Texture2D" uid="uid://cvsdualkl7iud" path="res://assets/art/sprites/heros/mage/run/mage-run5.png" id="9_gar6n"]
 [ext_resource type="Texture2D" uid="uid://bgr38n8gq3pe2" path="res://assets/art/sprites/heros/mage/run/mage-run6.png" id="10_h2stu"]
+[ext_resource type="Texture2D" uid="uid://cbk7381x06joo" path="res://assets/art/sprites/heros/mage/skill/mage-enchant-armament1.png" id="22_rhme6"]
+[ext_resource type="Texture2D" uid="uid://d1k405m78tagk" path="res://assets/art/sprites/heros/mage/skill/mage-enchant-armament2.png" id="23_m00re"]
+[ext_resource type="Texture2D" uid="uid://bh1elirtedjdv" path="res://assets/art/sprites/heros/mage/skill/mage-enchant-armament3.png" id="24_6x13s"]
+[ext_resource type="Texture2D" uid="uid://86okudmo510e" path="res://assets/art/sprites/heros/mage/skill/mage-enchant-armament4.png" id="25_f4sgv"]
+[ext_resource type="Texture2D" uid="uid://b5rpqxvqruxy1" path="res://assets/art/sprites/heros/mage/skill/mage-enchant-armament5.png" id="26_lqq8q"]
+[ext_resource type="Texture2D" uid="uid://bdakot8qibupu" path="res://assets/art/sprites/heros/mage/skill/mage-enchant-armament6.png" id="27_mwa8y"]
+[ext_resource type="Texture2D" uid="uid://8oloq83afh67" path="res://assets/art/sprites/heros/mage/ult/mage-ult1.png" id="28_70pfi"]
+[ext_resource type="Texture2D" uid="uid://qme0k8nbn6if" path="res://assets/art/sprites/heros/mage/ult/mage-ult2.png" id="29_2aonu"]
+[ext_resource type="Texture2D" uid="uid://vqfndroedpkj" path="res://assets/art/sprites/heros/mage/ult/mage-ult3.png" id="30_ll663"]
+[ext_resource type="Texture2D" uid="uid://dtlmps8qaowgm" path="res://assets/art/sprites/heros/mage/ult/mage-ult4.png" id="31_704w3"]
+[ext_resource type="Texture2D" uid="uid://b4r6hvp7egelr" path="res://assets/art/sprites/heros/mage/ult/mage-ult5.png" id="32_7iemh"]
+[ext_resource type="Texture2D" uid="uid://cad1xeou4jg0n" path="res://assets/art/sprites/heros/mage/ult/mage-ult6.png" id="33_u6e7x"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_04y1t"]
 animations = [{
@@ -91,6 +103,52 @@ animations = [{
 "loop": true,
 "name": &"run",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("22_rhme6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_m00re")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_6x13s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_f4sgv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_lqq8q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_mwa8y")
+}],
+"loop": true,
+"name": &"skill",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("28_70pfi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_2aonu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_ll663")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_704w3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_7iemh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_u6e7x")
+}],
+"loop": true,
+"name": &"ult",
+"speed": 10.0
 }]
 
 [resource]
@@ -108,6 +166,8 @@ stop_distance = 18.0
 move_speed = 60.0
 body_radius = 10.0
 hit_frame = 4
+skill_hit_frame = 3
+ult_hit_frame = 5
 leash = 80.0
 basic_attack = ExtResource("2_pwbj7")
 can_focus = false
