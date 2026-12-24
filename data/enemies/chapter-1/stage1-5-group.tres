@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemySpawnGroup" load_steps=3 format=3 uid="uid://c3h7l3ch2niip"]
 
-[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="1_m8eml"]
+[ext_resource type="Resource" uid="uid://chockhajxtbaq" path="res://data/enemies/chapter-1/blood-demon.tres" id="1_m8eml"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="1_pyi5q"]
 
 [resource]
