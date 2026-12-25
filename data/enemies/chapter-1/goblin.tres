@@ -1,61 +1,74 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3 uid="uid://cyt1v5b3yoix"]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3 uid="uid://cyt1v5b3yoix"]
 
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_4y8k2"]
-[ext_resource type="Texture2D" uid="uid://dofwl0vskvov3" path="res://assets/art/sprites/heros/knight/attack/knight-attack1.png" id="2_7ueuy"]
-[ext_resource type="Texture2D" uid="uid://bty1xhdpp5a8b" path="res://assets/art/sprites/heros/knight/attack/knight-attack2.png" id="3_5j5ks"]
-[ext_resource type="Texture2D" uid="uid://p70p53sccmmw" path="res://assets/art/sprites/heros/knight/attack/knight-attack3.png" id="4_xch8y"]
-[ext_resource type="Texture2D" uid="uid://bls1egmsxdyg5" path="res://assets/art/sprites/heros/knight/attack/knight-attack4.png" id="5_aimi8"]
-[ext_resource type="Texture2D" uid="uid://cdyf1g7fay864" path="res://assets/art/sprites/heros/knight/attack/knight-attack5.png" id="6_hwg13"]
-[ext_resource type="Texture2D" uid="uid://02plh3wxl7oi" path="res://assets/art/sprites/heros/knight/attack/knight-attack6.png" id="7_svl0p"]
-[ext_resource type="Texture2D" uid="uid://3ftohbn1xr5b" path="res://assets/art/sprites/heros/knight/knight-idle-pose.png" id="8_b3v1i"]
-[ext_resource type="Texture2D" uid="uid://bhhcja2vth8sm" path="res://assets/art/sprites/heros/knight/run/knight-run1.png" id="9_1lln7"]
-[ext_resource type="Texture2D" uid="uid://cf1smhi0r8ota" path="res://assets/art/sprites/heros/knight/run/knight-run2.png" id="10_djxj0"]
-[ext_resource type="Texture2D" uid="uid://dqctsvr3bwkqx" path="res://assets/art/sprites/heros/knight/run/knight-run3.png" id="11_n5gga"]
-[ext_resource type="Texture2D" uid="uid://bdvqknvi4ryo4" path="res://assets/art/sprites/heros/knight/run/knight-run4.png" id="12_u3kqy"]
-[ext_resource type="Texture2D" uid="uid://pp0r0n7t7bs0" path="res://assets/art/sprites/heros/knight/run/knight-run5.png" id="13_h0xvy"]
-[ext_resource type="Texture2D" uid="uid://dg6qbwev6fpu8" path="res://assets/art/sprites/heros/knight/run/knight-run6.png" id="14_4e30k"]
+[ext_resource type="Texture2D" uid="uid://djdvevj7ft8gu" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack1.png" id="2_658wj"]
+[ext_resource type="Texture2D" uid="uid://ceol2gi5l5sx7" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack2.png" id="3_5blsq"]
+[ext_resource type="Texture2D" uid="uid://urdm7g0ytn3r" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack3.png" id="4_mpoik"]
+[ext_resource type="Texture2D" uid="uid://d2oosdu0mifux" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack4.png" id="5_poa5q"]
+[ext_resource type="Texture2D" uid="uid://ug4ludjsgq8e" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack5.png" id="6_e6pax"]
+[ext_resource type="Texture2D" uid="uid://bb0rqrvhng0o7" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack6.png" id="7_20gja"]
+[ext_resource type="Texture2D" uid="uid://catn12t6mr3ui" path="res://assets/art/sprites/enemies/goblin/idle/goblin-idle1.png" id="8_52lgv"]
+[ext_resource type="Texture2D" uid="uid://b76erkw7ato7u" path="res://assets/art/sprites/enemies/goblin/idle/goblin-idle2.png" id="9_rp5x8"]
+[ext_resource type="Texture2D" uid="uid://dcq1uhf371mv6" path="res://assets/art/sprites/enemies/goblin/run/goblin-run1.png" id="10_15y2v"]
+[ext_resource type="Texture2D" uid="uid://csufa1v5flq4q" path="res://assets/art/sprites/enemies/goblin/run/goblin-run2.png" id="11_cwbdi"]
+[ext_resource type="Texture2D" uid="uid://cd4so3ks1vkvm" path="res://assets/art/sprites/enemies/goblin/run/goblin-run3.png" id="12_pg0gc"]
+[ext_resource type="Texture2D" uid="uid://bd5714nluwcby" path="res://assets/art/sprites/enemies/goblin/run/goblin-run4.png" id="13_op21t"]
+[ext_resource type="Texture2D" uid="uid://rvn5lvl4jcqq" path="res://assets/art/sprites/enemies/goblin/run/goblin-run5.png" id="14_4rrpe"]
+[ext_resource type="Texture2D" uid="uid://ce1p3cl7us25i" path="res://assets/art/sprites/enemies/goblin/run/goblin-run6.png" id="15_phkx0"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_3jhyh"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_7ueuy")
+"texture": ExtResource("2_658wj")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_5j5ks")
+"texture": ExtResource("3_5blsq")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_xch8y")
+"texture": ExtResource("4_mpoik")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_aimi8")
+"texture": ExtResource("5_poa5q")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_hwg13")
+"texture": ExtResource("6_e6pax")
 }, {
 "duration": 1.0,
-"texture": ExtResource("7_svl0p")
+"texture": ExtResource("7_20gja")
 }],
 "loop": true,
 "name": &"attack",
-"speed": 8.0
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_b3v1i")
+"texture": ExtResource("8_52lgv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_rp5x8")
 }],
 "loop": true,
 "name": &"death",
 "speed": 5.0
 }, {
-"frames": [],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_52lgv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_rp5x8")
+}],
 "loop": true,
 "name": &"default",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_b3v1i")
+"texture": ExtResource("8_52lgv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_rp5x8")
 }],
 "loop": true,
 "name": &"idle",
@@ -63,22 +76,22 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_1lln7")
+"texture": ExtResource("10_15y2v")
 }, {
 "duration": 1.0,
-"texture": ExtResource("10_djxj0")
+"texture": ExtResource("11_cwbdi")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_n5gga")
+"texture": ExtResource("12_pg0gc")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_u3kqy")
+"texture": ExtResource("13_op21t")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_h0xvy")
+"texture": ExtResource("14_4rrpe")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_4e30k")
+"texture": ExtResource("15_phkx0")
 }],
 "loop": true,
 "name": &"run",

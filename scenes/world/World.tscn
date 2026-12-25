@@ -22,7 +22,7 @@ enemy_pool = Array[ExtResource("4_i1jm3")]([ExtResource("5_252at")])
 position = Vector2(136, 241)
 
 [node name="EnemyAnchor" type="Marker2D" parent="."]
-position = Vector2(336, 234)
+position = Vector2(344, 240)
 
 [node name="Projectiles" type="Node2D" parent="." groups=["projectile_layer"]]
 z_index = 5
