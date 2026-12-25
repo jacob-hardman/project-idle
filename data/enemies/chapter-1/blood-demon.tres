@@ -1,0 +1,170 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=25 format=3 uid="uid://chockhajxtbaq"]
+
+[ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_rn3o8"]
+[ext_resource type="Texture2D" uid="uid://n6nfiked1y2s" path="res://assets/art/sprites/enemies/bloodDemon/attack/Blood Monster_A_Attack01.png" id="2_gik40"]
+[ext_resource type="Texture2D" uid="uid://b4chbf43kvht7" path="res://assets/art/sprites/enemies/bloodDemon/attack/Blood Monster_A_Attack02.png" id="3_cn6am"]
+[ext_resource type="Texture2D" uid="uid://c2jxbjgo04vru" path="res://assets/art/sprites/enemies/bloodDemon/attack/Blood Monster_A_Attack03.png" id="4_letwy"]
+[ext_resource type="Texture2D" uid="uid://be5ni2j8yo4hp" path="res://assets/art/sprites/enemies/bloodDemon/attack/Blood Monster_A_Attack04.png" id="5_abuc7"]
+[ext_resource type="Texture2D" uid="uid://u6plecfh4v2j" path="res://assets/art/sprites/enemies/bloodDemon/attack/Blood Monster_A_Attack05.png" id="6_0jdlu"]
+[ext_resource type="Texture2D" uid="uid://cl5g1ynv60i83" path="res://assets/art/sprites/enemies/bloodDemon/attack/Blood Monster_A_Attack06.png" id="7_ymy3u"]
+[ext_resource type="Texture2D" uid="uid://cqx4xod8d38e1" path="res://assets/art/sprites/enemies/bloodDemon/attack/Blood Monster_A_Attack07.png" id="8_ttyh8"]
+[ext_resource type="Texture2D" uid="uid://bdh00kfsusygk" path="res://assets/art/sprites/enemies/bloodDemon/attack/Blood Monster_A_Attack08.png" id="9_n5ld7"]
+[ext_resource type="Texture2D" uid="uid://ccreojbwhu5tx" path="res://assets/art/sprites/enemies/bloodDemon/idle/Blood Monster_A_Idle1.png" id="10_tif7g"]
+[ext_resource type="Texture2D" uid="uid://joxf4k8updcj" path="res://assets/art/sprites/enemies/bloodDemon/idle/Blood Monster_A_Idle2.png" id="11_brmy6"]
+[ext_resource type="Texture2D" uid="uid://bbppfpvjemfac" path="res://assets/art/sprites/enemies/bloodDemon/idle/Blood Monster_A_Idle3.png" id="12_a0ve3"]
+[ext_resource type="Texture2D" uid="uid://dv720qa3pbd10" path="res://assets/art/sprites/enemies/bloodDemon/idle/Blood Monster_A_Idle4.png" id="13_y0bx5"]
+[ext_resource type="Texture2D" uid="uid://dylft4fiu5ee5" path="res://assets/art/sprites/enemies/bloodDemon/idle/Blood Monster_A_Idle5.png" id="14_vvqdr"]
+[ext_resource type="Texture2D" uid="uid://ceg4huexcx2f6" path="res://assets/art/sprites/enemies/bloodDemon/idle/Blood Monster_A_Idle6.png" id="15_gd283"]
+[ext_resource type="Texture2D" uid="uid://d2miglr2txr1g" path="res://assets/art/sprites/enemies/bloodDemon/run/Blood Monster_A_Walk1.png" id="16_e30kf"]
+[ext_resource type="Texture2D" uid="uid://b2oxy7f2fgt32" path="res://assets/art/sprites/enemies/bloodDemon/run/Blood Monster_A_Walk2.png" id="17_ur7up"]
+[ext_resource type="Texture2D" uid="uid://bcpf7m1ulwrig" path="res://assets/art/sprites/enemies/bloodDemon/run/Blood Monster_A_Walk3.png" id="18_6e8of"]
+[ext_resource type="Texture2D" uid="uid://cqk81nryd6h7r" path="res://assets/art/sprites/enemies/bloodDemon/run/Blood Monster_A_Walk4.png" id="19_mlj81"]
+[ext_resource type="Texture2D" uid="uid://cbdboosq4txa3" path="res://assets/art/sprites/enemies/bloodDemon/run/Blood Monster_A_Walk5.png" id="20_p3m1a"]
+[ext_resource type="Texture2D" uid="uid://c3wt7kt0rpb36" path="res://assets/art/sprites/enemies/bloodDemon/run/Blood Monster_A_Walk6.png" id="21_4idiy"]
+[ext_resource type="Texture2D" uid="uid://brc5gbtjrosin" path="res://assets/art/sprites/enemies/bloodDemon/run/Blood Monster_A_Walk7.png" id="22_tnwo4"]
+[ext_resource type="Texture2D" uid="uid://cet3r3mmymx2w" path="res://assets/art/sprites/enemies/bloodDemon/run/Blood Monster_A_Walk8.png" id="23_822r7"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_3jhyh"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_gik40")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_cn6am")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_letwy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_abuc7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_0jdlu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_ymy3u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ttyh8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_n5ld7")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_tif7g")
+}],
+"loop": true,
+"name": &"death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_tif7g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_brmy6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_a0ve3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_y0bx5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_vvqdr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_gd283")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_tif7g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_brmy6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_a0ve3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_y0bx5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_vvqdr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_gd283")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_e30kf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_ur7up")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_6e8of")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_mlj81")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_p3m1a")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_4idiy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_tnwo4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_822r7")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+}]
+
+[resource]
+script = ExtResource("1_rn3o8")
+id = &"blood-demon"
+display_name = "Blood Demon"
+sprite_frames = SubResource("SpriteFrames_3jhyh")
+faces_right = true
+attack_range = 60.0
+attack_cooldown = 1.5
+move_speed = 30.0
+is_ranged = false
+stop_distance = 40.0
+body_radius = 16.0
+hit_frame = 3
+queue_gap = 10.0
+reward = 5.0
+xp_value = 5.0
+health = 10.0
+attack = 1.0
+defense = 1.0
+crit_chance = 0.05
+crit_damage = 1.5
+attack_speed = 1.0
+effect_chance = 0.1
+strength = 0.0
+intelligence = 0.0
+agility = 0.0
+projectile_speed = 260.0
+muzzle_offset = Vector2(10, -20)
+metadata/_custom_type_script = "uid://dviywmo1xcsc1"
