@@ -7,6 +7,7 @@ var equipment: Dictionary = {}   # GearItem.Slot -> GearItem
 var ability_levels: Dictionary = {}   # ability id -> level
 var augments: Dictionary = {}         # ability id -> Array of augment ids
 var xp: float = 0.0
+var nodes: Dictionary = {}   # ability id -> { rank:int -> {"id": StringName, "level": int} }
 
 
 func to_dict() -> Dictionary:
@@ -19,6 +20,7 @@ func to_dict() -> Dictionary:
 		"ability_levels": ability_levels,
 		"augments": augments,
 		"xp": xp,
+		"nodes": nodes,
 	}
 
 
@@ -44,6 +46,14 @@ static func from_dict(id: StringName, d: Dictionary) -> HeroProgress:
 		for a in ag[k]:
 			ids.append(StringName(a))
 		p.augments[StringName(k)] = ids
+	
+	var nd: Dictionary = d.get("nodes", {})
+	for ability_id in nd:
+		var ranks: Dictionary = {}
+		for r in nd[ability_id]:
+			var pick: Dictionary = nd[ability_id][r]
+			ranks[int(r)] = {"id": StringName(pick["id"]), "level": int(pick["level"])}
+		p.nodes[StringName(ability_id)] = ranks
 	
 	return p
 

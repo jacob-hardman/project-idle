@@ -184,7 +184,7 @@ func take_damage(amount: float, source: Combatant, _is_crit: bool = false, is_do
 		health_bar.set_ratio(health / max_health)
 	
 	if shield_hit and final_amount <= 0.0:
-		_flash(0.08, Color("7ad7ff"))
+		_flash(0.08, Color("cdbeaf"))
 	elif is_dot:
 		_flash(0.08, Color("ff8a3d"))
 	else:
@@ -657,6 +657,10 @@ func frontmost_ally() -> Combatant:
 			best_x = x
 			best = c
 	return best
+
+
+func has_shield() -> bool:
+	return _shield > 0.0
 
 
 func add_shield(amount: float, duration: float, status_color: Color) -> void:

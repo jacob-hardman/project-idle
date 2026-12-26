@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HeroData" load_steps=22 format=3 uid="uid://c4r7x6c5najy4"]
+[gd_resource type="Resource" script_class="HeroData" load_steps=35 format=3 uid="uid://c4r7x6c5najy4"]
 
 [ext_resource type="Script" uid="uid://dhqpfof3lfrtb" path="res://data/abilityData/ability_data.gd" id="1_n7vcb"]
 [ext_resource type="Script" uid="uid://cfhoxc6urm0k3" path="res://data/heroes/hero_data.gd" id="2_1gmxv"]
@@ -20,6 +20,19 @@
 [ext_resource type="Texture2D" uid="uid://2jiab64gm23o" path="res://assets/art/sprites/heros/cleric/run/cleric-run4.png" id="14_hipkh"]
 [ext_resource type="Texture2D" uid="uid://dj5i1bnnqyi3n" path="res://assets/art/sprites/heros/cleric/run/cleric-run5.png" id="15_u47qy"]
 [ext_resource type="Texture2D" uid="uid://cjfrlw8sqnski" path="res://assets/art/sprites/heros/cleric/run/cleric-run6.png" id="16_3cya2"]
+[ext_resource type="Texture2D" uid="uid://cuhii8wp6nr7x" path="res://assets/art/sprites/heros/cleric/skill/cleric-idle1.png" id="21_hipkh"]
+[ext_resource type="Texture2D" uid="uid://safs6snb1y0b" path="res://assets/art/sprites/heros/cleric/skill/cleric-skil1.png" id="22_u47qy"]
+[ext_resource type="Texture2D" uid="uid://b6eto53vn1t7h" path="res://assets/art/sprites/heros/cleric/skill/cleric-skil2.png" id="23_3cya2"]
+[ext_resource type="Texture2D" uid="uid://cbbtnjgaoving" path="res://assets/art/sprites/heros/cleric/skill/cleric-skil3.png" id="24_8y0cu"]
+[ext_resource type="Texture2D" uid="uid://dspwftx5twlh" path="res://assets/art/sprites/heros/cleric/skill/cleric-skil4.png" id="25_lj0pu"]
+[ext_resource type="Texture2D" uid="uid://dtiii5rsnr8ov" path="res://assets/art/sprites/heros/cleric/skill/cleric-skil5.png" id="26_53pin"]
+[ext_resource type="Texture2D" uid="uid://b0iv08y1afvvc" path="res://assets/art/sprites/heros/cleric/skill/cleric-skil6.png" id="27_l80eb"]
+[ext_resource type="Texture2D" uid="uid://ckklvslrjbcd3" path="res://assets/art/sprites/heros/cleric/ult/cleric-ult1.png" id="28_l80eb"]
+[ext_resource type="Texture2D" uid="uid://bc0k2urgnqsgg" path="res://assets/art/sprites/heros/cleric/ult/cleric-ult2.png" id="29_nmy7b"]
+[ext_resource type="Texture2D" uid="uid://lfitvhc6f81u" path="res://assets/art/sprites/heros/cleric/ult/cleric-ult3.png" id="30_qg2dv"]
+[ext_resource type="Texture2D" uid="uid://dpxpge1q0wknf" path="res://assets/art/sprites/heros/cleric/ult/cleric-ult4.png" id="31_yo75l"]
+[ext_resource type="Texture2D" uid="uid://cp27gx584vyei" path="res://assets/art/sprites/heros/cleric/ult/cleric-ult5.png" id="32_wda6i"]
+[ext_resource type="Texture2D" uid="uid://cobnre334bqic" path="res://assets/art/sprites/heros/cleric/ult/cleric-ult6.png" id="33_um4pp"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_8y0cu"]
 animations = [{
@@ -90,6 +103,55 @@ animations = [{
 "loop": true,
 "name": &"run",
 "speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("21_hipkh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_u47qy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_3cya2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_8y0cu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_lj0pu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_53pin")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_l80eb")
+}],
+"loop": true,
+"name": &"skill",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("28_l80eb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_nmy7b")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_qg2dv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_yo75l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_wda6i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_um4pp")
+}],
+"loop": true,
+"name": &"ult",
+"speed": 10.0
 }]
 
 [resource]
@@ -107,6 +169,8 @@ stop_distance = 18.0
 move_speed = 60.0
 body_radius = 10.0
 hit_frame = 4
+skill_hit_frame = 3
+ult_hit_frame = 3
 leash = 80.0
 basic_attack = ExtResource("4_grsaw")
 can_focus = false

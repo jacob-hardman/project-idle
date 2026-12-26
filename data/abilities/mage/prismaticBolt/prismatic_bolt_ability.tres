@@ -1,9 +1,114 @@
-[gd_resource type="Resource" script_class="PrismaticBoltAbility" load_steps=5 format=3 uid="uid://bvfgn6s1ue5nm"]
+[gd_resource type="Resource" script_class="PrismaticBoltAbility" load_steps=14 format=3 uid="uid://bvfgn6s1ue5nm"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_6leo7"]
 [ext_resource type="Resource" uid="uid://cyxgqf73k77bu" path="res://data/capstones/mage/frostfire.tres" id="2_goqno"]
 [ext_resource type="Resource" uid="uid://h2bv2qi7u81" path="res://data/capstones/mage/ordinary_offensive_magic.tres" id="3_ah3v6"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="4_goqno"]
 [ext_resource type="Script" uid="uid://duo2lyj8j18r7" path="res://data/abilities/mage/prismaticBolt/prismatic_bolt_ability.gd" id="4_l78xl"]
+
+[sub_resource type="Resource" id="Resource_goqno"]
+script = ExtResource("4_goqno")
+id = &"prismatic_bolt_r1_a"
+display_name = "EFFECT CHANCE"
+rank = 1
+kind = 0
+stat = 9
+param = ""
+value_per_level = 0.005
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ah3v6"]
+script = ExtResource("4_goqno")
+id = &"prismatic_bolt_r1_b"
+display_name = "CD RECOVERY"
+rank = 1
+kind = 0
+stat = 12
+param = ""
+value_per_level = 0.01
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_l78xl"]
+script = ExtResource("4_goqno")
+id = &"prismatic_bolt_r2_a"
+display_name = "BOLT DMG"
+rank = 2
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_5rp7r"]
+script = ExtResource("4_goqno")
+id = &"prismatic_bolt_r2_b"
+display_name = "SPLASH"
+rank = 2
+kind = 1
+stat = 9
+param = "splash_mult"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ineev"]
+script = ExtResource("4_goqno")
+id = &"prismatic_bolt_r3_a"
+display_name = "EFFECT TIME"
+rank = 3
+kind = 1
+stat = 9
+param = "effect_duration"
+value_per_level = 0.3
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_txjsa"]
+script = ExtResource("4_goqno")
+id = &"prismatic_bolt_r3_b"
+display_name = "CRIT DMG"
+rank = 3
+kind = 0
+stat = 4
+param = ""
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_pwbjs"]
+script = ExtResource("4_goqno")
+id = &"prismatic_bolt_r4_a"
+display_name = "FOCUS DMG"
+rank = 4
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.04
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_imdxc"]
+script = ExtResource("4_goqno")
+id = &"prismatic_bolt_r4_b"
+display_name = "ATK SPD"
+rank = 4
+kind = 0
+stat = 5
+param = ""
+value_per_level = 0.02
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("4_l78xl")
@@ -26,10 +131,11 @@ description = ""
 color = Color(0.364706, 0.623529, 0.870588, 1)
 max_level = 5
 augments = Array[ExtResource("1_6leo7")]([ExtResource("2_goqno"), ExtResource("3_ah3v6")])
+nodes = Array[ExtResource("4_goqno")]([SubResource("Resource_goqno"), SubResource("Resource_ah3v6"), SubResource("Resource_l78xl"), SubResource("Resource_5rp7r"), SubResource("Resource_ineev"), SubResource("Resource_txjsa"), SubResource("Resource_pwbjs"), SubResource("Resource_imdxc")])
 attacks_to_charge = 8
 slot = 2
 unlock_level = 1
-rank_levels = Array[int]([5, 10, 15, 20, 25])
+rank_levels = Array[int]([2, 3, 4, 5, 6])
 charge_mode = 2
 cooldown = 8.0
 show_bar = false

@@ -127,6 +127,12 @@ var _seen_chapter: int = 0    # last GameState.chapter the tab synced to
 var _prev_chapter_button: Button
 var _next_chapter_button: Button
 
+var _node_panel: AbilityNodePanel
+var _view_row: HBoxContainer
+var _info_button: Button
+var _tree_button: Button
+var _show_tree: bool = true
+
 
 func _ready() -> void:
 	roster_action.focus_mode = Control.FOCUS_NONE
@@ -192,6 +198,8 @@ func _ready() -> void:
 	_update_toggle_icon()
 	_ready_cooldown_timer()
 	_style_skill_panels()
+	
+	_build_node_panel()
 	
 	_toast_timer = Timer.new()
 	_toast_timer.one_shot = true
@@ -1014,6 +1022,9 @@ func _refresh_skills() -> void:
 
 func _refresh_skill_view() -> void:
 	_clear(augment_list)
+	_node_panel.hide()
+	_view_row.hide()
+	_node_panel.hide()
 	
 	var hd: HeroData = _selected_hero_data()
 	var hero := _find_hero(selected_id)
@@ -1087,8 +1098,10 @@ func _refresh_skill_view() -> void:
 		rank_label.text = "MAX RANK"
 	
 	
-	# Capstone section.
-	if data.augments.is_empty():
+	_apply_skill_layout(data, rank)
+	
+	# Capstone section (part of the tree view).
+	if data.augments.is_empty() or not _show_tree:
 		return
 	
 	capstone_panel.show()
@@ -1153,6 +1166,50 @@ func _add_skill_row(id: StringName, label: String, _tooltip: String) -> void:
 		selected_skill = id
 		_refresh_skills())
 	skill_list.add_child(b)
+
+
+func _build_node_panel() -> void:
+	_view_row = HBoxContainer.new()
+	var group := ButtonGroup.new()
+	_info_button = Button.new()
+	_tree_button = Button.new()
+	for b: Button in [_info_button, _tree_button]:
+		b.toggle_mode = true
+		b.button_group = group
+		b.focus_mode = Control.FOCUS_NONE
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_view_row.add_child(b)
+	_info_button.text = "INFO"
+	_tree_button.text = "TREE"
+	_info_button.pressed.connect(_set_show_tree.bind(false))
+	_tree_button.pressed.connect(_set_show_tree.bind(true))
+
+	skill_view.add_child(_view_row)
+	if header_panel.get_parent() == skill_view:
+		skill_view.move_child(_view_row, header_panel.get_index())
+
+	_node_panel = AbilityNodePanel.new()
+	_node_panel.detail_requested.connect(_show_detail)
+	_node_panel.detail_closed.connect(_hide_detail)
+	skill_view.add_child(_node_panel)
+	if capstone_panel.get_parent() == skill_view:
+		skill_view.move_child(_node_panel, capstone_panel.get_index())
+
+
+func _set_show_tree(value: bool) -> void:
+	_show_tree = value
+	_refresh_skill_view()
+
+
+func _apply_skill_layout(data: AbilityData, rank: int) -> void:
+	_view_row.show()
+	_info_button.set_pressed_no_signal(not _show_tree)
+	_tree_button.set_pressed_no_signal(_show_tree)
+	header_panel.visible = not _show_tree
+	description_panel.visible = not _show_tree
+	if _show_tree:
+		next_rank_panel.hide()
+		_node_panel.show_for(selected_id, data, rank)
 
 
 func _clear(container: Node) -> void:

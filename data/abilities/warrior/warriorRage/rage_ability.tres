@@ -1,9 +1,114 @@
-[gd_resource type="Resource" script_class="RageAbility" load_steps=5 format=3 uid="uid://deib3gc3nss0e"]
+[gd_resource type="Resource" script_class="RageAbility" load_steps=14 format=3 uid="uid://deib3gc3nss0e"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_ooott"]
 [ext_resource type="Script" uid="uid://c08vggphj3t56" path="res://data/abilities/warrior/warriorRage/rage_ability.gd" id="2_ooott"]
 [ext_resource type="Resource" uid="uid://b120pv51abcpl" path="res://data/capstones/warrior/demoralizing_shout.tres" id="2_ypquv"]
 [ext_resource type="Resource" uid="uid://crky1q88jmgve" path="res://data/capstones/warrior/reinvigorating_shout.tres" id="3_6qohk"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="4_adwv1"]
+
+[sub_resource type="Resource" id="Resource_evws4"]
+script = ExtResource("4_adwv1")
+id = &"rage_strike_r1_a"
+display_name = "DMG"
+rank = 1
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_bcl3j"]
+script = ExtResource("4_adwv1")
+id = &"rage_strike_r1_b"
+display_name = "HEAL"
+rank = 1
+kind = 1
+stat = 9
+param = "heal_percent"
+value_per_level = 0.005
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ffdpk"]
+script = ExtResource("4_adwv1")
+id = &"rage_strike_r2_a"
+display_name = "RAGE CRIT"
+rank = 2
+kind = 1
+stat = 9
+param = "crit_bonus"
+value_per_level = 0.01
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_804sx"]
+script = ExtResource("4_adwv1")
+id = &"rage_strike_r2_b"
+display_name = "RAGE CRIT DMG"
+rank = 2
+kind = 1
+stat = 9
+param = "crit_dmg_bonus"
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_rcs7s"]
+script = ExtResource("4_adwv1")
+id = &"rage_strike_r3_a"
+display_name = "FURY"
+rank = 3
+kind = 1
+stat = 9
+param = "rage_per_hit"
+value_per_level = 0.5
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_u8qmh"]
+script = ExtResource("4_adwv1")
+id = &"rage_strike_r3_b"
+display_name = "GRIT"
+rank = 3
+kind = 1
+stat = 9
+param = "rage_per_taken"
+value_per_level = 0.5
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_1u3ip"]
+script = ExtResource("4_adwv1")
+id = &"rage_strike_r4_a"
+display_name = "HEAVY HITS"
+rank = 4
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.04
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_nyuo8"]
+script = ExtResource("4_adwv1")
+id = &"rage_strike_r4_b"
+display_name = "SECOND WIND"
+rank = 4
+kind = 1
+stat = 9
+param = "heal_percent"
+value_per_level = 0.01
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_ooott")
@@ -29,6 +134,7 @@ description = ""
 color = Color(0.805308, 0.510286, 0.506805, 1)
 max_level = 5
 augments = Array[ExtResource("1_ooott")]([ExtResource("2_ypquv"), ExtResource("3_6qohk")])
+nodes = Array[ExtResource("4_adwv1")]([SubResource("Resource_evws4"), SubResource("Resource_bcl3j"), SubResource("Resource_ffdpk"), SubResource("Resource_804sx"), SubResource("Resource_rcs7s"), SubResource("Resource_u8qmh"), SubResource("Resource_1u3ip"), SubResource("Resource_nyuo8")])
 attacks_to_charge = 100
 slot = 2
 unlock_level = 1

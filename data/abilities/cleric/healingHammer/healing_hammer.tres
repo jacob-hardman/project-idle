@@ -1,7 +1,112 @@
-[gd_resource type="Resource" script_class="HealingHammer" load_steps=3 format=3 uid="uid://d0vnekqqvhgj6"]
+[gd_resource type="Resource" script_class="HealingHammer" load_steps=12 format=3 uid="uid://d0vnekqqvhgj6"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_y81ak"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="2_chu7w"]
 [ext_resource type="Script" uid="uid://u7halygwh6ev" path="res://data/abilities/cleric/healingHammer/healing_hammer.gd" id="2_hnaoh"]
+
+[sub_resource type="Resource" id="Resource_7dcov"]
+script = ExtResource("2_chu7w")
+id = &"healing_hammer_r1_a"
+display_name = "DMG"
+rank = 1
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ols7b"]
+script = ExtResource("2_chu7w")
+id = &"healing_hammer_r1_b"
+display_name = "LEECH"
+rank = 1
+kind = 1
+stat = 9
+param = "heal_ratio"
+value_per_level = 0.01
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_7a6um"]
+script = ExtResource("2_chu7w")
+id = &"healing_hammer_r2_a"
+display_name = "JUDGMENT"
+rank = 2
+kind = 1
+stat = 9
+param = "judgment_mult"
+value_per_level = 0.05
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_woxjp"]
+script = ExtResource("2_chu7w")
+id = &"healing_hammer_r2_b"
+display_name = "TOUGHNESS"
+rank = 2
+kind = 0
+stat = 0
+param = ""
+value_per_level = 3.0
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_prll3"]
+script = ExtResource("2_chu7w")
+id = &"healing_hammer_r3_a"
+display_name = "HEAVY HAMMER"
+rank = 3
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.04
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_w2a0i"]
+script = ExtResource("2_chu7w")
+id = &"healing_hammer_r3_b"
+display_name = "MERCY"
+rank = 3
+kind = 1
+stat = 9
+param = "heal_ratio"
+value_per_level = 0.015
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_t3y1t"]
+script = ExtResource("2_chu7w")
+id = &"healing_hammer_r4_a"
+display_name = "VERDICT"
+rank = 4
+kind = 1
+stat = 9
+param = "judgment_mult"
+value_per_level = 0.08
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_kh87b"]
+script = ExtResource("2_chu7w")
+id = &"healing_hammer_r4_b"
+display_name = "BLESSING"
+rank = 4
+kind = 1
+stat = 9
+param = "judgment_heal_mult"
+value_per_level = 0.1
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_hnaoh")
@@ -11,6 +116,7 @@ description = ""
 color = Color(0.672957, 0.776678, 0.817777, 1)
 max_level = 10
 augments = Array[ExtResource("1_y81ak")]([])
+nodes = Array[ExtResource("2_chu7w")]([SubResource("Resource_7dcov"), SubResource("Resource_ols7b"), SubResource("Resource_7a6um"), SubResource("Resource_woxjp"), SubResource("Resource_prll3"), SubResource("Resource_w2a0i"), SubResource("Resource_t3y1t"), SubResource("Resource_kh87b")])
 attacks_to_charge = 5
 slot = 2
 unlock_level = 1

@@ -1,7 +1,112 @@
-[gd_resource type="Resource" script_class="GloriousLight" load_steps=3 format=3 uid="uid://c8lt6nu5hnwpp"]
+[gd_resource type="Resource" script_class="GloriousLight" load_steps=12 format=3 uid="uid://c8lt6nu5hnwpp"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_fn3vm"]
 [ext_resource type="Script" uid="uid://b021xblx5n5su" path="res://data/abilities/cleric/gloriousLight/glorious_light.gd" id="2_kfor1"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="2_xon5k"]
+
+[sub_resource type="Resource" id="Resource_146op"]
+script = ExtResource("2_xon5k")
+id = &"glorious_light_r1_a"
+display_name = "HEAL"
+rank = 1
+kind = 1
+stat = 9
+param = "heal_percent"
+value_per_level = 0.2
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_6k4gm"]
+script = ExtResource("2_xon5k")
+id = &"glorious_light_r1_b"
+display_name = "COOLDOWN"
+rank = 1
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.5
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_xlonc"]
+script = ExtResource("2_xon5k")
+id = &"glorious_light_r2_a"
+display_name = "VITALITY"
+rank = 2
+kind = 0
+stat = 0
+param = ""
+value_per_level = 4.0
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_kujna"]
+script = ExtResource("2_xon5k")
+id = &"glorious_light_r2_b"
+display_name = "ARMOR"
+rank = 2
+kind = 0
+stat = 2
+param = ""
+value_per_level = 0.5
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_jy6vl"]
+script = ExtResource("2_xon5k")
+id = &"glorious_light_r3_a"
+display_name = "RADIANCE"
+rank = 3
+kind = 1
+stat = 9
+param = "heal_percent"
+value_per_level = 0.3
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_dkfal"]
+script = ExtResource("2_xon5k")
+id = &"glorious_light_r3_b"
+display_name = "DEVOTION"
+rank = 3
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.5
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ox63m"]
+script = ExtResource("2_xon5k")
+id = &"glorious_light_r4_a"
+display_name = "BRILLIANCE"
+rank = 4
+kind = 1
+stat = 9
+param = "heal_percent"
+value_per_level = 0.4
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_o6rb7"]
+script = ExtResource("2_xon5k")
+id = &"glorious_light_r4_b"
+display_name = "CD RECOVERY"
+rank = 4
+kind = 0
+stat = 12
+param = ""
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_kfor1")
@@ -11,11 +116,12 @@ description = ""
 color = Color(1, 0.886275, 0.478431, 1)
 max_level = 5
 augments = Array[ExtResource("1_fn3vm")]([])
+nodes = Array[ExtResource("2_xon5k")]([SubResource("Resource_146op"), SubResource("Resource_6k4gm"), SubResource("Resource_xlonc"), SubResource("Resource_kujna"), SubResource("Resource_jy6vl"), SubResource("Resource_dkfal"), SubResource("Resource_ox63m"), SubResource("Resource_o6rb7")])
 attacks_to_charge = 8
 slot = 1
 unlock_level = 5
 rank_levels = Array[int]([7, 10, 13, 16, 19])
 charge_mode = 1
-cooldown = 8.0
+cooldown = 5.0
 show_bar = true
 metadata/_custom_type_script = "uid://b021xblx5n5su"

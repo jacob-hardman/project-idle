@@ -1,7 +1,112 @@
-[gd_resource type="Resource" script_class="RainOfArrowsAbility" load_steps=3 format=3 uid="uid://tw4ybi6evr71"]
+[gd_resource type="Resource" script_class="RainOfArrowsAbility" load_steps=12 format=3 uid="uid://tw4ybi6evr71"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_nbwwa"]
 [ext_resource type="Script" uid="uid://dk8r2uug0dmly" path="res://data/abilities/archer/rainOfArrows/rain_of_arrows.gd" id="2_a1t74"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="2_kfnj3"]
+
+[sub_resource type="Resource" id="Resource_7xpo2"]
+script = ExtResource("2_kfnj3")
+id = &"rain_of_arrows_r1_a"
+display_name = "RAIN DMG"
+rank = 1
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.01
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_mi0nf"]
+script = ExtResource("2_kfnj3")
+id = &"rain_of_arrows_r1_b"
+display_name = "ATK SPD"
+rank = 1
+kind = 0
+stat = 5
+param = ""
+value_per_level = 0.01
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_8sett"]
+script = ExtResource("2_kfnj3")
+id = &"rain_of_arrows_r2_a"
+display_name = "CRIT"
+rank = 2
+kind = 0
+stat = 3
+param = ""
+value_per_level = 0.005
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_in76w"]
+script = ExtResource("2_kfnj3")
+id = &"rain_of_arrows_r2_b"
+display_name = "CRIT DMG"
+rank = 2
+kind = 0
+stat = 4
+param = ""
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_b75ul"]
+script = ExtResource("2_kfnj3")
+id = &"rain_of_arrows_r3_a"
+display_name = "BARBED"
+rank = 3
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.015
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_3576d"]
+script = ExtResource("2_kfnj3")
+id = &"rain_of_arrows_r3_b"
+display_name = "ATK SPD"
+rank = 3
+kind = 0
+stat = 5
+param = ""
+value_per_level = 0.01
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ullvk"]
+script = ExtResource("2_kfnj3")
+id = &"rain_of_arrows_r4_a"
+display_name = "DOWNPOUR"
+rank = 4
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_q61qm"]
+script = ExtResource("2_kfnj3")
+id = &"rain_of_arrows_r4_b"
+display_name = "KEEN EYE"
+rank = 4
+kind = 0
+stat = 3
+param = ""
+value_per_level = 0.01
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_a1t74")
@@ -15,6 +120,7 @@ description = ""
 color = Color(0.233141, 0.679979, 0.665094, 1)
 max_level = 10
 augments = Array[ExtResource("1_nbwwa")]([])
+nodes = Array[ExtResource("2_kfnj3")]([SubResource("Resource_7xpo2"), SubResource("Resource_mi0nf"), SubResource("Resource_8sett"), SubResource("Resource_in76w"), SubResource("Resource_b75ul"), SubResource("Resource_3576d"), SubResource("Resource_ullvk"), SubResource("Resource_q61qm")])
 attacks_to_charge = 8
 slot = 0
 unlock_level = 3

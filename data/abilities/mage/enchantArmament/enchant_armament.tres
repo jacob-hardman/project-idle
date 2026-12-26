@@ -1,9 +1,114 @@
-[gd_resource type="Resource" script_class="EnchantArmamentAbility" load_steps=5 format=3 uid="uid://tlu8ob6udedx"]
+[gd_resource type="Resource" script_class="EnchantArmamentAbility" load_steps=14 format=3 uid="uid://tlu8ob6udedx"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_2hk0x"]
 [ext_resource type="Script" uid="uid://wckewqr482yo" path="res://data/abilities/mage/enchantArmament/enchant_armament_ability.gd" id="2_rwrn1"]
 [ext_resource type="Resource" uid="uid://bmnyiu3s52rha" path="res://data/capstones/mage/lightning_imbuement.tres" id="2_urhqk"]
 [ext_resource type="Resource" uid="uid://dagwdsqsolary" path="res://data/capstones/mage/ice_imbuement.tres" id="3_kxwds"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="4_8b2bq"]
+
+[sub_resource type="Resource" id="Resource_8b2bq"]
+script = ExtResource("4_8b2bq")
+id = &"enchant_armament_r1_a"
+display_name = "BUFF"
+rank = 1
+kind = 1
+stat = 9
+param = "int_percent"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_lsrab"]
+script = ExtResource("4_8b2bq")
+id = &"enchant_armament_r1_b"
+display_name = "COOLDOWN"
+rank = 1
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.5
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_sd80b"]
+script = ExtResource("4_8b2bq")
+id = &"enchant_armament_r2_a"
+display_name = "DURATION"
+rank = 2
+kind = 1
+stat = 9
+param = "duration"
+value_per_level = 0.2
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_fh8wh"]
+script = ExtResource("4_8b2bq")
+id = &"enchant_armament_r2_b"
+display_name = "EFFECT CHANCE"
+rank = 2
+kind = 0
+stat = 9
+param = ""
+value_per_level = 0.005
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_1vaj8"]
+script = ExtResource("4_8b2bq")
+id = &"enchant_armament_r3_a"
+display_name = "DEEP BUFF"
+rank = 3
+kind = 1
+stat = 9
+param = "int_percent"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_xufnd"]
+script = ExtResource("4_8b2bq")
+id = &"enchant_armament_r3_b"
+display_name = "CRIT"
+rank = 3
+kind = 0
+stat = 3
+param = ""
+value_per_level = 0.005
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_4i6g7"]
+script = ExtResource("4_8b2bq")
+id = &"enchant_armament_r4_a"
+display_name = "QUICK CAST"
+rank = 4
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.5
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_c66au"]
+script = ExtResource("4_8b2bq")
+id = &"enchant_armament_r4_b"
+display_name = "LINGER"
+rank = 4
+kind = 1
+stat = 9
+param = "duration"
+value_per_level = 0.3
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_rwrn1")
@@ -19,6 +124,7 @@ description = ""
 color = Color(0.705882, 0.54902, 1, 1)
 max_level = 5
 augments = Array[ExtResource("1_2hk0x")]([ExtResource("2_urhqk"), ExtResource("3_kxwds")])
+nodes = Array[ExtResource("4_8b2bq")]([SubResource("Resource_8b2bq"), SubResource("Resource_lsrab"), SubResource("Resource_sd80b"), SubResource("Resource_fh8wh"), SubResource("Resource_1vaj8"), SubResource("Resource_xufnd"), SubResource("Resource_4i6g7"), SubResource("Resource_c66au")])
 attacks_to_charge = 8
 slot = 0
 unlock_level = 3

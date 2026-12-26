@@ -1,7 +1,112 @@
-[gd_resource type="Resource" script_class="BerserkerAbility" load_steps=3 format=3 uid="uid://ee03g4uv5ytb"]
+[gd_resource type="Resource" script_class="BerserkerAbility" load_steps=12 format=3 uid="uid://ee03g4uv5ytb"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_ru38i"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="2_l0gls"]
 [ext_resource type="Script" uid="uid://dq4xlyfm2o2ts" path="res://data/abilities/warrior/berserker/berserker_ability.gd" id="2_vd84i"]
+
+[sub_resource type="Resource" id="Resource_l0gls"]
+script = ExtResource("2_l0gls")
+id = &"berserker_r1_a"
+display_name = "STR"
+rank = 1
+kind = 1
+stat = 9
+param = "str_bonus"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_c436f"]
+script = ExtResource("2_l0gls")
+id = &"berserker_r1_b"
+display_name = "ATK SPD"
+rank = 1
+kind = 1
+stat = 9
+param = "aspd_bonus"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_jjdas"]
+script = ExtResource("2_l0gls")
+id = &"berserker_r2_a"
+display_name = "DURATION"
+rank = 2
+kind = 1
+stat = 9
+param = "duration"
+value_per_level = 0.3
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ub012"]
+script = ExtResource("2_l0gls")
+id = &"berserker_r2_b"
+display_name = "COOLDOWN"
+rank = 2
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.5
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_5ngt7"]
+script = ExtResource("2_l0gls")
+id = &"berserker_r3_a"
+display_name = "MIGHT"
+rank = 3
+kind = 1
+stat = 9
+param = "str_bonus"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_p23xq"]
+script = ExtResource("2_l0gls")
+id = &"berserker_r3_b"
+display_name = "CRIT"
+rank = 3
+kind = 0
+stat = 3
+param = ""
+value_per_level = 0.005
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_uvx7g"]
+script = ExtResource("2_l0gls")
+id = &"berserker_r4_a"
+display_name = "ENDURANCE"
+rank = 4
+kind = 1
+stat = 9
+param = "duration"
+value_per_level = 0.3
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_xfpea"]
+script = ExtResource("2_l0gls")
+id = &"berserker_r4_b"
+display_name = "FRENZY"
+rank = 4
+kind = 1
+stat = 9
+param = "aspd_bonus"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_vd84i")
@@ -15,6 +120,7 @@ description = ""
 color = Color(1, 0.2, 0.345098, 1)
 max_level = 5
 augments = Array[ExtResource("1_ru38i")]([])
+nodes = Array[ExtResource("2_l0gls")]([SubResource("Resource_l0gls"), SubResource("Resource_c436f"), SubResource("Resource_jjdas"), SubResource("Resource_ub012"), SubResource("Resource_5ngt7"), SubResource("Resource_p23xq"), SubResource("Resource_uvx7g"), SubResource("Resource_xfpea")])
 attacks_to_charge = 8
 slot = 1
 unlock_level = 5

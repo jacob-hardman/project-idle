@@ -1,7 +1,112 @@
-[gd_resource type="Resource" script_class="RapidShot" load_steps=3 format=3 uid="uid://cm0tn7lkcp64k"]
+[gd_resource type="Resource" script_class="RapidShot" load_steps=12 format=3 uid="uid://cm0tn7lkcp64k"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_r7vb7"]
 [ext_resource type="Script" uid="uid://rq25ffswwslf" path="res://data/abilities/archer/rapidShot/rapid_shot.gd" id="2_1sfu3"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="2_t20xq"]
+
+[sub_resource type="Resource" id="Resource_u2f28"]
+script = ExtResource("2_t20xq")
+id = &"rapid_shot_r1_a"
+display_name = "ARROW DMG"
+rank = 1
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.02
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ugi5f"]
+script = ExtResource("2_t20xq")
+id = &"rapid_shot_r1_b"
+display_name = "BONUS DMG"
+rank = 1
+kind = 1
+stat = 9
+param = "bonus_mult"
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_8t45n"]
+script = ExtResource("2_t20xq")
+id = &"rapid_shot_r2_a"
+display_name = "CRIT"
+rank = 2
+kind = 0
+stat = 3
+param = ""
+value_per_level = 0.005
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_xbd4h"]
+script = ExtResource("2_t20xq")
+id = &"rapid_shot_r2_b"
+display_name = "ATK SPD"
+rank = 2
+kind = 0
+stat = 5
+param = ""
+value_per_level = 0.01
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_8qcoe"]
+script = ExtResource("2_t20xq")
+id = &"rapid_shot_r3_a"
+display_name = "SHARP TIPS"
+rank = 3
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_rv2xu"]
+script = ExtResource("2_t20xq")
+id = &"rapid_shot_r3_b"
+display_name = "CRIT DMG"
+rank = 3
+kind = 0
+stat = 4
+param = ""
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_bkxnv"]
+script = ExtResource("2_t20xq")
+id = &"rapid_shot_r4_a"
+display_name = "VOLLEY DMG"
+rank = 4
+kind = 1
+stat = 9
+param = "bonus_mult"
+value_per_level = 0.05
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_75unu"]
+script = ExtResource("2_t20xq")
+id = &"rapid_shot_r4_b"
+display_name = "QUICK DRAW"
+rank = 4
+kind = 0
+stat = 5
+param = ""
+value_per_level = 0.02
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_1sfu3")
@@ -11,6 +116,7 @@ description = ""
 color = Color(0.44047, 0.671885, 0.416292, 1)
 max_level = 5
 augments = Array[ExtResource("1_r7vb7")]([])
+nodes = Array[ExtResource("2_t20xq")]([SubResource("Resource_u2f28"), SubResource("Resource_ugi5f"), SubResource("Resource_8t45n"), SubResource("Resource_xbd4h"), SubResource("Resource_8qcoe"), SubResource("Resource_rv2xu"), SubResource("Resource_bkxnv"), SubResource("Resource_75unu")])
 attacks_to_charge = 5
 slot = 2
 unlock_level = 1

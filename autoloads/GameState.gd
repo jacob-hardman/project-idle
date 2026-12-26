@@ -523,3 +523,39 @@ func readd_cooldown_left(hd: HeroData) -> float:
 	if not _removed_at.has(hd.id):
 		return 0.0
 	return maxf(0.0, REMOVE_COOLDOWN - (_now() - float(_removed_at[hd.id])))
+
+
+func node_pick(hero_id: StringName, ability_id: StringName, rank: int) -> Dictionary:
+	return get_progress(hero_id).nodes.get(ability_id, {}).get(rank, {})
+
+
+func choose_node(hero_id: StringName, ability: AbilityData, node: AbilityNode) -> bool:
+	if not ability_unlocked(hero_id, ability) or ability_rank(hero_id, ability) < node.rank:
+		return false
+	var pick := node_pick(hero_id, ability.id, node.rank)
+	if not pick.is_empty() and ability.find_node(pick["id"]) != null:
+		if pick["id"] == node.id or pick["level"] > 1:
+			return false   # already chosen, or bits already spent
+	var p := get_progress(hero_id)
+	if not p.nodes.has(ability.id):
+		p.nodes[ability.id] = {}
+	p.nodes[ability.id][node.rank] = {"id": node.id, "level": 1}
+	progress_changed.emit(hero_id)
+	return true
+
+
+func upgrade_node(hero_id: StringName, ability: AbilityData, rank: int) -> bool:
+	var pick := node_pick(hero_id, ability.id, rank)
+	if pick.is_empty():
+		return false
+	var node := ability.find_node(pick["id"])
+	if node == null:
+		return false
+	var cost: int = node.upgrade_cost(pick["level"])
+	if cost < 0 or currency < cost:
+		return false
+	currency -= cost
+	pick["level"] += 1   # dictionaries are references, so this updates progress
+	currency_changed.emit(currency)
+	progress_changed.emit(hero_id)
+	return true

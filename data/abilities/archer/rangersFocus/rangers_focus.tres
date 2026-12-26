@@ -1,7 +1,112 @@
-[gd_resource type="Resource" script_class="RangersFocus" load_steps=3 format=3 uid="uid://cf1wee4yf705"]
+[gd_resource type="Resource" script_class="RangersFocus" load_steps=12 format=3 uid="uid://cf1wee4yf705"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_y3uoa"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="2_ubnif"]
 [ext_resource type="Script" uid="uid://bkc7fj2p6j65e" path="res://data/abilities/archer/rangersFocus/rangers_focus.gd" id="2_yhywl"]
+
+[sub_resource type="Resource" id="Resource_vsdhn"]
+script = ExtResource("2_ubnif")
+id = &"rangers_focus_r1_a"
+display_name = "AGI HASTE"
+rank = 1
+kind = 1
+stat = 9
+param = "aspd_bonus"
+value_per_level = 0.06
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_bfa0f"]
+script = ExtResource("2_ubnif")
+id = &"rangers_focus_r1_b"
+display_name = "AGI CRIT"
+rank = 1
+kind = 1
+stat = 9
+param = "crit_bonus"
+value_per_level = 0.02
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_fucqf"]
+script = ExtResource("2_ubnif")
+id = &"rangers_focus_r2_a"
+display_name = "DURATION"
+rank = 2
+kind = 1
+stat = 9
+param = "duration"
+value_per_level = 0.3
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_qk8mi"]
+script = ExtResource("2_ubnif")
+id = &"rangers_focus_r2_b"
+display_name = "COOLDOWN"
+rank = 2
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.5
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_1jyyr"]
+script = ExtResource("2_ubnif")
+id = &"rangers_focus_r3_a"
+display_name = "SWIFTNESS"
+rank = 3
+kind = 1
+stat = 9
+param = "aspd_bonus"
+value_per_level = 0.08
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_t48vk"]
+script = ExtResource("2_ubnif")
+id = &"rangers_focus_r3_b"
+display_name = "PRECISION"
+rank = 3
+kind = 1
+stat = 9
+param = "crit_bonus"
+value_per_level = 0.03
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_r13ql"]
+script = ExtResource("2_ubnif")
+id = &"rangers_focus_r4_a"
+display_name = "LINGER"
+rank = 4
+kind = 1
+stat = 9
+param = "duration"
+value_per_level = 0.4
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_xcfkv"]
+script = ExtResource("2_ubnif")
+id = &"rangers_focus_r4_b"
+display_name = "CRIT DMG"
+rank = 4
+kind = 0
+stat = 4
+param = ""
+value_per_level = 0.04
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_yhywl")
@@ -11,6 +116,7 @@ description = ""
 color = Color(0.740396, 0.562836, 0.395924, 1)
 max_level = 5
 augments = Array[ExtResource("1_y3uoa")]([])
+nodes = Array[ExtResource("2_ubnif")]([SubResource("Resource_vsdhn"), SubResource("Resource_bfa0f"), SubResource("Resource_fucqf"), SubResource("Resource_qk8mi"), SubResource("Resource_1jyyr"), SubResource("Resource_t48vk"), SubResource("Resource_r13ql"), SubResource("Resource_xcfkv")])
 attacks_to_charge = 8
 slot = 1
 unlock_level = 5

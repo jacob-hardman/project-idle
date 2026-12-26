@@ -145,10 +145,14 @@ func apply_progression() -> void:
 		if progress.equipment.has(slot):
 			(progress.equipment[slot] as GearItem).apply_to(stats, source)
 	
+	stats.remove_source(AbilityNode.STAT_SOURCE)
 	for s in abilities:
 		var ability_unlocked: bool = GameState.ability_unlocked(data.id, s.data)
 		var ability_rank: int = GameState.ability_rank(data.id, s.data)
 		s.rebuild(ability_rank, ability_unlocked, progress.augments.get(s.data.id, []))
+		if s.unlocked:
+			AbilityNode.apply_picks(s.data, s.rank, progress.nodes.get(s.data.id, {}),
+				s.params, stats)
 	
 	refresh_stats()
 	

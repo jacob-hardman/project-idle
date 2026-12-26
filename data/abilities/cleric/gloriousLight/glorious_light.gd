@@ -23,15 +23,14 @@ func requires_enemy_in_range() -> bool:
 # Hold the charge until the party is actually hurt, so the ult isn't wasted at full HP.
 func can_cast(caster: Combatant, _params: Dictionary) -> bool:
 	for a in caster.resolve_targets(AbilityData.Targets.PARTY):
-		if a.health / a.max_health < 0.8:
+		if a.health / a.max_health < 1:
 			return true
 	return false
 
 
 func cast(caster: Combatant, params: Dictionary) -> void:
 	var amount: float = _stat(caster, StatBlock.Stat.INTELLIGENCE) * params["heal_percent"]
-	for a in caster.resolve_targets(AbilityData.Targets.PARTY):
-		a.heal(amount)
+	GloriousLightEffect.play(caster, func(ally: Combatant): ally.heal(amount))
 
 
 func describe(params: Dictionary) -> String:

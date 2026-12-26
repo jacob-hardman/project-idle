@@ -1,22 +1,127 @@
-[gd_resource type="Resource" script_class="DivineProtection" load_steps=3 format=3 uid="uid://bx6hfcc7css8w"]
+[gd_resource type="Resource" script_class="DivineProtection" load_steps=11 format=3 uid="uid://bx6hfcc7css8w"]
 
-[ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_blwrf"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="2_f8t1f"]
 [ext_resource type="Script" uid="uid://cg2e2borns1sl" path="res://data/abilities/cleric/divineProtection/divine_protection.gd" id="2_x5oar"]
+
+[sub_resource type="Resource" id="Resource_f2sea"]
+script = ExtResource("2_f8t1f")
+id = &"divine_protection_r1_a"
+display_name = "SHIELD"
+rank = 1
+kind = 1
+stat = 9
+param = "shield_percent"
+value_per_level = 0.1
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_cuye1"]
+script = ExtResource("2_f8t1f")
+id = &"divine_protection_r1_b"
+display_name = "COOLDOWN"
+rank = 1
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.2
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ueibi"]
+script = ExtResource("2_f8t1f")
+id = &"divine_protection_r2_a"
+display_name = "DURATION"
+rank = 2
+kind = 1
+stat = 9
+param = "duration"
+value_per_level = 0.2
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_nu354"]
+script = ExtResource("2_f8t1f")
+id = &"divine_protection_r2_b"
+display_name = "VITALITY"
+rank = 2
+kind = 0
+stat = 0
+param = ""
+value_per_level = 3.0
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_8x5r7"]
+script = ExtResource("2_f8t1f")
+id = &"divine_protection_r3_a"
+display_name = "BULWARK"
+rank = 3
+kind = 1
+stat = 9
+param = "shield_percent"
+value_per_level = 0.15
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_u2k78"]
+script = ExtResource("2_f8t1f")
+id = &"divine_protection_r3_b"
+display_name = "HASTE"
+rank = 3
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.3
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_a348t"]
+script = ExtResource("2_f8t1f")
+id = &"divine_protection_r4_a"
+display_name = "ENDURING"
+rank = 4
+kind = 1
+stat = 9
+param = "duration"
+value_per_level = 0.3
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_8k0pm"]
+script = ExtResource("2_f8t1f")
+id = &"divine_protection_r4_b"
+display_name = "ARMOR"
+rank = 4
+kind = 0
+stat = 2
+param = ""
+value_per_level = 0.5
+format = 1
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_x5oar")
 buff_color = Color(0.803922, 0.745098, 0.686275, 1)
 id = &"divine_protection"
 display_name = "Divine Protection"
-description = ""
+description = null
 color = Color(0.802209, 0.743452, 0.686337, 1)
-max_level = 10
-augments = Array[ExtResource("1_blwrf")]([])
-attacks_to_charge = 8
-slot = 0
+max_level = null
+augments = null
+nodes = Array[ExtResource("2_f8t1f")]([SubResource("Resource_f2sea"), SubResource("Resource_cuye1"), SubResource("Resource_ueibi"), SubResource("Resource_nu354"), SubResource("Resource_8x5r7"), SubResource("Resource_u2k78"), SubResource("Resource_a348t"), SubResource("Resource_8k0pm")])
+attacks_to_charge = null
+slot = null
 unlock_level = 3
 rank_levels = Array[int]([5, 8, 13, 16, 19])
 charge_mode = 1
 cooldown = 20.0
-show_bar = true
+show_bar = null
 metadata/_custom_type_script = "uid://cg2e2borns1sl"

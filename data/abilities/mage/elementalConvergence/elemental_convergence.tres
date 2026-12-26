@@ -1,9 +1,114 @@
-[gd_resource type="Resource" script_class="ElementalConvergence" load_steps=5 format=3 uid="uid://b5bypdkh76kdx"]
+[gd_resource type="Resource" script_class="ElementalConvergence" load_steps=14 format=3 uid="uid://b5bypdkh76kdx"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_6miww"]
 [ext_resource type="Script" uid="uid://vrmqxnfrjr8d" path="res://data/abilities/mage/elementalConvergence/elemental_convergence.gd.gd" id="2_bwuxg"]
 [ext_resource type="Resource" uid="uid://6pbrwr0b3ehf" path="res://data/capstones/mage/earth_and_sky.tres" id="2_s1y8e"]
 [ext_resource type="Resource" uid="uid://d2olgu2yundja" path="res://data/capstones/mage/fire_and_ice.tres" id="3_2nftm"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="4_lsxxn"]
+
+[sub_resource type="Resource" id="Resource_jj3h8"]
+script = ExtResource("4_lsxxn")
+id = &"elemental_convergence_r1_a"
+display_name = "BEAM DMG"
+rank = 1
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.08
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_e2336"]
+script = ExtResource("4_lsxxn")
+id = &"elemental_convergence_r1_b"
+display_name = "COOLDOWN"
+rank = 1
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.5
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_04goe"]
+script = ExtResource("4_lsxxn")
+id = &"elemental_convergence_r2_a"
+display_name = "SHOCK"
+rank = 2
+kind = 1
+stat = 9
+param = "crit_vuln"
+value_per_level = 0.002
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_v0g3y"]
+script = ExtResource("4_lsxxn")
+id = &"elemental_convergence_r2_b"
+display_name = "SUNDER"
+rank = 2
+kind = 1
+stat = 9
+param = "defense_reduction"
+value_per_level = 0.002
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_2unfk"]
+script = ExtResource("4_lsxxn")
+id = &"elemental_convergence_r3_a"
+display_name = "SCORCH"
+rank = 3
+kind = 1
+stat = 9
+param = "burn_percent"
+value_per_level = 0.002
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_rm5ln"]
+script = ExtResource("4_lsxxn")
+id = &"elemental_convergence_r3_b"
+display_name = "CHILL"
+rank = 3
+kind = 1
+stat = 9
+param = "slow"
+value_per_level = 0.002
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_xcg87"]
+script = ExtResource("4_lsxxn")
+id = &"elemental_convergence_r4_a"
+display_name = "OVERLOAD"
+rank = 4
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.12
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_ceq3c"]
+script = ExtResource("4_lsxxn")
+id = &"elemental_convergence_r4_b"
+display_name = "LINGER"
+rank = 4
+kind = 1
+stat = 9
+param = "effect_duration"
+value_per_level = 0.4
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_bwuxg")
@@ -14,6 +119,7 @@ description = ""
 color = Color(0.926883, 0.371552, 0.651012, 1)
 max_level = 5
 augments = Array[ExtResource("1_6miww")]([ExtResource("2_s1y8e"), ExtResource("3_2nftm")])
+nodes = Array[ExtResource("4_lsxxn")]([SubResource("Resource_jj3h8"), SubResource("Resource_e2336"), SubResource("Resource_04goe"), SubResource("Resource_v0g3y"), SubResource("Resource_2unfk"), SubResource("Resource_rm5ln"), SubResource("Resource_xcg87"), SubResource("Resource_ceq3c")])
 attacks_to_charge = 8
 slot = 1
 unlock_level = 5

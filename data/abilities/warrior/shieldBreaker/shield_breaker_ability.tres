@@ -1,7 +1,112 @@
-[gd_resource type="Resource" script_class="ShieldBreakerAbility" load_steps=3 format=3 uid="uid://ckwhaj3r1sm3s"]
+[gd_resource type="Resource" script_class="ShieldBreakerAbility" load_steps=12 format=3 uid="uid://ckwhaj3r1sm3s"]
 
 [ext_resource type="Script" uid="uid://cia135h8p305o" path="res://data/abilityData/ability_augment.gd" id="1_yuabm"]
+[ext_resource type="Script" uid="uid://d1goiirf2c3pn" path="res://data/abilityData/ability_node.gd" id="2_phwa0"]
 [ext_resource type="Script" uid="uid://3j55u3t6j4rk" path="res://data/abilities/warrior/shieldBreaker/shield_breaker_ability.gd" id="2_q17el"]
+
+[sub_resource type="Resource" id="Resource_phwa0"]
+script = ExtResource("2_phwa0")
+id = &"shield_breaker_r1_a"
+display_name = "DMG"
+rank = 1
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.05
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_0q5qd"]
+script = ExtResource("2_phwa0")
+id = &"shield_breaker_r1_b"
+display_name = "COOLDOWN"
+rank = 1
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.2
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_cwohu"]
+script = ExtResource("2_phwa0")
+id = &"shield_breaker_r2_a"
+display_name = "ARMOR BREAK"
+rank = 2
+kind = 1
+stat = 9
+param = "reduction"
+value_per_level = 0.01
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_6mr5t"]
+script = ExtResource("2_phwa0")
+id = &"shield_breaker_r2_b"
+display_name = "CRIT"
+rank = 2
+kind = 0
+stat = 3
+param = ""
+value_per_level = 0.005
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_x0qef"]
+script = ExtResource("2_phwa0")
+id = &"shield_breaker_r3_a"
+display_name = "HEAVY DMG"
+rank = 3
+kind = 1
+stat = 9
+param = "damage_mult"
+value_per_level = 0.06
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_vtq46"]
+script = ExtResource("2_phwa0")
+id = &"shield_breaker_r3_b"
+display_name = "QUICK BREAK"
+rank = 3
+kind = 1
+stat = 9
+param = "cooldown"
+value_per_level = -0.2
+format = 2
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_4mx3t"]
+script = ExtResource("2_phwa0")
+id = &"shield_breaker_r4_a"
+display_name = "SHATTER"
+rank = 4
+kind = 1
+stat = 9
+param = "reduction"
+value_per_level = 0.015
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
+
+[sub_resource type="Resource" id="Resource_g2vlc"]
+script = ExtResource("2_phwa0")
+id = &"shield_breaker_r4_b"
+display_name = "CRIT DMG"
+rank = 4
+kind = 0
+stat = 4
+param = ""
+value_per_level = 0.03
+format = 0
+max_level = 5
+costs = Array[int]([100, 500, 1000, 1500])
 
 [resource]
 script = ExtResource("2_q17el")
@@ -17,6 +122,7 @@ description = ""
 color = Color(0.958706, 0.399316, 0.313493, 1)
 max_level = 5
 augments = Array[ExtResource("1_yuabm")]([])
+nodes = Array[ExtResource("2_phwa0")]([SubResource("Resource_phwa0"), SubResource("Resource_0q5qd"), SubResource("Resource_cwohu"), SubResource("Resource_6mr5t"), SubResource("Resource_x0qef"), SubResource("Resource_vtq46"), SubResource("Resource_4mx3t"), SubResource("Resource_g2vlc")])
 attacks_to_charge = 6
 slot = 0
 unlock_level = 3

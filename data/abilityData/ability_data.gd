@@ -23,8 +23,11 @@ const SECONDS_KEYS := ["duration", "effect_duration", "cooldown"]
 @export var display_name: String
 @export_multiline var description: String
 @export var color: Color = Color("5D9FDE")
-@export var max_level: int = 10
+@export var max_level: int = 5
+
 @export var augments: Array[AbilityAugment] = []
+@export var nodes: Array[AbilityNode] = []
+
 @export var attacks_to_charge: int = 8
 @export var slot: Slot = Slot.SKILL
 @export var unlock_level: int = 1
@@ -110,3 +113,18 @@ func can_cast(_caster: Combatant, _params: Dictionary) -> bool:
 # Offensive abilities need an enemy in range. Support abilities override to false.
 func requires_enemy_in_range() -> bool:
 	return true
+
+
+func find_node(node_id: StringName) -> AbilityNode:
+	for n in nodes:
+		if n.id == node_id:
+			return n
+	return null
+
+
+func nodes_for_rank(rank: int) -> Array[AbilityNode]:
+	var out: Array[AbilityNode] = []
+	for n in nodes:
+		if n.rank == rank:
+			out.append(n)
+	return out
