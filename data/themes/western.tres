@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/themes/hud_theme_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"western"
+display_name = "Frontier"
+sort_order = 6
+use_project_theme = false
+bg_dark = Color(0.110, 0.071, 0.039, 1)
+panel = Color(0.196, 0.129, 0.071, 1)
+button = Color(0.369, 0.239, 0.122, 1)
+hover = Color(0.467, 0.314, 0.165, 1)
+border = Color(0.722, 0.525, 0.294, 1)
+accent = Color(0.949, 0.776, 0.427, 1)
+text = Color(0.973, 0.918, 0.824, 1)
+dim_text = Color(0.733, 0.608, 0.463, 1)
+particle_shape = 6
+particle_color = Color(0.851, 0.698, 0.486, 1)
+particle_count = 18
+particle_velocity = Vector2(22, 0)
+cost = 0
+required_stage = 15

@@ -11,10 +11,12 @@ signal gold_earned(amount: float, world_pos: Vector2)
 signal wallet_changed
 signal xp_changed(hero_id: StringName)
 signal chest_opened(chest_id: StringName, result: Dictionary)
+signal hud_theme_changed
 
 enum BuyState { OWNED, BUYABLE, TOO_POOR, DLC_LOCKED, REWARD_LOCKED }
 
 const DEV_UNLOCK_ALL := false   # testing only: set false for real play
+const DEV_UNLOCK_THEMES := true 
 
 const MAX_CHAPTER := 5
 const MAX_LEVEL := 100
@@ -46,6 +48,9 @@ var wallet: Dictionary = {}
 
 var starter_hero_id: StringName = &""
 var starter_weapon_chest_claimed: bool = false
+
+var hud_theme_id: StringName = &"classic"
+var owned_hud_themes: Array[StringName] = [&"classic"]
 
 
 func _ready() -> void:
@@ -558,4 +563,16 @@ func upgrade_node(hero_id: StringName, ability: AbilityData, rank: int) -> bool:
 	pick["level"] += 1   # dictionaries are references, so this updates progress
 	currency_changed.emit(currency)
 	progress_changed.emit(hero_id)
+	return true
+
+
+func select_hud_theme(t: HudThemeData) -> bool:
+	if not DEV_UNLOCK_THEMES and not owned_hud_themes.has(t.id):
+		if stage_index(best_chapter, best_stage) < t.required_stage or currency < t.cost:
+			return false
+		currency -= t.cost
+		owned_hud_themes.append(t.id)
+		currency_changed.emit(currency)
+	hud_theme_id = t.id
+	hud_theme_changed.emit()
 	return true

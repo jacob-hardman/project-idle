@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/themes/hud_theme_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bamboo"
+display_name = "Bamboo Grove"
+sort_order = 5
+use_project_theme = false
+bg_dark = Color(0.059, 0.102, 0.063, 1)
+panel = Color(0.106, 0.169, 0.102, 1)
+button = Color(0.208, 0.314, 0.165, 1)
+hover = Color(0.271, 0.408, 0.216, 1)
+border = Color(0.561, 0.702, 0.353, 1)
+accent = Color(0.902, 0.843, 0.541, 1)
+text = Color(0.953, 0.969, 0.902, 1)
+dim_text = Color(0.639, 0.710, 0.541, 1)
+particle_shape = 4
+particle_color = Color(0.612, 0.800, 0.361, 1)
+particle_count = 12
+particle_velocity = Vector2(5, 8)
+cost = 6000
+required_stage = 0

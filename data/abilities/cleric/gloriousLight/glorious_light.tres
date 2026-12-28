@@ -122,6 +122,6 @@ slot = 1
 unlock_level = 5
 rank_levels = Array[int]([7, 10, 13, 16, 19])
 charge_mode = 1
-cooldown = 5.0
+cooldown = 20.0
 show_bar = true
 metadata/_custom_type_script = "uid://b021xblx5n5su"

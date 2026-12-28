@@ -19,9 +19,7 @@ const RARITY_COLORS := [
 	Color("f5a623"), Color("4ae0d0"), 
 	Color("ff5a7a"),
 ]
-const BG_DARK := Color("1a1c2c")
-const BG_BUTTON := Color("333c57")
-const BG_HOVER := Color("41496b")
+
 
 const CURRENCIES := [
 	# id, icon path, tooltip name, hide_if_zero
@@ -133,6 +131,14 @@ var _info_button: Button
 var _tree_button: Button
 var _show_tree: bool = true
 
+var _stats_panel: StatsPanel
+
+var BG_DARK := Color("1a1c2c")
+var BG_BUTTON := Color("333c57")
+var BG_HOVER := Color("41496b")
+var _skin: HudSkin
+var _theme_row: HBoxContainer
+
 
 func _ready() -> void:
 	roster_action.focus_mode = Control.FOCUS_NONE
@@ -201,6 +207,8 @@ func _ready() -> void:
 	
 	_build_node_panel()
 	
+	_build_stats_panel()
+	
 	_toast_timer = Timer.new()
 	_toast_timer.one_shot = true
 	_toast_timer.timeout.connect(_hide_detail)
@@ -209,6 +217,14 @@ func _ready() -> void:
 	starter_picker.visible = GameState.roster.is_empty()
 	if starter_picker.visible:
 		_build_starter_picker()
+	
+	_skin = HudSkin.new()
+	add_child(_skin)
+	_skin.setup(self, panel)
+	_theme_row = HBoxContainer.new()
+	world_view.add_child(_theme_row)
+	GameState.hud_theme_changed.connect(_apply_hud_theme)
+	_apply_hud_theme()
 	#set_panel_open.call_deferred(true)
 
 
@@ -549,20 +565,14 @@ func _update_level_display(_id: StringName = &"") -> void:
 	var text := "LV %d%s" % [p.level, " MAX" if maxed else ""]
 	if level_label.text != text:
 		level_label.text = text
+		if _skin != null:
+			_skin.pop(level_label, 1.3)
 	xp_bar.max_value = GameState.xp_to_next(p.level)
 	xp_bar.value = xp_bar.max_value if maxed else p.xp
 
 
 func _refresh_stats() -> void:
-	var hero := _find_hero(selected_id)
-	if hero == null:
-		stats_label.text = ""
-		return
-	stats_label.text = "HP %d  DMG %d\nDEF %d  SPD %.2f\nCRIT %d%% x%.2f" % [
-		roundi(hero.max_health), roundi(hero.attack_damage),
-		roundi(hero.stats.get_stat(StatBlock.Stat.DEFENSE)), hero.attack_speed,
-		roundi(hero.crit_chance * 100.0), hero.crit_damage,
-	]
+	_stats_panel.set_hero(_find_hero(selected_id))
 
 
 func _find_hero(id: StringName) -> Hero:
@@ -862,6 +872,9 @@ func set_mode(m: Mode) -> void:
 		Mode.WORLD: 
 			_seen_chapter = 0 
 			_refresh_world_view()
+	
+	if _skin != null:
+		_skin.fade_in([inventory_scroll, skill_scroll, party_view, world_view])
 
 
 func _selected_hero_data() -> HeroData:
@@ -1168,6 +1181,17 @@ func _add_skill_row(id: StringName, label: String, _tooltip: String) -> void:
 	skill_list.add_child(b)
 
 
+# Takes the old StatsLabel's place in the hero column.
+func _build_stats_panel() -> void:
+	_stats_panel = StatsPanel.new()
+	_stats_panel.detail_requested.connect(_show_detail)
+	_stats_panel.detail_closed.connect(_hide_detail)
+	var parent := stats_label.get_parent()
+	parent.add_child(_stats_panel)
+	parent.move_child(_stats_panel, stats_label.get_index())
+	stats_label.hide()
+
+
 func _build_node_panel() -> void:
 	_view_row = HBoxContainer.new()
 	var group := ButtonGroup.new()
@@ -1183,11 +1207,11 @@ func _build_node_panel() -> void:
 	_tree_button.text = "TREE"
 	_info_button.pressed.connect(_set_show_tree.bind(false))
 	_tree_button.pressed.connect(_set_show_tree.bind(true))
-
+	
 	skill_view.add_child(_view_row)
 	if header_panel.get_parent() == skill_view:
 		skill_view.move_child(_view_row, header_panel.get_index())
-
+	
 	_node_panel = AbilityNodePanel.new()
 	_node_panel.detail_requested.connect(_show_detail)
 	_node_panel.detail_closed.connect(_hide_detail)
@@ -1238,16 +1262,14 @@ func _style_slot(b: Button, border: Color, dim: bool = false) -> void:
 
 
 func _style_skill_panels() -> void:
-	header_panel.add_theme_stylebox_override("panel", _box(BG_BUTTON, Color("5c6590"), 3))
-	
-	for p: PanelContainer in [description_panel,next_rank_panel,capstone_panel]:
-		p.add_theme_stylebox_override("panel", _box(BG_DARK, Color("41496b"), 3))
-	
+	var t := HudThemeData.by_id(GameState.hud_theme_id)
+	header_panel.add_theme_stylebox_override("panel", _box(t.button, t.border, 3))
+	for p: PanelContainer in [description_panel, next_rank_panel, capstone_panel]:
+		p.add_theme_stylebox_override("panel", _box(t.bg_dark, t.border, 3))
 	skill_view.add_theme_constant_override("separation", 3)
-	skill_title.add_theme_color_override("font_color", Color("f5c66b"))
-	skill_rank.add_theme_color_override("font_color", Color("aeb8df"))
-	
-	capstone_header.add_theme_color_override("font_color", Color("f5c66b"))
+	skill_title.add_theme_color_override("font_color", t.accent)
+	skill_rank.add_theme_color_override("font_color", t.dim_text)
+	capstone_header.add_theme_color_override("font_color", t.accent)
 
 
 func _update_toggle_icon() -> void:
@@ -1355,3 +1377,37 @@ func _hide_detail() -> void:
 func _hook_hover(b: Button, text: String) -> void:
 	b.mouse_entered.connect(_show_detail.bind(b, text))
 	b.mouse_exited.connect(_hide_detail)
+
+
+func _apply_hud_theme() -> void:
+	var t := HudThemeData.by_id(GameState.hud_theme_id)
+	BG_DARK = t.bg_dark
+	BG_BUTTON = t.button
+	BG_HOVER = t.hover
+	_skin.apply(t)
+	_stats_panel.apply_palette(t)
+	_style_skill_panels()
+	_build_theme_row()
+	_refresh_hero()
+
+
+func _build_theme_row() -> void:
+	_hide_detail()
+	_clear(_theme_row)
+	for t in HudThemeData.all():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(16, 16)
+		b.focus_mode = Control.FOCUS_NONE
+		_style_slot(b, t.accent)
+		b.add_theme_stylebox_override("normal", _box(t.button, t.accent))
+		if t.id == GameState.hud_theme_id:
+			b.text = "*"
+		var need := ""
+		if not GameState.owned_hud_themes.has(t.id):
+			if t.required_stage > 0:
+				need = "\nREACH STAGE %d" % t.required_stage
+			elif t.cost > 0:
+				need = "\n%d BITS" % t.cost
+		_hook_hover(b, t.display_name.to_upper() + need)
+		b.pressed.connect(func(): GameState.select_hud_theme(t))
+		_theme_row.add_child(b)

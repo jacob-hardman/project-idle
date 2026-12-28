@@ -47,6 +47,8 @@ func save_game() -> void:
 		"wallet": GameState.wallet,
 		"starter_hero_id": str(GameState.starter_hero_id),
 		"starter_weapon_chest_claimed": GameState.starter_weapon_chest_claimed,
+		"hud_theme": GameState.hud_theme_id,
+		"hud_themes": GameState.owned_hud_themes,
 	}
 	
 	var file := FileAccess.open(slot_path(active_slot), FileAccess.WRITE)
@@ -86,6 +88,10 @@ func load_game() -> void:
 	# Restore starter weapon reward tracking
 	GameState.starter_hero_id = StringName(data.get("starter_hero_id", ""))
 	GameState.starter_weapon_chest_claimed = bool(data.get("starter_weapon_chest_claimed", false))
+	
+	GameState.hud_theme_id = StringName(data.get("hud_theme", "classic"))
+	GameState.owned_hud_themes.assign(data.get("hud_themes", ["classic"]).map(func(s): return StringName(s)))
+	GameState.hud_theme_changed.emit()
 	
 	# Roster and party are saved as ids, then looked up
 	var roster: Array[HeroData] = _ids_to_heroes(data.get("roster", []))

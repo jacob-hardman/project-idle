@@ -314,10 +314,10 @@ columns = 5
 
 [node name="ToggleButton" type="Button" parent="."]
 unique_name_in_owner = true
-offset_left = 284.0
+offset_left = 286.0
 offset_top = 3.0
 offset_right = 300.0
-offset_bottom = 19.0
+offset_bottom = 17.0
 theme_override_font_sizes/font_size = 8
 text = "-"
 
@@ -325,17 +325,21 @@ text = "-"
 unique_name_in_owner = true
 offset_left = 301.0
 offset_top = 3.0
-offset_right = 317.0
-offset_bottom = 19.0
+offset_right = 315.0
+offset_bottom = 17.0
 focus_mode = 0
 theme_override_font_sizes/font_size = 8
 text = "X"
 
 [node name="PanelContainer" type="PanelContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 5.0
-offset_top = 146.0
+offset_top = -142.0
 offset_right = 111.0
-offset_bottom = 180.0
+offset_bottom = -108.0
+grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_fdg6f")
 
 [node name="StageBar" type="VBoxContainer" parent="PanelContainer"]
