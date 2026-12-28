@@ -137,7 +137,7 @@ var BG_DARK := Color("1a1c2c")
 var BG_BUTTON := Color("333c57")
 var BG_HOVER := Color("41496b")
 var _skin: HudSkin
-var _theme_row: HBoxContainer
+var _theme_row: HFlowContainer
 
 
 func _ready() -> void:
@@ -221,7 +221,10 @@ func _ready() -> void:
 	_skin = HudSkin.new()
 	add_child(_skin)
 	_skin.setup(self, panel)
-	_theme_row = HBoxContainer.new()
+	_theme_row = HFlowContainer.new()
+	_theme_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_theme_row.add_theme_constant_override("h_separation", 3)
+	_theme_row.add_theme_constant_override("v_separation", 3)
 	world_view.add_child(_theme_row)
 	GameState.hud_theme_changed.connect(_apply_hud_theme)
 	_apply_hud_theme()

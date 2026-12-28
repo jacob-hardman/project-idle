@@ -79,6 +79,9 @@ func _build(d: HudThemeData) -> Theme:
 	for item: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color"]:
 		t.set_color(item, "Button", d.text)
 	t.set_color("font_disabled_color", "Button", d.dim_text)
+	# Outline matches the panel, so dark text on light themes stays crisp.
+	for type: StringName in [&"Label", &"Button"]:
+		t.set_color("font_outline_color", type, d.bg_dark)
 	return t
 
 

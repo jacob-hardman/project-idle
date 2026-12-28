@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3 uid="uid://dg0g3t76xqd15"]
+
+[ext_resource type="Script" uid="uid://du25pp3vc2n8o" path="res://data/themes/hud_theme_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rain"
+display_name = "Rainfall"
+sort_order = 6
+use_project_theme = false
+bg_dark = Color(0.055, 0.082, 0.11, 1)
+panel = Color(0.094, 0.137, 0.176, 1)
+button = Color(0.149, 0.224, 0.29, 1)
+hover = Color(0.204, 0.314, 0.4, 1)
+border = Color(0.373, 0.529, 0.647, 1)
+accent = Color(0.624, 0.816, 0.941, 1)
+text = Color(0.91, 0.957, 0.988, 1)
+dim_text = Color(0.541, 0.647, 0.722, 1)
+particle_shape = 7
+particle_color = Color(0.498, 0.706, 0.863, 1)
+particle_count = 26
+particle_velocity = Vector2(-10, 70)
+cost = 2500
+required_stage = 0

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemySpawnGroup" load_steps=3 format=3 uid="uid://b6m5hlr1lkx8p"]
+
+[ext_resource type="Resource" uid="uid://eeb6y4vmhyc0" path="res://data/enemies/chapter-1/rock_goblin.tres" id="1_ay3kt"]
+[ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="2_3j3fq"]
+
+[resource]
+script = ExtResource("2_3j3fq")
+enemy_data = ExtResource("1_ay3kt")
+wait_for_clear = true
+count = 10
+metadata/_custom_type_script = "uid://c347k4gxorl50"

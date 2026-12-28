@@ -14,6 +14,7 @@ extends CombatantData
 @export var body_radius: float = 16.0
 @export var hit_frame: int = 3
 @export var queue_gap: float = 10.0
+@export var random_target := false
 
 @export_group("Rewards")
 @export var reward: float = 5.0

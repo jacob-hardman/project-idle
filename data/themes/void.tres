@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"void"
 display_name = "Void"
-sort_order = 1
+sort_order = 12
 use_project_theme = false
 bg_dark = Color(0.027, 0.024, 0.059, 1)
 panel = Color(0.071, 0.055, 0.133, 1)

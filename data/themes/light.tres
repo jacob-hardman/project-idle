@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3 uid="uid://ctriigfacqflx"]
+
+[ext_resource type="Script" uid="uid://du25pp3vc2n8o" path="res://data/themes/hud_theme_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"light"
+display_name = "Light"
+sort_order = 2
+use_project_theme = false
+bg_dark = Color(0.847, 0.824, 0.769, 1)
+panel = Color(0.949, 0.933, 0.89, 1)
+button = Color(0.902, 0.875, 0.8, 1)
+hover = Color(1, 0.973, 0.902, 1)
+border = Color(0.541, 0.51, 0.439, 1)
+accent = Color(0.69, 0.416, 0.118, 1)
+text = Color(0.149, 0.133, 0.18, 1)
+dim_text = Color(0.42, 0.396, 0.345, 1)
+particle_shape = 0
+particle_color = Color(0, 0, 0, 1)
+particle_count = 0
+particle_velocity = Vector2(0, 0)
+cost = 0
+required_stage = 0

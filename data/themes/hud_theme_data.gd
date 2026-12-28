@@ -2,7 +2,7 @@ class_name HudThemeData
 extends Resource
 ## One selectable HUD look. Add a theme by adding a .tres in res://data/themes/.
 
-enum Shape { NONE, DOT, HEART, PETAL, LEAF, SPARK, DUST }
+enum Shape { NONE, DOT, HEART, PETAL, LEAF, SPARK, DUST, RAIN, STORM, SUNRAYS, FOX, CAT, WOLF }
 
 const DIR := "res://data/themes/"
 

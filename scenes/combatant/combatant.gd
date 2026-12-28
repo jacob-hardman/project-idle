@@ -87,6 +87,8 @@ var _cast_released: bool = false
 var abilities: Array[AbilityState] = []
 var _attack_buffs: Dictionary = {}   # source name -> attacks remaining
 
+var random_target := false
+
 var can_focus: bool = false          # set by Hero from HeroData.can_focus
 var focus_target: Combatant = null
 var _focus_marker: FocusMarker
@@ -494,12 +496,20 @@ func _resolve_hit() -> void:
 	if basic_state != null and basic_state.unlocked:
 		dmg = basic_state.data.modify_damage(self, dmg, basic_state.params)
 	
+	if random_target:
+		var options := get_tree().get_nodes_in_group(enemy_group).filter(
+			func(h): return not h.is_dead and h.is_on_screen())
+		if not options.is_empty():
+			_swing_target = options.pick_random()
+	
 	var crit: bool = roll_crit(_swing_target)
 	
 	if crit:
 		dmg *= crit_damage
 	
-	if projectile_scene != null:
+	if random_target and projectile_scene != null:
+		_throw_rock(dmg, crit)
+	elif projectile_scene != null:
 		_fire_projectile(dmg, crit)
 	else:
 		_swing_target.take_damage(dmg, self, crit)
@@ -550,6 +560,18 @@ func _fire_projectile(dmg: float, crit: bool) -> void:
 	
 	p.global_position = global_position + Vector2(muzzle_offset.x * facing, muzzle_offset.y)
 	p.scale.x = facing   # mirror the art for enemies shooting left
+
+
+func _throw_rock(dmg: float, crit: bool) -> void:
+	var rock := projectile_scene.instantiate()
+	
+	var layer: Node = get_tree().get_first_node_in_group(&"projectile_layer")
+	if layer == null:
+		layer = get_parent()
+	layer.add_child(rock)
+	
+	rock.global_position = global_position + Vector2(muzzle_offset.x * facing, muzzle_offset.y)
+	rock.launch(self, _swing_target, dmg, crit, projectile_speed)
 #endregion
 
 

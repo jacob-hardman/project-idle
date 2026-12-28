@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_16wbi"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="2_vu4tn"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_78ryo"]
-[ext_resource type="Resource" uid="uid://c3h7l3ch2niip" path="res://data/enemies/chapter-1/stage1-5-group.tres" id="5_m6m8x"]
+[ext_resource type="Resource" uid="uid://b6m5hlr1lkx8p" path="res://data/enemies/chapter-1/stage1-1-group.tres" id="5_m6m8x"]
 
 [resource]
 script = ExtResource("2_vu4tn")

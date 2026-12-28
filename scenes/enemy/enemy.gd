@@ -51,6 +51,7 @@ func _ready() -> void:
 	is_ranged = data.is_ranged
 	projectile_scene = data.projectile_scene
 	projectile_speed = data.projectile_speed
+	random_target = data.random_target
 	muzzle_offset = data.muzzle_offset
 	reward = data.reward
 	add_to_group("enemies")

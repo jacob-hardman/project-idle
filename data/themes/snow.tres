@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3 uid="uid://bavq1jeguqdxs"]
+
+[ext_resource type="Script" uid="uid://du25pp3vc2n8o" path="res://data/themes/hud_theme_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"snow"
+display_name = "Snowfall"
+sort_order = 3
+use_project_theme = false
+bg_dark = Color(0.086, 0.125, 0.173, 1)
+panel = Color(0.133, 0.188, 0.259, 1)
+button = Color(0.212, 0.286, 0.373, 1)
+hover = Color(0.278, 0.376, 0.478, 1)
+border = Color(0.663, 0.769, 0.867, 1)
+accent = Color(0.886, 0.957, 1, 1)
+text = Color(1, 1, 1, 1)
+dim_text = Color(0.647, 0.725, 0.8, 1)
+particle_shape = 1
+particle_color = Color(1, 1, 1, 1)
+particle_count = 28
+particle_velocity = Vector2(2, 9)
+cost = 3500
+required_stage = 0

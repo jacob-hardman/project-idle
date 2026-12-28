@@ -1,22 +1,23 @@
-[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3 uid="uid://btvvv87d2l7u0"]
 
-[ext_resource type="Script" path="res://data/themes/hud_theme_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://du25pp3vc2n8o" path="res://data/themes/hud_theme_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 id = &"classic"
 display_name = "Classic"
 sort_order = 0
-use_project_theme = true
-bg_dark = Color(0.090, 0.071, 0.075, 1)
-panel = Color(0.141, 0.090, 0.098, 1)
+use_project_theme = false
+bg_dark = Color(0.09, 0.071, 0.075, 1)
+panel = Color(0.141, 0.09, 0.098, 1)
 button = Color(0.459, 0.145, 0.133, 1)
 hover = Color(0.561, 0.188, 0.165, 1)
 border = Color(0.851, 0.384, 0.169, 1)
-accent = Color(0.961, 0.776, 0.420, 1)
+accent = Color(0.961, 0.776, 0.42, 1)
 text = Color(0.957, 0.957, 0.957, 1)
 dim_text = Color(0.788, 0.647, 0.612, 1)
 particle_shape = 0
+particle_color = Color(0, 0, 0, 1)
 particle_count = 0
 particle_velocity = Vector2(0, 0)
 cost = 0

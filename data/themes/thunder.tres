@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3 uid="uid://6gwbr6el0345"]
+
+[ext_resource type="Script" uid="uid://du25pp3vc2n8o" path="res://data/themes/hud_theme_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thunder"
+display_name = "Thunderstorm"
+sort_order = 4
+use_project_theme = false
+bg_dark = Color(0.043, 0.043, 0.078, 1)
+panel = Color(0.082, 0.082, 0.149, 1)
+button = Color(0.153, 0.153, 0.29, 1)
+hover = Color(0.212, 0.212, 0.416, 1)
+border = Color(0.424, 0.424, 0.682, 1)
+accent = Color(1, 0.894, 0.361, 1)
+text = Color(0.933, 0.933, 0.988, 1)
+dim_text = Color(0.565, 0.565, 0.706, 1)
+particle_shape = 8
+particle_color = Color(0.549, 0.612, 0.878, 1)
+particle_count = 34
+particle_velocity = Vector2(-18, 90)
+cost = 0
+required_stage = 25
