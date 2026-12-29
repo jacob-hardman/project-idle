@@ -6,5 +6,6 @@
 [resource]
 script = ExtResource("1_83scw")
 enemy_data = ExtResource("1_jkfah")
+wait_for_clear = true
 count = 1
 metadata/_custom_type_script = "uid://c347k4gxorl50"

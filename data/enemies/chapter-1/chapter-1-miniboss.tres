@@ -112,6 +112,7 @@ stop_distance = 40.0
 body_radius = 16.0
 hit_frame = 3
 queue_gap = 10.0
+random_target = false
 reward = 5.0
 xp_value = 5.0
 health = 80.0
