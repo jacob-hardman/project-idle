@@ -29,8 +29,9 @@ var _wiping: bool = false
 var _killed: int = 0
 var _current_backdrop: BackdropData
 
-var _current_group_index: int = 0
-var _group_spawned: int = 0
+var _waves: Array = []   # each entry is an Array of EnemyData
+var _wave_index: int = 0
+var _wave_spawned: int = 0
 var _stage_enemy_total: int = 0
 
 var _last_stage_index: int = 0
@@ -206,23 +207,49 @@ func start_stage(data: StageData) -> void:
 	_alive = 0
 	_killed = 0
 	
-	_current_group_index = 0
-	_group_spawned = 0
-	
+	_wave_index = 0
+	_wave_spawned = 0
 	_spawn_timer = data.first_spawn_delay
 	_stage_active = true
 	
-	# Calculate total enemies for the stage progress bar.
+	_build_waves(data)
 	_stage_enemy_total = 0
-	for group in data.spawn_groups:
-		if group != null and group.enemy_data != null:
-			_stage_enemy_total += maxi(0, group.count)
-	if data.spawn_groups.is_empty():
-		_stage_enemy_total = data.enemy_count
+	for wave in _waves:
+		_stage_enemy_total += wave.size()
 		
 	stage_progress.emit(0, _stage_enemy_total)
 	
 	_announce_stage()
+
+
+func _build_waves(data: StageData) -> void:
+	_waves.clear()
+	for encounter in data.encounters:
+		if encounter == null:
+			continue
+		var units: Array = []
+		for enemy in encounter.enemies:
+			for i in encounter.enemies[enemy]:
+				units.append(enemy)
+		if not units.is_empty():
+			_waves.append(units)
+	if not _waves.is_empty():
+		return
+	
+	var wave: Array = []
+	for group in data.spawn_groups:
+		if group == null or group.enemy_data == null:
+			continue
+		for i in group.count:
+			wave.append(group.enemy_data)
+		if group.wait_for_clear:
+			_waves.append(wave)
+			wave = []
+	if wave.is_empty() and _waves.is_empty() and not data.enemy_pool.is_empty():
+		for i in data.enemy_count:
+			wave.append(data.enemy_pool.pick_random())
+	if not wave.is_empty():
+		_waves.append(wave)
 
 
 func _announce_stage() -> void:
@@ -281,73 +308,27 @@ func _play_chapter_transition() -> void:
 
 
 func _update_spawner(delta: float) -> void:
-	if _transitioning:   # NEW
+	if _transitioning or GameState.party.is_empty() or not _stage_active:
 		return
 	
-	if GameState.party.is_empty():
-		return   # no enemies until the player has a hero
-	
-	if not _stage_active:
+	if _wave_index >= _waves.size():
+		if _alive == 0:
+			_finish_stage()
 		return
 	
-	# GROUP-BASED SPAWNING
-	if not stage_data.spawn_groups.is_empty():
-		
-		while _current_group_index < stage_data.spawn_groups.size():
-			var group: EnemySpawnGroup = stage_data.spawn_groups[_current_group_index]
-			
-			if group == null or group.enemy_data == null or group.count <= 0:
-				push_warning("Skipping invalid enemy spawn group in stage %d-%d." % [
-					stage_data.chapter,
-					stage_data.stage
-				])
-				_current_group_index += 1
-				_group_spawned = 0
-				continue
-				
-			break
-		
-		# All groups have been completed.
-		if _current_group_index >= stage_data.spawn_groups.size():
-			if _alive == 0:
-				_finish_stage()
-			return
-		
-		var current_group: EnemySpawnGroup = stage_data.spawn_groups[_current_group_index]
-		
-		# Spawn remaining enemies in this group.
-		if _group_spawned < current_group.count:
-			_spawn_timer -= delta
-			
-			if _spawn_timer <= 0.0 and _alive < stage_data.max_alive:
-				_spawn_enemy(current_group.enemy_data)
-				_group_spawned += 1
-				
-				_spawn_timer = randf_range(
-					stage_data.spawn_interval.x,
-					stage_data.spawn_interval.y
-				)
-		
-		elif _alive == 0 or not current_group.wait_for_clear:
-			_current_group_index += 1
-			_group_spawned = 0
-			
-			_spawn_timer = randf_range(
-				stage_data.spawn_interval.x,
-				stage_data.spawn_interval.y
-			)
-		
-		return
-	
-	if _spawned < stage_data.enemy_count:
-		_spawn_timer -= delta
-		# If the cap is reached, the timer waits at 0 and fires as soon as one dies
-		if _spawn_timer <= 0.0 and _alive < stage_data.max_alive:
-			_spawn_enemy(stage_data.enemy_pool.pick_random())
+	var wave: Array = _waves[_wave_index]
+	if _wave_spawned >= wave.size():
+		if _alive == 0:
+			_wave_index += 1
+			_wave_spawned = 0
 			_spawn_timer = randf_range(stage_data.spawn_interval.x, stage_data.spawn_interval.y)
-	elif _alive == 0:
-		_stage_active = false
-		stage_cleared.emit()
+		return
+	
+	_spawn_timer -= delta
+	if _spawn_timer <= 0.0 and _alive < stage_data.max_alive:
+		_spawn_enemy(wave[_wave_spawned])
+		_wave_spawned += 1
+		_spawn_timer = randf_range(stage_data.spawn_interval.x, stage_data.spawn_interval.y)
 
 
 func _unhandled_input(event: InputEvent) -> void:

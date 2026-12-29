@@ -1,17 +1,19 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=6 format=3 uid="uid://c8krnp0werwkk"]
+[gd_resource type="Resource" script_class="StageData" load_steps=7 format=3 uid="uid://c8krnp0werwkk"]
 
 [ext_resource type="Resource" uid="uid://cobpm8ovip8q4" path="res://data/backdrop/chapter-1/plains-backdrop.tres" id="1_1cirn"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_16wbi"]
+[ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_m6m8x"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="2_vu4tn"]
+[ext_resource type="Resource" uid="uid://dbyvlkuuhgyr4" path="res://data/enemies/2_melee_1_rock.tres" id="3_na367"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_78ryo"]
-[ext_resource type="Resource" uid="uid://b6m5hlr1lkx8p" path="res://data/enemies/chapter-1/stage1-1-group.tres" id="5_m6m8x"]
 
 [resource]
 script = ExtResource("2_vu4tn")
 chapter = 1
 stage = 1
 enemy_pool = Array[ExtResource("1_16wbi")]([])
-spawn_groups = Array[ExtResource("5_78ryo")]([ExtResource("5_m6m8x")])
+spawn_groups = Array[ExtResource("5_78ryo")]([])
+encounters = Array[ExtResource("2_m6m8x")]([ExtResource("3_na367")])
 enemy_count = 10
 spawn_interval = Vector2(1, 3)
 max_alive = 6

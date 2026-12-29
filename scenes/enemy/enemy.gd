@@ -5,6 +5,8 @@ signal died(enemy: Enemy)
 
 @export var data: EnemyData
 
+const REACH_MARGIN := 4.0
+
 var reward: float
 var engaged: bool = false
 var stat_mult_health: float = 1.0
@@ -64,12 +66,33 @@ func _process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	
 	target = _find_target()
-	target_in_range = target != null and _distance_to(target) <= attack_range
+	target_in_range = target != null and _distance_to(target) <= attack_range and _can_attack_from_here()
 	
 	if target != null:
 		_fight(delta)
 	else:
 		_play(&"idle")
+
+
+func _can_attack_from_here() -> bool:
+	if not is_ranged:
+		return true
+	if not is_on_screen():
+		return false
+	var reach: float = _melee_reach_x()
+	return reach == INF or global_position.x <= reach - REACH_MARGIN
+
+
+# Closest reach limit among the melee heroes that can attack. INF if none.
+func _melee_reach_x() -> float:
+	var reach: float = INF
+	for n in get_tree().get_nodes_in_group(enemy_group):
+		var hero := n as Hero
+		if hero == null or hero.is_dead or hero.is_ranged:
+			continue
+		if hero.melee_rank() < Hero.MAX_MELEE_ATTACKERS:
+			reach = minf(reach, hero.max_reach_x())
+	return reach
 
 
 func _on_damaged(_source: Combatant) -> void:

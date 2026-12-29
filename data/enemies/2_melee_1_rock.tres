@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EncounterData" load_steps=5 format=3 uid="uid://dbyvlkuuhgyr4"]
+
+[ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_egthp"]
+[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="2_kywf5"]
+[ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_r8yft"]
+[ext_resource type="Resource" uid="uid://eeb6y4vmhyc0" path="res://data/enemies/chapter-1/rock_goblin.tres" id="3_kywf5"]
+
+[resource]
+script = ExtResource("2_r8yft")
+enemies = Dictionary[ExtResource("1_egthp"), int]({
+ExtResource("2_kywf5"): 2,
+ExtResource("3_kywf5"): 1
+})
+metadata/_custom_type_script = "uid://je8jig0m7eii"

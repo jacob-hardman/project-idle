@@ -2,41 +2,41 @@
 
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_k8w36"]
 [ext_resource type="PackedScene" uid="uid://6lyrwykrbxbb" path="res://scenes/projectile/RockProjectile.tscn" id="1_lpb2d"]
-[ext_resource type="Texture2D" uid="uid://djdvevj7ft8gu" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack1.png" id="2_lpb2d"]
-[ext_resource type="Texture2D" uid="uid://ceol2gi5l5sx7" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack2.png" id="3_g8wpm"]
-[ext_resource type="Texture2D" uid="uid://urdm7g0ytn3r" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack3.png" id="4_v7go3"]
-[ext_resource type="Texture2D" uid="uid://d2oosdu0mifux" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack4.png" id="5_k7yoe"]
-[ext_resource type="Texture2D" uid="uid://ug4ludjsgq8e" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack5.png" id="6_3a8hg"]
-[ext_resource type="Texture2D" uid="uid://bb0rqrvhng0o7" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack6.png" id="7_7llwb"]
-[ext_resource type="Texture2D" uid="uid://catn12t6mr3ui" path="res://assets/art/sprites/enemies/goblin/idle/goblin-idle1.png" id="8_0fm68"]
-[ext_resource type="Texture2D" uid="uid://b76erkw7ato7u" path="res://assets/art/sprites/enemies/goblin/idle/goblin-idle2.png" id="9_s4apd"]
-[ext_resource type="Texture2D" uid="uid://dcq1uhf371mv6" path="res://assets/art/sprites/enemies/goblin/run/goblin-run1.png" id="10_8sdf7"]
-[ext_resource type="Texture2D" uid="uid://csufa1v5flq4q" path="res://assets/art/sprites/enemies/goblin/run/goblin-run2.png" id="11_x2jdt"]
-[ext_resource type="Texture2D" uid="uid://cd4so3ks1vkvm" path="res://assets/art/sprites/enemies/goblin/run/goblin-run3.png" id="12_76jxp"]
-[ext_resource type="Texture2D" uid="uid://bd5714nluwcby" path="res://assets/art/sprites/enemies/goblin/run/goblin-run4.png" id="13_hyavm"]
-[ext_resource type="Texture2D" uid="uid://rvn5lvl4jcqq" path="res://assets/art/sprites/enemies/goblin/run/goblin-run5.png" id="14_tbxwg"]
-[ext_resource type="Texture2D" uid="uid://ce1p3cl7us25i" path="res://assets/art/sprites/enemies/goblin/run/goblin-run6.png" id="15_63hkt"]
+[ext_resource type="Texture2D" uid="uid://b0sj07buqu3vf" path="res://assets/art/sprites/enemies/rockGoblin/attack/rock-goblin-throw1.png" id="3_lpb2d"]
+[ext_resource type="Texture2D" uid="uid://d2mf5dvi0xysr" path="res://assets/art/sprites/enemies/rockGoblin/attack/rock-goblin-throw2.png" id="4_g8wpm"]
+[ext_resource type="Texture2D" uid="uid://bbyy5rkieqiy2" path="res://assets/art/sprites/enemies/rockGoblin/attack/rock-goblin-throw3.png" id="5_v7go3"]
+[ext_resource type="Texture2D" uid="uid://dlqioerew0qqg" path="res://assets/art/sprites/enemies/rockGoblin/attack/rock-goblin-throw4.png" id="6_k7yoe"]
+[ext_resource type="Texture2D" uid="uid://c7bdj5cvijjyx" path="res://assets/art/sprites/enemies/rockGoblin/attack/rock-goblin-throw5.png" id="7_3a8hg"]
+[ext_resource type="Texture2D" uid="uid://c6rgj4m184nm3" path="res://assets/art/sprites/enemies/rockGoblin/attack/rock-goblin-throw6.png" id="8_7llwb"]
+[ext_resource type="Texture2D" uid="uid://db6tx5ntvo0q1" path="res://assets/art/sprites/enemies/rockGoblin/idle/rock-goblin-idle1.png" id="9_0fm68"]
+[ext_resource type="Texture2D" uid="uid://cw24owu14n1ro" path="res://assets/art/sprites/enemies/rockGoblin/idle/rock-goblin-idle2.png" id="10_s4apd"]
+[ext_resource type="Texture2D" uid="uid://g866c1x6ugjd" path="res://assets/art/sprites/enemies/rockGoblin/run/rock-goblin-run1.png" id="11_8sdf7"]
+[ext_resource type="Texture2D" uid="uid://dp6dxbao7wb33" path="res://assets/art/sprites/enemies/rockGoblin/run/rock-goblin-run2.png" id="12_x2jdt"]
+[ext_resource type="Texture2D" uid="uid://yo5fjwi2m67f" path="res://assets/art/sprites/enemies/rockGoblin/run/rock-goblin-run3.png" id="13_76jxp"]
+[ext_resource type="Texture2D" uid="uid://b6u7iexvxse4d" path="res://assets/art/sprites/enemies/rockGoblin/run/rock-goblin-run4.png" id="14_hyavm"]
+[ext_resource type="Texture2D" uid="uid://dto13hb37fqv4" path="res://assets/art/sprites/enemies/rockGoblin/run/rock-goblin-run5.png" id="15_tbxwg"]
+[ext_resource type="Texture2D" uid="uid://cdeghvueeo72r" path="res://assets/art/sprites/enemies/rockGoblin/run/rock-goblin-run6.png" id="16_63hkt"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_3jhyh"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_lpb2d")
+"texture": ExtResource("3_lpb2d")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_g8wpm")
+"texture": ExtResource("4_g8wpm")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_v7go3")
+"texture": ExtResource("5_v7go3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_k7yoe")
+"texture": ExtResource("6_k7yoe")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_3a8hg")
+"texture": ExtResource("7_3a8hg")
 }, {
 "duration": 1.0,
-"texture": ExtResource("7_7llwb")
+"texture": ExtResource("8_7llwb")
 }],
 "loop": true,
 "name": &"attack",
@@ -44,10 +44,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_0fm68")
+"texture": ExtResource("9_0fm68")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_s4apd")
+"texture": ExtResource("10_s4apd")
 }],
 "loop": true,
 "name": &"death",
@@ -55,10 +55,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_0fm68")
+"texture": ExtResource("9_0fm68")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_s4apd")
+"texture": ExtResource("10_s4apd")
 }],
 "loop": true,
 "name": &"default",
@@ -66,10 +66,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_0fm68")
+"texture": ExtResource("9_0fm68")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_s4apd")
+"texture": ExtResource("10_s4apd")
 }],
 "loop": true,
 "name": &"idle",
@@ -77,22 +77,22 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("10_8sdf7")
+"texture": ExtResource("11_8sdf7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_x2jdt")
+"texture": ExtResource("12_x2jdt")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_76jxp")
+"texture": ExtResource("13_76jxp")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_hyavm")
+"texture": ExtResource("14_hyavm")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_tbxwg")
+"texture": ExtResource("15_tbxwg")
 }, {
 "duration": 1.0,
-"texture": ExtResource("15_63hkt")
+"texture": ExtResource("16_63hkt")
 }],
 "loop": true,
 "name": &"run",
@@ -105,13 +105,13 @@ id = &"rock_goblin"
 display_name = "Rock Goblin"
 sprite_frames = SubResource("SpriteFrames_3jhyh")
 faces_right = true
-attack_range = 100.0
+attack_range = 120.0
 attack_cooldown = 1.5
 move_speed = 30.0
 is_ranged = true
 stop_distance = 40.0
 body_radius = 16.0
-hit_frame = 3
+hit_frame = 5
 queue_gap = 10.0
 random_target = true
 reward = 5.0

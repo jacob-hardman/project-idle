@@ -311,17 +311,23 @@ func _find_target() -> Combatant:
 #region Fight loop and movement
 func _fight(delta: float) -> void:
 	var dist: float = _distance_to(target)
+	var in_position: bool = _can_attack_from_here()
 	
 	var moved: bool = false
-	if dist > _hold_distance():
+	if dist > _hold_distance() or not in_position:
 		moved = _step_forward(delta)
 	
-	if dist <= attack_range and _cooldown <= 0.0 and not _pending_hit:
+	if in_position and dist <= attack_range and _cooldown <= 0.0 and not _pending_hit:
 		_try_attack()
 	elif moved:
 		_play(&"run")
 	else:
 		_play(&"idle")
+
+
+# Overridden by Enemy
+func _can_attack_from_here() -> bool:
+	return true
 
 
 func _hold_distance() -> float:
@@ -360,7 +366,7 @@ func _blocker_limit() -> float:
 		if ally == null or ally == self or ally.is_dead:
 			continue
 		if (ally.global_position.x - global_position.x) * facing > 0.0:
-			var l: float = ally.global_position.x - facing * queue_gap
+			var l: float = ally.global_position.x - facing * _gap_behind(ally)
 			limit = minf(limit, l) if facing > 0 else maxf(limit, l)
 	
 	# Opponents in front: never overlap their body
@@ -374,6 +380,12 @@ func _blocker_limit() -> float:
 			limit = minf(limit, l) if facing > 0 else maxf(limit, l)
 	
 	return limit
+
+
+# Overridden by Hero
+func _gap_behind(_ally: Combatant) -> float:
+	return queue_gap
+
 
 func is_on_screen() -> bool:
 	var x: float = global_position.x

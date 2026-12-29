@@ -6,6 +6,8 @@ signal died(hero: Hero)
 # Must stay below the world's scroll_speed so returning heroes still look like they move forward.
 const RETURN_SPEED := 40.0
 const FX_FEET_Y := 15.0
+const SUPPORT_GAP := 14.0        # how close the 2nd melee stands behind the 1st
+const MAX_MELEE_ATTACKERS := 2
 
 @export var data: HeroData
 
@@ -73,7 +75,7 @@ func _process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	
 	target = _find_target()
-	target_in_range = target != null and _distance_to(target) <= attack_range
+	target_in_range = target != null and _distance_to(target) <= attack_range and _can_attack_from_here()
 	
 	if is_casting():    # ADD: no walking or attacking mid-cast
 		return
@@ -195,10 +197,48 @@ func _on_progress_changed(id: StringName) -> void:
 
 
 func _step_forward(delta: float) -> bool:
-	var max_x: float = slot_x + leash
+	var max_x: float = max_forward_x()
 	if global_position.x >= max_x:
 		return false
 	var old_x: float = global_position.x
 	var moved: bool = super._step_forward(delta)
 	global_position.x = minf(global_position.x, max_x)   # never overshoot the leash
 	return moved and global_position.x > old_x
+
+
+# Living melee heroes ahead of this one, front-most first.
+func _melee_ahead() -> Array[Hero]:
+	var out: Array[Hero] = []
+	for n in get_tree().get_nodes_in_group(ally_group):
+		var h := n as Hero
+		if h != null and h != self and not h.is_dead and not h.is_ranged and h.slot_x > slot_x:
+			out.append(h)
+	out.sort_custom(func(a: Hero, b: Hero) -> bool: return a.slot_x > b.slot_x)
+	return out
+
+
+# 0 = front melee, 1 = second, and so on.
+func melee_rank() -> int:
+	return _melee_ahead().size()
+
+
+func max_forward_x() -> float:
+	var own: float = slot_x + leash
+	var ahead: Array[Hero] = _melee_ahead()
+	if is_ranged or ahead.size() != 1:
+		return own
+	return maxf(own, ahead[0].slot_x + ahead[0].leash - SUPPORT_GAP)
+
+
+func max_reach_x() -> float:
+	return max_forward_x() + attack_range
+
+
+func _can_attack_from_here() -> bool:
+	return is_ranged or melee_rank() < MAX_MELEE_ATTACKERS
+
+
+func _gap_behind(ally: Combatant) -> float:
+	if not is_ranged and not ally.is_ranged and melee_rank() == 1:
+		return SUPPORT_GAP
+	return queue_gap

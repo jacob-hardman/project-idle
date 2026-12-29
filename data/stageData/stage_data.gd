@@ -9,6 +9,7 @@ extends Resource
 
 # Ordered enemy groups.
 @export var spawn_groups: Array[EnemySpawnGroup] = []
+@export var encounters: Array[EncounterData] = []
 
 @export var enemy_count: int = 10
 @export var spawn_interval: Vector2 = Vector2(1.0, 3.0)
