@@ -10,7 +10,7 @@ const BAG_MAX_COLUMNS := 6
 const SLOT_SIZE := Vector2(24, 24)
 const TOAST_TIME := 2.5
 const SLOT_SHORT := ["WPN", "HED", "CHS", "HND", "LEG", "BTS"]
-const GEAR_SLOT_SIZE := Vector2(16, 16)   # wide enough for 3 letters in Silkscreen 8
+const GEAR_SLOT_SIZE := Vector2(18, 18)   # wide enough for 3 letters in Silkscreen 8
 const GEAR_LEFT := [GearItem.Slot.HANDS, GearItem.Slot.LEGS, GearItem.Slot.BOOTS]
 const GEAR_RIGHT := [GearItem.Slot.WEAPON, GearItem.Slot.HEAD, GearItem.Slot.CHEST]
 const RARITY_COLORS := [
@@ -139,6 +139,9 @@ var BG_HOVER := Color("41496b")
 var _skin: HudSkin
 var _theme_row: HFlowContainer
 
+var _portrait_frame: HudFrame
+var _tab_frame: HudFrame
+
 
 func _ready() -> void:
 	roster_action.focus_mode = Control.FOCUS_NONE
@@ -209,6 +212,9 @@ func _ready() -> void:
 	
 	_build_stats_panel()
 	
+	gear_left.add_theme_constant_override("separation", 1)
+	gear_right.add_theme_constant_override("separation", 1)
+	
 	_toast_timer = Timer.new()
 	_toast_timer.one_shot = true
 	_toast_timer.timeout.connect(_hide_detail)
@@ -227,6 +233,9 @@ func _ready() -> void:
 	_theme_row.add_theme_constant_override("v_separation", 3)
 	world_view.add_child(_theme_row)
 	GameState.hud_theme_changed.connect(_apply_hud_theme)
+	
+	_portrait_frame = HudFrame.new()
+	portrait.add_child(_portrait_frame)
 	_apply_hud_theme()
 	#set_panel_open.call_deferred(true)
 
@@ -514,6 +523,7 @@ func _rebuild_tabs() -> void:
 		b.custom_minimum_size = Vector2(26, 26)
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_select.bind(hd.id))
+		b.set_meta(&"hero_id", hd.id)
 		hero_tabs.add_child(b)
 	
 	if not GameState.party.is_empty() \
@@ -558,6 +568,21 @@ func _refresh_hero() -> void:
 	
 	if mode == Mode.WORLD:
 		_refresh_world_view()
+	
+	_update_frames()
+
+
+func _update_frames() -> void:
+	var style := HudThemeData.by_id(GameState.hud_theme_id).frame_style
+	_portrait_frame.set_style(style)
+	
+	if is_instance_valid(_tab_frame):
+		_tab_frame.queue_free()
+	for b in hero_tabs.get_children():
+		if b.get_meta(&"hero_id", &"") == selected_id:
+			_tab_frame = HudFrame.new()
+			b.add_child(_tab_frame)
+			_tab_frame.set_style(style)
 
 
 func _update_level_display(_id: StringName = &"") -> void:
@@ -602,15 +627,16 @@ func _make_gear_button(p: HeroProgress, slot: GearItem.Slot) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = GEAR_SLOT_SIZE
 	b.focus_mode = Control.FOCUS_NONE
-	b.text = SLOT_SHORT[slot]
+	
 	if p.equipment.has(slot):
 		var item: GearItem = p.equipment[slot]
-		b.self_modulate = RARITY_COLORS[item.rarity]
+		_set_gear_art(b, item)
 		b.mouse_entered.connect(_show_item_card.bind(
 			b, item, "EQUIPPED", GearComparePopup.COL_DIM))
 		b.mouse_exited.connect(_hide_detail)
 		b.pressed.connect(GameState.unequip_slot.bind(selected_id, slot))
 	else:
+		b.text = SLOT_SHORT[slot]
 		b.self_modulate = Color(1, 1, 1, 0.4)
 		_hook_hover(b, "Empty %s slot" % GearItem.SLOT_NAMES[slot])
 	return b
@@ -623,8 +649,7 @@ func _refresh_inventory() -> void:
 	for item in GameState.inventory:
 		var b := Button.new()
 		b.custom_minimum_size = SLOT_SIZE
-		b.text = SLOT_SHORT[item.slot]
-		b.self_modulate = RARITY_COLORS[item.rarity]
+		_set_gear_art(b, item)
 		b.disabled = not GameState.can_equip(selected_id, item)
 		_hook_compare(b, item)
 		b.pressed.connect(GameState.equip_item.bind(selected_id, item))
@@ -822,10 +847,13 @@ func _chest_result_text(id: StringName, result: Dictionary) -> String:
 		return str(result["error"])
 	var cd: ChestData = GameState.chest_db[id]
 	var lines: PackedStringArray = [cd.display_name.to_upper()]
+	
 	for item: GearItem in result["gear"]:
 		lines.append("%s %s" % [GearItem.Rarity.keys()[item.rarity],
-			String(GearItem.SLOT_NAMES[item.slot]).to_upper()])
+			item.display_name().to_upper()])
+	
 	lines.append("+%d GOLD" % int(result["gold"]))
+	
 	if int(result["key_count"]) > 0:
 		lines.append("+%d KEY" % int(result["key_count"]))
 	return "\n".join(lines)
@@ -1187,6 +1215,8 @@ func _add_skill_row(id: StringName, label: String, _tooltip: String) -> void:
 # Takes the old StatsLabel's place in the hero column.
 func _build_stats_panel() -> void:
 	_stats_panel = StatsPanel.new()
+	_stats_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_stats_panel.custom_minimum_size.y = 28 
 	_stats_panel.detail_requested.connect(_show_detail)
 	_stats_panel.detail_closed.connect(_hide_detail)
 	var parent := stats_label.get_parent()
@@ -1262,6 +1292,18 @@ func _style_slot(b: Button, border: Color, dim: bool = false) -> void:
 	b.add_theme_stylebox_override("hover", _box(BG_HOVER, border.lightened(0.3)))
 	b.add_theme_stylebox_override("pressed", _box(BG_DARK, border))
 	b.add_theme_stylebox_override("disabled", _box(BG_DARK, border.darkened(0.6)))
+
+
+func _set_gear_art(b: Button, item: GearItem) -> void:
+	var tex := item.icon()
+	if tex == null:   # no art yet: keep the text label
+		b.text = SLOT_SHORT[item.slot]
+		b.self_modulate = RARITY_COLORS[item.rarity]
+		return
+	b.icon = tex
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	_style_slot(b, RARITY_COLORS[item.rarity])   # rarity shows on the border
 
 
 func _style_skill_panels() -> void:

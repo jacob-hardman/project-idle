@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=3 format=3 uid="uid://duqbt5ngl4v78"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_31mxt"]
+[ext_resource type="Texture2D" uid="uid://uuvw6xut2aqy" path="res://assets/art/ui/gear/ranger-cloak.png" id="1_u2nk0"]
+
+[resource]
+script = ExtResource("1_31mxt")
+id = &"ranger_cloak"
+display_name = "Ranger's Cloak"
+slot = 2
+icon = ExtResource("1_u2nk0")
+weapon_stat = 6
+drop_weight = 1.0
+set_id = &""
+metadata/_custom_type_script = "uid://be1vh48j4frm8"

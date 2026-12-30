@@ -8,6 +8,7 @@ id = &"sunshine"
 display_name = "Sunshine"
 sort_order = 5
 use_project_theme = false
+frame_style = 1
 bg_dark = Color(0.227, 0.153, 0.031, 1)
 panel = Color(0.353, 0.239, 0.047, 1)
 button = Color(0.541, 0.376, 0.071, 1)

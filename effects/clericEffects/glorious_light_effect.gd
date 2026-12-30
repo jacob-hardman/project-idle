@@ -21,7 +21,7 @@ const DRAIN_TIME := 0.14     # rest of the beam pours in
 const BLESS_TIME := 1.10     # basking light on the party
 
 const BEAM_WIDTH := 10.0
-const LIGHT_SIZE := Vector2(28.0, 40.0)   # area lit around each hero
+const LIGHT_SIZE := Vector2(24.0, 40.0)   # area lit around each hero
 const DROPS := 12            # falling motes per hero
 const DROP_SPEED := 1.3      # falls per second
 

@@ -53,6 +53,7 @@ const PERCENT_STATS := [
 ]
 
 var slot: Slot
+var base_id: StringName = &""
 var rarity: Rarity
 var item_level: int = 1
 var main_stat: StatBlock.Stat    # weapons: the primary stat, used by can_equip()
@@ -94,6 +95,7 @@ func apply_to(stats: StatBlock, source: StringName) -> void:
 func to_dict() -> Dictionary:
 	return {
 		"slot": slot,
+		"base_id": str(base_id),
 		"rarity": rarity,
 		"item_level": item_level,
 		"mains": mains,
@@ -105,6 +107,7 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> GearItem:
 	var item := GearItem.new()
 	item.slot = int(d.get("slot", 0)) as Slot
+	item.base_id = StringName(d.get("base_id", ""))
 	item.rarity = int(d.get("rarity", 0)) as Rarity
 	item.item_level = int(d.get("item_level", 1))
 	item.main_stat = int(d.get("main_stat", 0)) as StatBlock.Stat
@@ -128,8 +131,22 @@ static func format_stat(stat: int, value: float, pct: bool) -> String:
 	return "+%s %s" % [snappedf(value, 0.1), STAT_NAMES[stat]]
 
 
+func base() -> GearBaseData:
+	return GameState.gear_db.get(base_id)
+
+
+func icon() -> Texture2D:
+	var b := base()
+	return b.icon if b != null else null
+
+
+func display_name() -> String:
+	var b := base()
+	return b.display_name if b != null else SLOT_NAMES[slot]
+
+
 func describe() -> String:
-	var lines: PackedStringArray = ["%s %s" % [RARITY_NAMES[rarity], SLOT_NAMES[slot]]]
+	var lines: PackedStringArray = ["%s %s" % [RARITY_NAMES[rarity], display_name()]]
 	for m in mains:
 		lines.append(format_stat(m["stat"], m["value"], false))
 	lines.append("--")

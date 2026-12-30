@@ -3,6 +3,7 @@ extends Resource
 ## One selectable HUD look. Add a theme by adding a .tres in res://data/themes/.
 
 enum Shape { NONE, DOT, HEART, PETAL, LEAF, SPARK, DUST, RAIN, STORM, SUNRAYS, FOX, CAT, WOLF }
+enum Frame { NONE, SUN }
 
 const DIR := "res://data/themes/"
 
@@ -10,6 +11,7 @@ const DIR := "res://data/themes/"
 @export var display_name: String
 @export var sort_order: int = 0
 @export var use_project_theme: bool = false   # true = keep hud_theme.tres untouched
+@export var frame_style: Frame = Frame.NONE
 
 @export_group("Palette")
 @export var bg_dark: Color

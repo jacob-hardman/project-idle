@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=3 format=3 uid="uid://kove8pmi6axt"]
+
+[ext_resource type="Texture2D" uid="uid://ck2ntuwti1ndo" path="res://assets/art/ui/gear/ranger-mask.png" id="1_40vgd"]
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_txc83"]
+
+[resource]
+script = ExtResource("1_txc83")
+id = &"ranger_mask"
+display_name = "Ranger's Mask"
+slot = 1
+icon = ExtResource("1_40vgd")
+weapon_stat = 6
+drop_weight = 1.0
+set_id = &""
+metadata/_custom_type_script = "uid://be1vh48j4frm8"

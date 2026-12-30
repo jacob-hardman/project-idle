@@ -35,7 +35,8 @@ var is_scrolling: bool = true
 var in_combat: bool = false
 var hero_db: Dictionary = {}                 # StringName -> HeroData
 var progress: Dictionary = {}                # StringName -> HeroProgress
-var chest_db: Dictionary = {} 
+var chest_db: Dictionary = {}
+var gear_db: Dictionary = {}
 var inventory: Array[GearItem] = []
 var chapter: int = 1
 var stage: int = 1
@@ -56,6 +57,7 @@ var owned_hud_themes: Array[StringName] = [&"classic"]
 func _ready() -> void:
 	_load_hero_db()
 	_load_chest_db()
+	_load_gear_db()
 	_apply_dev_unlock()
 
 
@@ -133,6 +135,16 @@ func _load_chest_db() -> void:
 			chest_db[cd.id] = cd
 
 
+func _load_gear_db() -> void:
+	for file in DirAccess.get_files_at("res://data/gear"):
+		var clean: String = file.trim_suffix(".remap")
+		if not clean.ends_with(".tres"):
+			continue
+		var gd := load("res://data/gear/" + clean) as GearBaseData
+		if gd != null:
+			gear_db[gd.id] = gd
+
+
 func all_chests_sorted() -> Array[ChestData]:
 	var out: Array[ChestData] = []
 	for cd in chest_db.values():
@@ -185,6 +197,36 @@ func get_progress(id: StringName) -> HeroProgress:
 
 
 # --- Gear ---
+# Rolls stats, then picks which piece of gear it is.
+func roll_gear(slot: GearItem.Slot, rarity: GearItem.Rarity, item_level: int,
+		weapon_stat: StatBlock.Stat = StatBlock.Stat.STRENGTH) -> GearItem:
+	var item := GearItem.roll(slot, rarity, item_level, weapon_stat)
+	var base := _pick_gear_base(slot, weapon_stat)
+	if base != null:
+		item.base_id = base.id
+	return item
+
+
+func _pick_gear_base(slot: GearItem.Slot, weapon_stat: StatBlock.Stat) -> GearBaseData:
+	var options: Array[GearBaseData] = []
+	var total := 0.0
+	for b: GearBaseData in gear_db.values():
+		if b.slot != slot or b.drop_weight <= 0.0:
+			continue
+		if slot == GearItem.Slot.WEAPON and b.weapon_stat != weapon_stat:
+			continue
+		options.append(b)
+		total += b.drop_weight
+	if options.is_empty():
+		return null   # no art for this slot yet
+	var pick := randf() * total
+	for b in options:
+		pick -= b.drop_weight
+		if pick <= 0.0:
+			return b
+	return options.back()
+
+
 func add_to_inventory(item: GearItem) -> bool:
 	if inventory_full():
 		return false   # caller decides what to do (auto-sell, drop, etc.)
@@ -405,7 +447,7 @@ func open_chest(id: StringName) -> Dictionary:
 		
 		if i == 0 and give_starter_weapon:
 			# Guaranteed Common weapon matching the starter hero.
-			item = GearItem.roll(
+			item = roll_gear(
 				GearItem.Slot.WEAPON,
 				GearItem.Rarity.COMMON,
 				item_level,
@@ -415,7 +457,7 @@ func open_chest(id: StringName) -> Dictionary:
 		else:
 			# All subsequent gear remains random.
 			var slot := GearItem.Slot.values().pick_random() as GearItem.Slot
-			item = GearItem.roll(
+			item = roll_gear(
 				slot,
 				cd.roll_rarity(item_level),
 				item_level,
