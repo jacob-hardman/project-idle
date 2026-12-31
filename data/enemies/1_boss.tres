@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EncounterData" load_steps=4 format=3 uid="uid://birondt5eg8p"]
+[gd_resource type="Resource" script_class="EncounterData" load_steps=4 format=3 uid="uid://d3tjepufhcbi2"]
 
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_5pguy"]
 [ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_uorhe"]
-[ext_resource type="Resource" uid="uid://c5rh3rqcpd2th" path="res://data/enemies/chapter-1/chapter-1-miniboss.tres" id="2_vl1a2"]
+[ext_resource type="Resource" uid="uid://cjnvdc772sp00" path="res://data/enemies/chapter-1/goblin-chieftain.tres" id="2_vl1a2"]
 
 [resource]
 script = ExtResource("2_uorhe")

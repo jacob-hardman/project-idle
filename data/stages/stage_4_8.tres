@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=8 format=3 uid="uid://d2bup3fwgwiym"]
+
+[ext_resource type="Resource" uid="uid://cobpm8ovip8q4" path="res://data/backdrop/chapter-1/plains-backdrop.tres" id="1_xdi4a"]
+[ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_wpfak"]
+[ext_resource type="Resource" uid="uid://dbyvlkuuhgyr4" path="res://data/enemies/2_melee_1_rock.tres" id="3_von37"]
+[ext_resource type="Resource" uid="uid://1lo217cnapca" path="res://data/enemies/4_melee.tres" id="4_k8mmi"]
+[ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="5_je3dt"]
+[ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="6_6tbjc"]
+[ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="7_kehqc"]
+
+[resource]
+script = ExtResource("6_6tbjc")
+chapter = 4
+stage = 8
+enemy_pool = Array[ExtResource("5_je3dt")]([])
+spawn_groups = Array[ExtResource("7_kehqc")]([])
+encounters = Array[ExtResource("2_wpfak")]([ExtResource("3_von37"), ExtResource("3_von37"), ExtResource("4_k8mmi")])
+enemy_count = 10
+spawn_interval = Vector2(1, 3)
+max_alive = 6
+first_spawn_delay = 1.0
+stat_mult_health = 12.1
+stat_mult_attack = 4.7
+stat_mult_defense = 4.7
+backdrop = ExtResource("1_xdi4a")
+gold_mult = 8.4
+clear_bonus_gold = 0.0
+gear_drop_mult = 1.0
+gear_tier = 1
+xp_mult = 4.7
+chest_id = &"chest_wooden"
+chest_chance = 1.0
+metadata/_custom_type_script = "uid://cgmcilpfi05dm"

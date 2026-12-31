@@ -6,7 +6,7 @@
 [ext_resource type="Resource" uid="uid://dbyvlkuuhgyr4" path="res://data/enemies/2_melee_1_rock.tres" id="3_js008"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="3_t66fl"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="4_23iyx"]
-[ext_resource type="Resource" uid="uid://birondt5eg8p" path="res://data/enemies/1_boss.tres" id="4_xg1uv"]
+[ext_resource type="Resource" uid="uid://birondt5eg8p" path="res://data/enemies/1_mini_boss.tres" id="4_xg1uv"]
 
 [resource]
 script = ExtResource("3_t66fl")

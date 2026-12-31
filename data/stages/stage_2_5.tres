@@ -1,36 +1,20 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=10 format=3 uid="uid://drdwp5wauqhid"]
+[gd_resource type="Resource" script_class="StageData" load_steps=8 format=3 uid="uid://drdwp5wauqhid"]
 
 [ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/chapter-2/backdrop-ch1.tres" id="1_2y2he"]
+[ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_0sffb"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="2_y5j1x"]
-[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="3_d6k0p"]
+[ext_resource type="Resource" uid="uid://dbyvlkuuhgyr4" path="res://data/enemies/2_melee_1_rock.tres" id="3_av6ag"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="4_0sffb"]
+[ext_resource type="Resource" uid="uid://birondt5eg8p" path="res://data/enemies/1_mini_boss.tres" id="4_ipprv"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_av6ag"]
-[ext_resource type="Resource" uid="uid://c5rh3rqcpd2th" path="res://data/enemies/chapter-1/chapter-1-miniboss.tres" id="6_ipprv"]
-
-[sub_resource type="Resource" id="Resource_vtyx0"]
-script = ExtResource("5_av6ag")
-enemy_data = ExtResource("3_d6k0p")
-wait_for_clear = true
-count = 5
-
-[sub_resource type="Resource" id="Resource_5lpum"]
-script = ExtResource("5_av6ag")
-enemy_data = ExtResource("3_d6k0p")
-wait_for_clear = true
-count = 4
-
-[sub_resource type="Resource" id="Resource_g4bss"]
-script = ExtResource("5_av6ag")
-enemy_data = ExtResource("6_ipprv")
-wait_for_clear = true
-count = 1
 
 [resource]
 script = ExtResource("4_0sffb")
 chapter = 2
 stage = 5
 enemy_pool = Array[ExtResource("2_y5j1x")]([])
-spawn_groups = Array[ExtResource("5_av6ag")]([SubResource("Resource_vtyx0"), SubResource("Resource_5lpum"), SubResource("Resource_g4bss")])
+spawn_groups = Array[ExtResource("5_av6ag")]([])
+encounters = Array[ExtResource("2_0sffb")]([ExtResource("3_av6ag"), ExtResource("3_av6ag"), ExtResource("3_av6ag"), ExtResource("4_ipprv")])
 enemy_count = 10
 spawn_interval = Vector2(1, 3)
 max_alive = 6

@@ -1,9 +1,12 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=8 format=3 uid="uid://daob3vld15qrh"]
+[gd_resource type="Resource" script_class="StageData" load_steps=11 format=3 uid="uid://daob3vld15qrh"]
 
 [ext_resource type="Resource" uid="uid://cobpm8ovip8q4" path="res://data/backdrop/chapter-1/plains-backdrop.tres" id="1_5ynoi"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_yt7rm"]
 [ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="2_gacfs"]
+[ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_k5q3d"]
+[ext_resource type="Resource" uid="uid://dbyvlkuuhgyr4" path="res://data/enemies/2_melee_1_rock.tres" id="3_g3n70"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="3_ujsxm"]
+[ext_resource type="Resource" uid="uid://1lo217cnapca" path="res://data/enemies/4_melee.tres" id="4_71bon"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_ujsxm"]
 
 [sub_resource type="Resource" id="Resource_wyg7o"]
@@ -24,6 +27,7 @@ chapter = 1
 stage = 8
 enemy_pool = Array[ExtResource("1_yt7rm")]([ExtResource("2_gacfs")])
 spawn_groups = Array[ExtResource("5_ujsxm")]([SubResource("Resource_wyg7o"), SubResource("Resource_fgj7c")])
+encounters = Array[ExtResource("2_k5q3d")]([ExtResource("3_g3n70"), ExtResource("3_g3n70"), ExtResource("4_71bon")])
 enemy_count = 10
 spawn_interval = Vector2(1, 3)
 max_alive = 6

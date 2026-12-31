@@ -1,35 +1,20 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=9 format=3 uid="uid://cfvyf8j172p8u"]
+[gd_resource type="Resource" script_class="StageData" load_steps=8 format=3 uid="uid://cfvyf8j172p8u"]
 
 [ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/chapter-2/backdrop-ch1.tres" id="1_jx6i1"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="2_0j2qb"]
-[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="3_3wu67"]
+[ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_ub4ij"]
+[ext_resource type="Resource" uid="uid://dbyvlkuuhgyr4" path="res://data/enemies/2_melee_1_rock.tres" id="3_5d7gs"]
+[ext_resource type="Resource" uid="uid://1lo217cnapca" path="res://data/enemies/4_melee.tres" id="4_fou3i"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="4_ub4ij"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_5d7gs"]
-
-[sub_resource type="Resource" id="Resource_fou3i"]
-script = ExtResource("5_5d7gs")
-enemy_data = ExtResource("3_3wu67")
-wait_for_clear = true
-count = 3
-
-[sub_resource type="Resource" id="Resource_lx34n"]
-script = ExtResource("5_5d7gs")
-enemy_data = ExtResource("3_3wu67")
-wait_for_clear = true
-count = 3
-
-[sub_resource type="Resource" id="Resource_u7y4t"]
-script = ExtResource("5_5d7gs")
-enemy_data = ExtResource("3_3wu67")
-wait_for_clear = true
-count = 4
 
 [resource]
 script = ExtResource("4_ub4ij")
 chapter = 2
 stage = 3
 enemy_pool = Array[ExtResource("2_0j2qb")]([])
-spawn_groups = Array[ExtResource("5_5d7gs")]([SubResource("Resource_fou3i"), SubResource("Resource_lx34n"), SubResource("Resource_u7y4t")])
+spawn_groups = Array[ExtResource("5_5d7gs")]([])
+encounters = Array[ExtResource("2_ub4ij")]([ExtResource("3_5d7gs"), ExtResource("3_5d7gs"), ExtResource("4_fou3i")])
 enemy_count = 10
 spawn_interval = Vector2(1, 3)
 max_alive = 6

@@ -1,35 +1,19 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=9 format=3 uid="uid://dkxjpcb2xohd1"]
+[gd_resource type="Resource" script_class="StageData" load_steps=7 format=3 uid="uid://dkxjpcb2xohd1"]
 
 [ext_resource type="Resource" uid="uid://cwmvymdgk4xn2" path="res://data/backdrop/chapter-2/backdrop-ch1.tres" id="1_2p2kh"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="2_5uy47"]
-[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="3_lta6h"]
+[ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_lta6h"]
+[ext_resource type="Resource" uid="uid://bwe7qftyt42wf" path="res://data/enemies/10_melee.tres" id="3_52ivy"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="4_52ivy"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_5digk"]
-
-[sub_resource type="Resource" id="Resource_fat5q"]
-script = ExtResource("5_5digk")
-enemy_data = ExtResource("3_lta6h")
-wait_for_clear = true
-count = 3
-
-[sub_resource type="Resource" id="Resource_p0v86"]
-script = ExtResource("5_5digk")
-enemy_data = ExtResource("3_lta6h")
-wait_for_clear = true
-count = 3
-
-[sub_resource type="Resource" id="Resource_m7po7"]
-script = ExtResource("5_5digk")
-enemy_data = ExtResource("3_lta6h")
-wait_for_clear = true
-count = 4
 
 [resource]
 script = ExtResource("4_52ivy")
 chapter = 2
 stage = 1
 enemy_pool = Array[ExtResource("2_5uy47")]([])
-spawn_groups = Array[ExtResource("5_5digk")]([SubResource("Resource_fat5q"), SubResource("Resource_p0v86"), SubResource("Resource_m7po7")])
+spawn_groups = Array[ExtResource("5_5digk")]([])
+encounters = Array[ExtResource("2_lta6h")]([ExtResource("3_52ivy")])
 enemy_count = 10
 spawn_interval = Vector2(1, 3)
 max_alive = 6

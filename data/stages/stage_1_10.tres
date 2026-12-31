@@ -1,37 +1,20 @@
-[gd_resource type="Resource" script_class="StageData" load_steps=10 format=3 uid="uid://bwjqt2sdw7gpb"]
+[gd_resource type="Resource" script_class="StageData" load_steps=7 format=3 uid="uid://bwjqt2sdw7gpb"]
 
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_2q3gb"]
 [ext_resource type="Resource" uid="uid://cobpm8ovip8q4" path="res://data/backdrop/chapter-1/plains-backdrop.tres" id="1_8u85v"]
-[ext_resource type="Resource" uid="uid://cyt1v5b3yoix" path="res://data/enemies/chapter-1/goblin.tres" id="2_w6bml"]
+[ext_resource type="Script" uid="uid://je8jig0m7eii" path="res://data/stageData/encounter_data.gd" id="2_ncsgq"]
+[ext_resource type="Resource" uid="uid://d3tjepufhcbi2" path="res://data/enemies/1_boss.tres" id="3_i25wi"]
 [ext_resource type="Script" uid="uid://cgmcilpfi05dm" path="res://data/stageData/stage_data.gd" id="3_n13cd"]
 [ext_resource type="Script" uid="uid://c347k4gxorl50" path="res://data/enemies/enemy_spawn_group.gd" id="5_tqas2"]
-[ext_resource type="Resource" uid="uid://c5rh3rqcpd2th" path="res://data/enemies/chapter-1/chapter-1-miniboss.tres" id="6_ncsgq"]
-
-[sub_resource type="Resource" id="Resource_i25wi"]
-script = ExtResource("5_tqas2")
-enemy_data = ExtResource("2_w6bml")
-wait_for_clear = true
-count = 5
-
-[sub_resource type="Resource" id="Resource_3gftx"]
-script = ExtResource("5_tqas2")
-enemy_data = ExtResource("2_w6bml")
-wait_for_clear = true
-count = 4
-
-[sub_resource type="Resource" id="Resource_o3a6d"]
-script = ExtResource("5_tqas2")
-enemy_data = ExtResource("6_ncsgq")
-wait_for_clear = true
-count = 1
 
 [resource]
 script = ExtResource("3_n13cd")
 chapter = 1
 stage = 10
-enemy_pool = Array[ExtResource("1_2q3gb")]([ExtResource("2_w6bml")])
-spawn_groups = Array[ExtResource("5_tqas2")]([SubResource("Resource_i25wi"), SubResource("Resource_3gftx"), SubResource("Resource_o3a6d")])
-enemy_count = 10
+enemy_pool = Array[ExtResource("1_2q3gb")]([])
+spawn_groups = Array[ExtResource("5_tqas2")]([])
+encounters = Array[ExtResource("2_ncsgq")]([ExtResource("3_i25wi")])
+enemy_count = 1
 spawn_interval = Vector2(1, 3)
 max_alive = 6
 first_spawn_delay = 1.0
@@ -40,7 +23,7 @@ stat_mult_attack = 1.9
 stat_mult_defense = 1.9
 backdrop = ExtResource("1_8u85v")
 gold_mult = 2.8
-clear_bonus_gold = 0.0
+clear_bonus_gold = 50.0
 gear_drop_mult = 1.0
 gear_tier = 1
 xp_mult = 2.0

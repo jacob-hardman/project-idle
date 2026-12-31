@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3 uid="uid://cjnvdc772sp00"]
+
+[ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_m3ndh"]
+[ext_resource type="Texture2D" uid="uid://djdvevj7ft8gu" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack1.png" id="2_d0jje"]
+[ext_resource type="Texture2D" uid="uid://ceol2gi5l5sx7" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack2.png" id="3_thimr"]
+[ext_resource type="Texture2D" uid="uid://urdm7g0ytn3r" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack3.png" id="4_0xx3m"]
+[ext_resource type="Texture2D" uid="uid://d2oosdu0mifux" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack4.png" id="5_avp51"]
+[ext_resource type="Texture2D" uid="uid://ug4ludjsgq8e" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack5.png" id="6_ee1d1"]
+[ext_resource type="Texture2D" uid="uid://bb0rqrvhng0o7" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack6.png" id="7_l2jnx"]
+[ext_resource type="Texture2D" uid="uid://catn12t6mr3ui" path="res://assets/art/sprites/enemies/goblin/idle/goblin-idle1.png" id="8_h3ptp"]
+[ext_resource type="Texture2D" uid="uid://b76erkw7ato7u" path="res://assets/art/sprites/enemies/goblin/idle/goblin-idle2.png" id="9_p01ts"]
+[ext_resource type="Texture2D" uid="uid://dcq1uhf371mv6" path="res://assets/art/sprites/enemies/goblin/run/goblin-run1.png" id="10_enbp5"]
+[ext_resource type="Texture2D" uid="uid://csufa1v5flq4q" path="res://assets/art/sprites/enemies/goblin/run/goblin-run2.png" id="11_ywig8"]
+[ext_resource type="Texture2D" uid="uid://cd4so3ks1vkvm" path="res://assets/art/sprites/enemies/goblin/run/goblin-run3.png" id="12_2yq24"]
+[ext_resource type="Texture2D" uid="uid://bd5714nluwcby" path="res://assets/art/sprites/enemies/goblin/run/goblin-run4.png" id="13_06c78"]
+[ext_resource type="Texture2D" uid="uid://rvn5lvl4jcqq" path="res://assets/art/sprites/enemies/goblin/run/goblin-run5.png" id="14_vogsd"]
+[ext_resource type="Texture2D" uid="uid://ce1p3cl7us25i" path="res://assets/art/sprites/enemies/goblin/run/goblin-run6.png" id="15_wkucs"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_30ekc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_d0jje")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_thimr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_0xx3m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_avp51")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_ee1d1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_l2jnx")
+}],
+"loop": true,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_h3ptp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_p01ts")
+}],
+"loop": true,
+"name": &"death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_h3ptp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_p01ts")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_h3ptp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_p01ts")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_enbp5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_ywig8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_2yq24")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_06c78")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_vogsd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_wkucs")
+}],
+"loop": true,
+"name": &"run",
+"speed": 12.0
+}]
+
+[resource]
+script = ExtResource("1_m3ndh")
+id = &"goblin-chieftain"
+display_name = "Goblin Chieftain"
+sprite_frames = SubResource("SpriteFrames_30ekc")
+faces_right = true
+attack_range = 60.0
+attack_cooldown = 1.5
+move_speed = 30.0
+is_ranged = false
+stop_distance = 40.0
+body_radius = 16.0
+hit_frame = 3
+queue_gap = 10.0
+random_target = false
+reward = 5.0
+xp_value = 5.0
+health = 80.0
+attack = 5.0
+defense = 3.0
+crit_chance = 0.05
+crit_damage = 1.5
+attack_speed = 1.0
+effect_chance = 0.1
+strength = 0.0
+intelligence = 0.0
+agility = 0.0
+projectile_speed = 260.0
+muzzle_offset = Vector2(10, -20)
+metadata/_custom_type_script = "uid://dviywmo1xcsc1"
