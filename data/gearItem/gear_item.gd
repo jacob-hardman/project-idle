@@ -145,6 +145,11 @@ func display_name() -> String:
 	return b.display_name if b != null else SLOT_NAMES[slot]
 
 
+func custom_name() -> String:
+	var b := base()
+	return b.display_name if b != null else ""
+
+
 func describe() -> String:
 	var lines: PackedStringArray = ["%s %s" % [RARITY_NAMES[rarity], display_name()]]
 	for m in mains:

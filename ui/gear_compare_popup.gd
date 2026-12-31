@@ -34,7 +34,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE   # never steal hover from the slot
 	visible = false
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())   # the cards draw themselves
-
+	
 	_root = HBoxContainer.new()
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_theme_constant_override("separation", 2)
@@ -45,23 +45,24 @@ func _init() -> void:
 func show_compare(anchor: Control, new_item: GearItem, old_item: GearItem,
 		rarity_colors: Array, can_equip: bool) -> void:
 	_clear_cards()
-
+	
 	var old_stats := _read_stats(old_item)
 	var new_stats := _read_stats(new_item)
-
+	
 	var keys: Array = new_stats.keys()
 	for k in old_stats:
 		if not keys.has(k):
 			keys.append(k)
 	keys.sort_custom(func(a: int, b: int): return _sort_rank(a) < _sort_rank(b))
-
+	
 	var rows: Array = []
 	for key: int in keys:
 		rows.append(_compare_stat(key, old_stats, new_stats))
-
-	_build_equipped_card(old_item, rows, rarity_colors)
-	_build_new_card(new_item, rows, rarity_colors, can_equip)
-
+	
+	var has_name := new_item.custom_name() != "" or old_item.custom_name() != ""
+	_build_equipped_card(old_item, rows, rarity_colors, has_name)
+	_build_new_card(new_item, rows, rarity_colors, can_equip, has_name)
+	
 	show()
 	_place(anchor)
 
@@ -155,18 +156,17 @@ func _format(v: float, as_percent: bool) -> String:
 
 # --- Layout --------------------------------------------------------------
 
-func _build_equipped_card(item: GearItem, rows: Array, rarity_colors: Array) -> void:
-	var card := _add_card("EQUIPPED", COL_DIM, item, rarity_colors)
+func _build_equipped_card(item: GearItem, rows: Array, rarity_colors: Array, reserve_name_line: bool) -> void:
+	var card := _add_card("EQUIPPED", COL_DIM, item, rarity_colors, reserve_name_line)
 	for row: Dictionary in rows:
 		var color := COL_DIM if row.result == Result.NEW else COL_TEXT
 		card.add_child(_label("%s %s" % [row.old, row.name], color))
 
 
-func _build_new_card(item: GearItem, rows: Array, rarity_colors: Array,
-		can_equip: bool) -> void:
+func _build_new_card(item: GearItem, rows: Array, rarity_colors: Array, can_equip: bool, reserve_name_line: bool) -> void:
 	var verdict := _verdict(rows, can_equip)
-	var card := _add_card("NEW: " + verdict[0], verdict[1], item, rarity_colors)
-
+	var card := _add_card("NEW: " + verdict[0], verdict[1], item, rarity_colors, reserve_name_line)
+	
 	for row: Dictionary in rows:
 		var color := COL_SAME
 		if row.result == Result.BETTER or row.result == Result.NEW:
@@ -202,28 +202,33 @@ func _verdict(rows: Array, can_equip: bool) -> Array:
 
 
 ## A banner plus item header. Returns the box that stat lines go into.
-func _add_card(title: String, title_color: Color, item: GearItem,
-		rarity_colors: Array) -> VBoxContainer:
+func _add_card(title: String, title_color: Color, item: GearItem, rarity_colors: Array, reserve_name_line: bool = false) -> VBoxContainer:
 	var rarity: Color = rarity_colors[item.rarity]
-
+	
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.custom_minimum_size.x = CARD_MIN_W
 	card.add_theme_stylebox_override("panel", _style(Color("1a1c2c"), rarity, 3))
 	_root.add_child(card)
-
+	
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 1)
 	card.add_child(box)
-
+	
 	var banner := PanelContainer.new()
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	banner.add_theme_stylebox_override("panel",
 		_style(title_color.darkened(0.65), title_color, 1))
 	banner.add_child(_label(title, COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	box.add_child(banner)
-
+	
+	var item_name := item.custom_name()
+	if item_name != "":
+		box.add_child(_label(item_name.to_upper(), rarity))
+	elif reserve_name_line:
+		box.add_child(_label(" ", rarity))
+	
 	var rarity_name: String = GearItem.Rarity.keys()[item.rarity]
 	box.add_child(_label(String(GearItem.SLOT_NAMES[item.slot]).to_upper(), rarity))
 	box.add_child(_label(rarity_name, rarity))
