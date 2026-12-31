@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GearSetData" load_steps=5 format=3 uid="uid://h7sr6tobwvba"]
+
+[ext_resource type="Script" uid="uid://bkiboixowkpcy" path="res://data/gearItem/gear_set_bonus.gd" id="1_y7tn5"]
+[ext_resource type="Script" uid="uid://x32y6y8xjtkg" path="res://data/gearItem/gear_set_data.gd" id="2_pfw0i"]
+
+[sub_resource type="Resource" id="Resource_eg16d"]
+script = ExtResource("1_y7tn5")
+pieces = 3
+stat = 2
+flat = 0.5
+percent = 0.0
+
+[sub_resource type="Resource" id="Resource_o1im4"]
+script = ExtResource("1_y7tn5")
+pieces = 5
+stat = 2
+flat = 1.0
+percent = 0.0
+
+[resource]
+script = ExtResource("2_pfw0i")
+id = &"worn_cleric"
+display_name = "Worn Cleric"
+bonuses = Array[ExtResource("1_y7tn5")]([SubResource("Resource_eg16d"), SubResource("Resource_o1im4")])

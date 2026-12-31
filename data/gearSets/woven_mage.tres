@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GearSetData" load_steps=6 format=3 uid="uid://c0m0slh7j1wx3"]
+
+[ext_resource type="Script" uid="uid://bkiboixowkpcy" path="res://data/gearItem/gear_set_bonus.gd" id="1_nrkhl"]
+[ext_resource type="Script" uid="uid://x32y6y8xjtkg" path="res://data/gearItem/gear_set_data.gd" id="2_0i3vf"]
+
+[sub_resource type="Resource" id="Resource_3orvc"]
+script = ExtResource("1_nrkhl")
+pieces = 3
+stat = 9
+flat = 0.02
+percent = 0.0
+
+[sub_resource type="Resource" id="Resource_phjkg"]
+script = ExtResource("1_nrkhl")
+pieces = 5
+stat = 9
+flat = 0.035
+percent = 0.0
+
+[sub_resource type="Resource" id="Resource_8l4tj"]
+script = ExtResource("1_nrkhl")
+pieces = 5
+stat = 7
+flat = 1.0
+percent = 0.0
+
+[resource]
+script = ExtResource("2_0i3vf")
+id = &"woven_mage"
+display_name = "Woven Mage"
+bonuses = Array[ExtResource("1_nrkhl")]([SubResource("Resource_3orvc"), SubResource("Resource_phjkg"), SubResource("Resource_8l4tj")])

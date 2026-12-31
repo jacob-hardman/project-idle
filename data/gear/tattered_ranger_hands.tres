@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://fsmwkxktkwgn"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_3dajj"]
+
+[resource]
+script = ExtResource("1_3dajj")
+id = &"tattered_ranger_hands"
+display_name = "Tattered Ranger Gloves"
+slot = 3
+rarity = 0
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"tattered_ranger"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://da1yc0v5f554g"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_t2tfx"]
+
+[resource]
+script = ExtResource("1_t2tfx")
+id = &"woven_mage_head"
+display_name = "Woven Mage Hat"
+slot = 1
+rarity = 1
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"woven_mage"

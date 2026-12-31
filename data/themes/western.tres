@@ -8,6 +8,7 @@ id = &"western"
 display_name = "Frontier"
 sort_order = 11
 use_project_theme = false
+frame_style = 7
 bg_dark = Color(0.11, 0.071, 0.039, 1)
 panel = Color(0.196, 0.129, 0.071, 1)
 button = Color(0.369, 0.239, 0.122, 1)

@@ -156,6 +156,9 @@ func apply_progression() -> void:
 			AbilityNode.apply_picks(s.data, s.rank, progress.nodes.get(s.data.id, {}),
 				s.params, stats)
 	
+	stats.remove_source(&"set_bonus")
+	GameState.apply_set_bonuses(stats, progress.equipment)
+	
 	refresh_stats()
 	
 	if ability_bar != null:

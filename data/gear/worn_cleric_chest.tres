@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://c8p7mvmpsclqr"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_s8qsi"]
+
+[resource]
+script = ExtResource("1_s8qsi")
+id = &"worn_cleric_chest"
+display_name = "Worn Cleric Vestment"
+slot = 2
+rarity = 0
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"worn_cleric"

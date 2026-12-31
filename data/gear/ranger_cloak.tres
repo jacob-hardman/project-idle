@@ -6,10 +6,12 @@
 [resource]
 script = ExtResource("1_31mxt")
 id = &"ranger_cloak"
-display_name = "Ranger's Cloak"
+display_name = "Tattered Ranger Cloak"
 slot = 2
+rarity = 0
 icon = ExtResource("1_u2nk0")
 weapon_stat = 6
+hero_id = &""
 drop_weight = 1.0
-set_id = &""
+set_id = &"tattered_ranger"
 metadata/_custom_type_script = "uid://be1vh48j4frm8"

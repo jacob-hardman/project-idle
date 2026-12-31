@@ -8,6 +8,7 @@ id = &"bamboo"
 display_name = "Bamboo Grove"
 sort_order = 12
 use_project_theme = false
+frame_style = 6
 bg_dark = Color(0.059, 0.102, 0.063, 1)
 panel = Color(0.106, 0.169, 0.102, 1)
 button = Color(0.208, 0.314, 0.165, 1)

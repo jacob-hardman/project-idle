@@ -37,6 +37,8 @@ var hero_db: Dictionary = {}                 # StringName -> HeroData
 var progress: Dictionary = {}                # StringName -> HeroProgress
 var chest_db: Dictionary = {}
 var gear_db: Dictionary = {}
+var gear_set_db: Dictionary = {}
+
 var inventory: Array[GearItem] = []
 var chapter: int = 1
 var stage: int = 1
@@ -58,6 +60,7 @@ func _ready() -> void:
 	_load_hero_db()
 	_load_chest_db()
 	_load_gear_db()
+	_load_gear_set_db()
 	_apply_dev_unlock()
 
 
@@ -145,6 +148,35 @@ func _load_gear_db() -> void:
 			gear_db[gd.id] = gd
 
 
+func _load_gear_set_db() -> void:
+	for file in DirAccess.get_files_at("res://data/gearSets"):
+		var clean: String = file.trim_suffix(".remap")
+		if not clean.ends_with(".tres"):
+			continue
+		var data := load("res://data/gearSets/" + clean) as GearSetData
+		if data != null:
+			gear_set_db[data.id] = data
+
+
+# preview: count as if this item were equipped
+func count_set_pieces(equipment: Dictionary, set_id: StringName, preview: GearItem = null) -> int:
+	var worn := equipment.duplicate()
+	if preview != null:
+		worn[preview.slot] = preview
+	var count := 0
+	for item: GearItem in worn.values():
+		if item.set_id() == set_id:
+			count += 1
+	return count
+
+
+func apply_set_bonuses(stats: StatBlock, equipment: Dictionary) -> void:
+	for id: StringName in gear_set_db:
+		var data: GearSetData = gear_set_db[id]
+		for bonus in data.active_bonuses(count_set_pieces(equipment, id)):
+			stats.add_modifier(&"set_bonus", bonus.stat, bonus.flat, bonus.percent)
+
+
 func all_chests_sorted() -> Array[ChestData]:
 	var out: Array[ChestData] = []
 	for cd in chest_db.values():
@@ -199,26 +231,34 @@ func get_progress(id: StringName) -> HeroProgress:
 # --- Gear ---
 # Rolls stats, then picks which piece of gear it is.
 func roll_gear(slot: GearItem.Slot, rarity: GearItem.Rarity, item_level: int,
-		weapon_stat: StatBlock.Stat = StatBlock.Stat.STRENGTH) -> GearItem:
+		weapon_stat: StatBlock.Stat = StatBlock.Stat.STRENGTH,
+		for_hero: StringName = &"") -> GearItem:
 	var item := GearItem.roll(slot, rarity, item_level, weapon_stat)
-	var base := _pick_gear_base(slot, weapon_stat)
+	var base := _pick_gear_base(slot, rarity, weapon_stat, for_hero)
 	if base != null:
 		item.base_id = base.id
 	return item
 
 
-func _pick_gear_base(slot: GearItem.Slot, weapon_stat: StatBlock.Stat) -> GearBaseData:
+func _pick_gear_base(slot: GearItem.Slot, rarity: GearItem.Rarity,
+		weapon_stat: StatBlock.Stat, for_hero: StringName) -> GearBaseData:
 	var options: Array[GearBaseData] = []
 	var total := 0.0
 	for b: GearBaseData in gear_db.values():
-		if b.slot != slot or b.drop_weight <= 0.0:
+		if b.slot != slot or b.rarity != rarity or b.drop_weight <= 0.0:
 			continue
-		if slot == GearItem.Slot.WEAPON and b.weapon_stat != weapon_stat:
-			continue
+		if slot == GearItem.Slot.WEAPON:
+			if b.weapon_stat != weapon_stat:
+				continue
+			if for_hero != &"":
+				if b.hero_id != for_hero:
+					continue
+			elif b.hero_id != &"" and not roster.any(func(h: HeroData): return h.id == b.hero_id):
+				continue
 		options.append(b)
 		total += b.drop_weight
 	if options.is_empty():
-		return null   # no art for this slot yet
+		return null
 	var pick := randf() * total
 	for b in options:
 		pick -= b.drop_weight
@@ -242,6 +282,10 @@ func inventory_full() -> bool:
 func can_equip(id: StringName, item: GearItem) -> bool:
 	var hd: HeroData = hero_db.get(id)
 	if hd == null:
+		return false
+	
+	var base := item.base()
+	if base != null and base.hero_id != &"" and base.hero_id != id:
 		return false
 	return item.slot != GearItem.Slot.WEAPON or item.main_stat == hd.primary_stat
 
@@ -451,7 +495,8 @@ func open_chest(id: StringName) -> Dictionary:
 				GearItem.Slot.WEAPON,
 				GearItem.Rarity.COMMON,
 				item_level,
-				starter_hero.primary_stat
+				starter_hero.primary_stat,
+				starter_hero.id
 			)
 			starter_weapon_chest_claimed = true
 		else:

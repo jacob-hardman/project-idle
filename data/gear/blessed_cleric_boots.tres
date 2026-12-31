@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://bmfyw2wfu57bo"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_r54bo"]
+
+[resource]
+script = ExtResource("1_r54bo")
+id = &"blessed_cleric_boots"
+display_name = "Blessed Cleric Boots"
+slot = 5
+rarity = 1
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"blessed_cleric"

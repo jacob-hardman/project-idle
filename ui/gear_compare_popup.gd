@@ -28,6 +28,7 @@ const STAT_NAMES := {
 
 
 var _root: HBoxContainer
+var equipment: Dictionary = {}
 
 
 func _init() -> void:
@@ -71,16 +72,17 @@ func show_compare(anchor: Control, new_item: GearItem, old_item: GearItem,
 func show_item(anchor: Control, item: GearItem, rarity_colors: Array,
 		title: String, title_color: Color) -> void:
 	_clear_cards()
-
+	
 	var stats := _read_stats(item)
 	var keys: Array = stats.keys()
 	keys.sort_custom(func(a: int, b: int): return _sort_rank(a) < _sort_rank(b))
-
+	
 	var card := _add_card(title, title_color, item, rarity_colors)
 	for key: int in keys:
 		var row := _compare_stat(key, stats, stats)
 		card.add_child(_label("%s %s" % [row.new, row.name], COL_TEXT))
-
+	
+	_add_set_lines(card, item)
 	show()
 	_place(anchor)
 
@@ -161,6 +163,8 @@ func _build_equipped_card(item: GearItem, rows: Array, rarity_colors: Array, res
 	for row: Dictionary in rows:
 		var color := COL_DIM if row.result == Result.NEW else COL_TEXT
 		card.add_child(_label("%s %s" % [row.old, row.name], color))
+	
+	_add_set_lines(card, item)
 
 
 func _build_new_card(item: GearItem, rows: Array, rarity_colors: Array, can_equip: bool, reserve_name_line: bool) -> void:
@@ -180,6 +184,8 @@ func _build_new_card(item: GearItem, rows: Array, rarity_colors: Array, can_equi
 		line.add_child(_label("%s %s" % [row.new, row.name], value_color))
 		line.add_child(_label(row.diff, color))
 		card.add_child(line)
+	
+	_add_set_lines(card, item)
 
 
 ## Returns [text, color] for the banner over the new item.
@@ -218,16 +224,16 @@ func _add_card(title: String, title_color: Color, item: GearItem, rarity_colors:
 	
 	var banner := PanelContainer.new()
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	banner.add_theme_stylebox_override("panel",
-		_style(title_color.darkened(0.65), title_color, 1))
+	banner.add_theme_stylebox_override("panel", _style(title_color.darkened(0.65), title_color, 1))
 	banner.add_child(_label(title, COL_TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	box.add_child(banner)
 	
-	var item_name := item.custom_name()
+	var item_name: String = item.custom_name()
 	if item_name != "":
-		box.add_child(_label(item_name.to_upper(), rarity))
+		var parts := item_name.to_upper().split(" ", true, 1)
+		box.add_child(_label("\n".join(parts), rarity))
 	elif reserve_name_line:
-		box.add_child(_label(" ", rarity))
+		box.add_child(_label(" \n ", rarity))
 	
 	var rarity_name: String = GearItem.Rarity.keys()[item.rarity]
 	box.add_child(_label(String(GearItem.SLOT_NAMES[item.slot]).to_upper(), rarity))
@@ -235,6 +241,22 @@ func _add_card(title: String, title_color: Color, item: GearItem, rarity_colors:
 	box.add_child(_label("ITEM LV %d" % item.item_level, COL_DIM))
 	box.add_child(HSeparator.new())
 	return box
+
+
+func _add_set_lines(box: VBoxContainer, item: GearItem) -> void:
+	var data: GearSetData = GameState.gear_set_db.get(item.set_id())
+	if data == null:
+		return
+	var count: int = GameState.count_set_pieces(equipment, data.id, item)
+	var active := data.active_bonuses(count)
+	box.add_child(HSeparator.new())
+	box.add_child(_label("SET %d/5" % count, COL_MIXED))
+	for b in data.bonuses:
+		var as_percent: bool = GearItem.PERCENT_STATS.has(b.stat) or b.percent != 0.0
+		var value: float = b.percent if b.percent != 0.0 else b.flat
+		var amount := String.num(value * (100.0 if as_percent else 1.0), 1).trim_suffix(".0")
+		var text := "%d: +%s%s %s" % [b.pieces, amount, "%" if as_percent else "", STAT_NAMES[b.stat]]
+		box.add_child(_label(text, COL_BETTER if b in active else COL_DIM))
 
 
 func _style(bg: Color, border: Color, margin: int) -> StyleBoxFlat:

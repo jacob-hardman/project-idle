@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://dffaiqbp2tm4w"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_46r12"]
+
+[resource]
+script = ExtResource("1_46r12")
+id = &"cracked_staff"
+display_name = "Cracked Staff"
+slot = 0
+rarity = 0
+weapon_stat = 7
+hero_id = &"mage"
+drop_weight = 1.0
+set_id = &""

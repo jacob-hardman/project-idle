@@ -8,6 +8,7 @@ id = &"love"
 display_name = "Sweetheart"
 sort_order = 9
 use_project_theme = false
+frame_style = 4
 bg_dark = Color(0.165, 0.059, 0.122, 1)
 panel = Color(0.275, 0.094, 0.184, 1)
 button = Color(0.49, 0.165, 0.322, 1)

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GearSetData" load_steps=6 format=3 uid="uid://r3mk81djgkrs"]
+
+[ext_resource type="Script" uid="uid://bkiboixowkpcy" path="res://data/gearItem/gear_set_bonus.gd" id="1_jx3wj"]
+[ext_resource type="Script" uid="uid://x32y6y8xjtkg" path="res://data/gearItem/gear_set_data.gd" id="2_ul87c"]
+
+[sub_resource type="Resource" id="Resource_6cp1g"]
+script = ExtResource("1_jx3wj")
+pieces = 3
+stat = 0
+flat = 4.0
+percent = 0.0
+
+[sub_resource type="Resource" id="Resource_dg240"]
+script = ExtResource("1_jx3wj")
+pieces = 5
+stat = 0
+flat = 8.0
+percent = 0.0
+
+[sub_resource type="Resource" id="Resource_wg0at"]
+script = ExtResource("1_jx3wj")
+pieces = 5
+stat = 2
+flat = 1.0
+percent = 0.0
+
+[resource]
+script = ExtResource("2_ul87c")
+id = &"tempered_warrior"
+display_name = "Tempered Warrior"
+bonuses = Array[ExtResource("1_jx3wj")]([SubResource("Resource_6cp1g"), SubResource("Resource_dg240"), SubResource("Resource_wg0at")])

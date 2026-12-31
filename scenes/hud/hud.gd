@@ -674,6 +674,7 @@ func _hook_compare(b: Button, item: GearItem) -> void:
 
 
 func _show_compare(anchor: Button, item: GearItem) -> void:
+	_compare_popup.equipment = GameState.get_progress(selected_id).equipment
 	var p: HeroProgress = null
 	if selected_id != &"":
 		p = GameState.get_progress(selected_id)
@@ -690,8 +691,8 @@ func _show_compare(anchor: Button, item: GearItem) -> void:
 		RARITY_COLORS, GameState.can_equip(selected_id, item))
 
 
-func _show_item_card(anchor: Control, item: GearItem, title: String,
-		color: Color) -> void:
+func _show_item_card(anchor: Control, item: GearItem, title: String, color: Color) -> void:
+	_compare_popup.equipment = GameState.get_progress(selected_id).equipment
 	_toast_timer.stop()   # a running chest toast must not close the card
 	detail_popup.hide()
 	_compare_popup.show_item(anchor, item, RARITY_COLORS, title, color)

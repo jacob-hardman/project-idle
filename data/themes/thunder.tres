@@ -8,6 +8,7 @@ id = &"thunder"
 display_name = "Thunderstorm"
 sort_order = 4
 use_project_theme = false
+frame_style = 11
 bg_dark = Color(0.043, 0.043, 0.078, 1)
 panel = Color(0.082, 0.082, 0.149, 1)
 button = Color(0.153, 0.153, 0.29, 1)

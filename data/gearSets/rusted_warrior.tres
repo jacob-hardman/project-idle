@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GearSetData" load_steps=5 format=3 uid="uid://dp2fg3m6qqqej"]
+
+[ext_resource type="Script" uid="uid://bkiboixowkpcy" path="res://data/gearItem/gear_set_bonus.gd" id="1_maa63"]
+[ext_resource type="Script" uid="uid://x32y6y8xjtkg" path="res://data/gearItem/gear_set_data.gd" id="2_d0agc"]
+
+[sub_resource type="Resource" id="Resource_510fj"]
+script = ExtResource("1_maa63")
+pieces = 3
+stat = 0
+flat = 2.0
+percent = 0.0
+
+[sub_resource type="Resource" id="Resource_8ew2h"]
+script = ExtResource("1_maa63")
+pieces = 5
+stat = 0
+flat = 4.0
+percent = 0.0
+
+[resource]
+script = ExtResource("2_d0agc")
+id = &"rusted_warrior"
+display_name = "Rusted Warrior"
+bonuses = Array[ExtResource("1_maa63")]([SubResource("Resource_510fj"), SubResource("Resource_8ew2h")])

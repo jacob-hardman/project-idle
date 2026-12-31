@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3 uid="uid://ds162ctyhtk12"]
 
-[ext_resource type="Script" path="res://data/themes/hud_theme_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://du25pp3vc2n8o" path="res://data/themes/hud_theme_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -8,13 +8,14 @@ id = &"cat"
 display_name = "Cat Cafe"
 sort_order = 15
 use_project_theme = false
-bg_dark = Color(0.141, 0.102, 0.110, 1)
-panel = Color(0.227, 0.165, 0.180, 1)
-button = Color(0.384, 0.263, 0.290, 1)
+frame_style = 13
+bg_dark = Color(0.141, 0.102, 0.11, 1)
+panel = Color(0.227, 0.165, 0.18, 1)
+button = Color(0.384, 0.263, 0.29, 1)
 hover = Color(0.478, 0.329, 0.361, 1)
 border = Color(0.878, 0.627, 0.502, 1)
-accent = Color(1.000, 0.816, 0.651, 1)
-text = Color(1.000, 0.961, 0.933, 1)
+accent = Color(1, 0.816, 0.651, 1)
+text = Color(1, 0.961, 0.933, 1)
 dim_text = Color(0.784, 0.659, 0.627, 1)
 particle_shape = 11
 particle_color = Color(0.949, 0.549, 0.627, 1)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://dhgaav2p6u118"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_g34og"]
+
+[resource]
+script = ExtResource("1_g34og")
+id = &"frayed_mage_boots"
+display_name = "Frayed Mage Boots"
+slot = 5
+rarity = 0
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"frayed_mage"

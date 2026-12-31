@@ -53,6 +53,19 @@ const WOLF_FACE := [
 const PET_COLORS := {"g": Color("9a9fb0"), "p": Color("ff9db5"), "y": Color("ffd84a"),
 		"k": Color("15151c"), "w": Color("e8e8f0")}
 const YARN := [Rect2(1, 0, 3, 1), Rect2(0, 1, 5, 3), Rect2(1, 4, 3, 1), Rect2(5, 4, 3, 1)]
+# t = tail and fins, o = body, w = stripe, k = eye
+const FISH := [
+	"t...ooo..",
+	"tt.oowoo.",
+	"tttoowoko",
+	"tt.oowoo.",
+	"t...ooo..",
+]
+const FISH_PALETTES := [
+	{"t": Color("e8662a"), "o": Color("ff9a3c"), "w": Color("fff1dc"), "k": Color("15151c")},
+	{"t": Color("d9a520"), "o": Color("ffd84a"), "w": Color("fff6c0"), "k": Color("15151c")},
+	{"t": Color("3a6fd0"), "o": Color("5aa0ff"), "w": Color("e2f4ff"), "k": Color("15151c")},
+]
 const PAW := [Rect2(0, 1, 1, 1), Rect2(2, 0, 1, 1), Rect2(4, 1, 1, 1), Rect2(1, 2, 3, 2)]
 const FLASH_TIME := 0.25
 
@@ -133,6 +146,13 @@ func _draw() -> void:
 				_draw_face(pos, WOLF_FACE)
 			else:
 				draw_rect(Rect2(pos, Vector2.ONE), c)   # stars
+		elif shape == HudThemeData.Shape.FISH:
+			if i % 4 == 0:
+				_draw_fish(pos, FISH_PALETTES[int(i / 4.0) % FISH_PALETTES.size()])
+			else:   # bubbles rise instead of swimming sideways
+				var rise := fposmod(_points[i].y * size.y - _time * (9.0 + i % 4 * 3.0), size.y)
+				var x := floorf(fposmod(i * 37.0, size.x) + sin(_time * 2.0 + i) * 2.0)
+				_draw_bubble(Vector2(x, floorf(rise)), c)
 		elif PATTERNS.has(shape):
 			for r: Rect2 in PATTERNS[shape]:
 				draw_rect(Rect2(pos + r.position, r.size), c)
@@ -155,6 +175,19 @@ func _draw_face(pos: Vector2, rows: Array) -> void:
 			var key: String = rows[y][x]
 			if PET_COLORS.has(key):
 				draw_rect(Rect2(pos + Vector2(x, y), Vector2.ONE), PET_COLORS[key])
+
+
+func _draw_fish(pos: Vector2, colors: Dictionary) -> void:
+	for y in FISH.size():
+		for x in FISH[y].length():
+			var key: String = FISH[y][x]
+			if colors.has(key):
+				draw_rect(Rect2(pos + Vector2(x, y), Vector2.ONE), colors[key])
+
+
+func _draw_bubble(pos: Vector2, c: Color) -> void:
+	for r: Rect2 in [Rect2(1, 0, 1, 1), Rect2(0, 1, 1, 1), Rect2(2, 1, 1, 1), Rect2(1, 2, 1, 1)]:
+		draw_rect(Rect2(pos + r.position, r.size), c)
 
 
 # Faint full moon near the top right, drawn as pixel rows.

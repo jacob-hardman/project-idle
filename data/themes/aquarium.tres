@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="HudThemeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/themes/hud_theme_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"aquarium"
+display_name = "Aquarium"
+sort_order = 17
+use_project_theme = false
+bg_dark = Color(0.024, 0.125, 0.180, 1)
+panel = Color(0.043, 0.192, 0.259, 1)
+button = Color(0.071, 0.329, 0.416, 1)
+hover = Color(0.098, 0.420, 0.510, 1)
+border = Color(0.184, 0.643, 0.722, 1)
+accent = Color(1.000, 0.698, 0.361, 1)
+text = Color(0.937, 0.988, 1.000, 1)
+dim_text = Color(0.561, 0.769, 0.800, 1)
+particle_shape = 13
+particle_color = Color(0.659, 0.925, 0.941, 1)
+particle_count = 20
+particle_velocity = Vector2(7, 0)
+cost = 7500
+required_stage = 0
+frame_style = 15

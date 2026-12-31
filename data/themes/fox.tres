@@ -8,6 +8,7 @@ id = &"fox"
 display_name = "Fox Den"
 sort_order = 13
 use_project_theme = false
+frame_style = 12
 bg_dark = Color(0.122, 0.071, 0.047, 1)
 panel = Color(0.2, 0.114, 0.071, 1)
 button = Color(0.416, 0.204, 0.086, 1)

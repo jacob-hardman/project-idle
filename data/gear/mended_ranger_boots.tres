@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://dw50i8t36wfr2"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_id7t3"]
+
+[resource]
+script = ExtResource("1_id7t3")
+id = &"mended_ranger_boots"
+display_name = "Mended Ranger Boots"
+slot = 5
+rarity = 1
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"mended_ranger"

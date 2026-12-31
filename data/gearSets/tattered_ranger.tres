@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GearSetData" load_steps=5 format=3 uid="uid://unjyiib8o3xm"]
+
+[ext_resource type="Script" uid="uid://bkiboixowkpcy" path="res://data/gearItem/gear_set_bonus.gd" id="1_5ftjd"]
+[ext_resource type="Script" uid="uid://x32y6y8xjtkg" path="res://data/gearItem/gear_set_data.gd" id="2_3smt4"]
+
+[sub_resource type="Resource" id="Resource_cxoai"]
+script = ExtResource("1_5ftjd")
+pieces = 3
+stat = 4
+flat = 0.02
+percent = 0.0
+
+[sub_resource type="Resource" id="Resource_nv2ag"]
+script = ExtResource("1_5ftjd")
+pieces = 5
+stat = 4
+flat = 0.035
+percent = 0.0
+
+[resource]
+script = ExtResource("2_3smt4")
+id = &"tattered_ranger"
+display_name = "Tattered Ranger"
+bonuses = Array[ExtResource("1_5ftjd")]([SubResource("Resource_cxoai"), SubResource("Resource_nv2ag")])

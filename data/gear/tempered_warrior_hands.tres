@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://b3f7l3dtw0m50"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_ei4td"]
+
+[resource]
+script = ExtResource("1_ei4td")
+id = &"tempered_warrior_hands"
+display_name = "Tempered Warrior Gloves"
+slot = 3
+rarity = 1
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"tempered_warrior"

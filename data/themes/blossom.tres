@@ -8,6 +8,7 @@ id = &"blossom"
 display_name = "Cherry Blossom"
 sort_order = 7
 use_project_theme = false
+frame_style = 5
 bg_dark = Color(0.137, 0.094, 0.125, 1)
 panel = Color(0.216, 0.145, 0.2, 1)
 button = Color(0.369, 0.227, 0.298, 1)

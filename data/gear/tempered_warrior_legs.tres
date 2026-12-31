@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://c5skc0yuhvfpv"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_b32w7"]
+
+[resource]
+script = ExtResource("1_b32w7")
+id = &"tempered_warrior_legs"
+display_name = "Tempered Warrior Greaves"
+slot = 4
+rarity = 1
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"tempered_warrior"

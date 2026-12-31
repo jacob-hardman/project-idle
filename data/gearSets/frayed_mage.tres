@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GearSetData" load_steps=5 format=3 uid="uid://lp5f1s4qepc1"]
+
+[ext_resource type="Script" uid="uid://bkiboixowkpcy" path="res://data/gearItem/gear_set_bonus.gd" id="1_hscvw"]
+[ext_resource type="Script" uid="uid://x32y6y8xjtkg" path="res://data/gearItem/gear_set_data.gd" id="2_tdtch"]
+
+[sub_resource type="Resource" id="Resource_uxp3w"]
+script = ExtResource("1_hscvw")
+pieces = 3
+stat = 9
+flat = 0.01
+percent = 0.0
+
+[sub_resource type="Resource" id="Resource_bp2sd"]
+script = ExtResource("1_hscvw")
+pieces = 5
+stat = 9
+flat = 0.02
+percent = 0.0
+
+[resource]
+script = ExtResource("2_tdtch")
+id = &"frayed_mage"
+display_name = "Frayed Mage"
+bonuses = Array[ExtResource("1_hscvw")]([SubResource("Resource_uxp3w"), SubResource("Resource_bp2sd")])

@@ -8,6 +8,7 @@ id = &"mech"
 display_name = "Mech Core"
 sort_order = 10
 use_project_theme = false
+frame_style = 8
 bg_dark = Color(0.043, 0.063, 0.078, 1)
 panel = Color(0.086, 0.118, 0.149, 1)
 button = Color(0.165, 0.224, 0.275, 1)

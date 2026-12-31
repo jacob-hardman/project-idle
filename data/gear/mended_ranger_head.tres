@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearBaseData" load_steps=2 format=3 uid="uid://j6awaee822tn"]
+
+[ext_resource type="Script" uid="uid://be1vh48j4frm8" path="res://data/gearItem/gear_base_data.gd" id="1_yc3hy"]
+
+[resource]
+script = ExtResource("1_yc3hy")
+id = &"mended_ranger_head"
+display_name = "Mended Ranger Mask"
+slot = 1
+rarity = 1
+weapon_stat = 6
+hero_id = &""
+drop_weight = 1.0
+set_id = &"mended_ranger"

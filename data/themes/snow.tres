@@ -8,6 +8,7 @@ id = &"snow"
 display_name = "Snowfall"
 sort_order = 3
 use_project_theme = false
+frame_style = 10
 bg_dark = Color(0.086, 0.125, 0.173, 1)
 panel = Color(0.133, 0.188, 0.259, 1)
 button = Color(0.212, 0.286, 0.373, 1)
