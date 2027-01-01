@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 enum Mode { STATS, SKILLS, PARTY, WORLD }
+enum BagTab { LOOT, THEMES }
 
 const VIEW_W := 320
 const ACTION_H := 144
@@ -25,8 +26,8 @@ const CURRENCIES := [
 	[&"bits", "res://assets/art/ui/bits.png", "BITS", false],
 	[&"keys", "res://assets/art/ui/dungeon-key.png", "DUNGEON KEYS", false],
 ]
-const CHEST_BTN_SIZE := Vector2(34, 26)    # taller chest buttons
-const CHEST_ICON_W := 16 
+const CHEST_BTN_SIZE := Vector2(34, 24)    # taller chest buttons
+const CHEST_ICON_W := 16
 const CURRENCY_TEXT_COLOR := Color("f4f4f4")      # theme text; try f5c66b for gold-tinted counts
 const CURRENCY_OUTLINE_COLOR := Color("1a1c2c")   # darkest palette color
 
@@ -101,6 +102,13 @@ const CURRENCY_OUTLINE_COLOR := Color("1a1c2c")   # darkest palette color
 @onready var world_title: Label = %WorldTitle
 @onready var stage_grid: GridContainer = %StageGrid
 
+@onready var bag_view: VBoxContainer = %BagView
+@onready var loot_tab: Button = %LootTab
+@onready var forge_tab: Button = %ForgeTab
+@onready var themes_tab: Button = %ThemesTab
+@onready var theme_scroll: ScrollContainer = %ThemeScroll
+@onready var _theme_row: HFlowContainer = %ThemeRow
+
 var mode: Mode = Mode.STATS
 var selected_skill: StringName = &"basic"
 var selected_id: StringName = &""
@@ -136,7 +144,6 @@ var BG_DARK := Color("1a1c2c")
 var BG_BUTTON := Color("333c57")
 var BG_HOVER := Color("41496b")
 var _skin: HudSkin
-var _theme_row: HFlowContainer
 
 var _portrait_frame: HudFrame
 var _tab_frame: HudFrame
@@ -176,6 +183,7 @@ func _ready() -> void:
 	remove_button.pressed.connect(func(): GameState.remove_from_party(_selected_hero_data()))
 	
 	_build_chapter_selector() 
+	_build_bag_tabs()
 	
 	set_mode(Mode.STATS)
 	
@@ -226,11 +234,7 @@ func _ready() -> void:
 	_skin = HudSkin.new()
 	add_child(_skin)
 	_skin.setup(self, panel)
-	_theme_row = HFlowContainer.new()
-	_theme_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_theme_row.add_theme_constant_override("h_separation", 3)
-	_theme_row.add_theme_constant_override("v_separation", 3)
-	world_view.add_child(_theme_row)
+	
 	GameState.hud_theme_changed.connect(_apply_hud_theme)
 	
 	_portrait_frame = HudFrame.new()
@@ -710,6 +714,32 @@ func _update_columns() -> void:
 		inventory_grid.columns = cols
 
 
+func _build_bag_tabs() -> void:
+	var group := ButtonGroup.new()
+	for b: Button in [loot_tab, themes_tab]:
+		b.toggle_mode = true
+		b.button_group = group
+		b.focus_mode = Control.FOCUS_NONE
+	forge_tab.focus_mode = Control.FOCUS_NONE   # no action yet
+	
+	loot_tab.pressed.connect(_show_bag_tab.bind(BagTab.LOOT))
+	themes_tab.pressed.connect(_show_bag_tab.bind(BagTab.THEMES))
+	
+	_theme_row.add_theme_constant_override("h_separation", 3)
+	_theme_row.add_theme_constant_override("v_separation", 3)
+	
+	loot_tab.set_pressed_no_signal(true)
+	_show_bag_tab(BagTab.LOOT)
+
+
+func _show_bag_tab(tab: BagTab) -> void:
+	_hide_detail()
+	inventory_scroll.visible = tab == BagTab.LOOT
+	theme_scroll.visible = tab == BagTab.THEMES
+	if tab == BagTab.LOOT:
+		_update_columns.call_deferred()
+
+
 func _build_currency_bar() -> void:
 	_clear(currency_bar)
 	_currency_slots.clear()
@@ -894,13 +924,16 @@ func _update_currency_bar() -> void:
 
 func set_mode(m: Mode) -> void:
 	mode = m
-	inventory_scroll.visible = m == Mode.STATS
+	
+	bag_view.visible = m == Mode.STATS
 	skill_scroll.visible = m == Mode.SKILLS
 	skill_list.visible = m == Mode.SKILLS
 	skill_view.visible = m == Mode.SKILLS
 	party_view.visible = m == Mode.PARTY
 	world_view.visible = m == Mode.WORLD
+	
 	_hide_detail()
+	
 	match m:
 		Mode.SKILLS: _refresh_skills()
 		Mode.PARTY: _refresh_party_view()
@@ -909,7 +942,7 @@ func set_mode(m: Mode) -> void:
 			_refresh_world_view()
 	
 	if _skin != null:
-		_skin.fade_in([inventory_scroll, skill_scroll, party_view, world_view])
+		_skin.fade_in([bag_view, skill_scroll, party_view, world_view])
 
 
 func _selected_hero_data() -> HeroData:
