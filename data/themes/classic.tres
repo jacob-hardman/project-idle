@@ -8,6 +8,7 @@ id = &"classic"
 display_name = "Classic"
 sort_order = 0
 use_project_theme = false
+frame_style = 0
 bg_dark = Color(0.046883, 0.0785028, 0.120907, 1)
 panel = Color(0.0622973, 0.114159, 0.138218, 1)
 button = Color(0.112339, 0.293198, 0.35307, 1)

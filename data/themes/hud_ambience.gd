@@ -66,6 +66,7 @@ const FISH_PALETTES := [
 	{"t": Color("d9a520"), "o": Color("ffd84a"), "w": Color("fff6c0"), "k": Color("15151c")},
 	{"t": Color("3a6fd0"), "o": Color("5aa0ff"), "w": Color("e2f4ff"), "k": Color("15151c")},
 ]
+const GEM := [Rect2(1, 0, 3, 1), Rect2(0, 1, 5, 1), Rect2(1, 2, 3, 1), Rect2(2, 3, 1, 1)]
 const PAW := [Rect2(0, 1, 1, 1), Rect2(2, 0, 1, 1), Rect2(4, 1, 1, 1), Rect2(1, 2, 3, 2)]
 const FLASH_TIME := 0.25
 
@@ -153,6 +154,20 @@ func _draw() -> void:
 				var rise := fposmod(_points[i].y * size.y - _time * (9.0 + i % 4 * 3.0), size.y)
 				var x := floorf(fposmod(i * 37.0, size.x) + sin(_time * 2.0 + i) * 2.0)
 				_draw_bubble(Vector2(x, floorf(rise)), c)
+		elif shape == HudThemeData.Shape.DIAMOND:
+			if i % 3 == 0:
+				for r: Rect2 in GEM:
+					draw_rect(Rect2(pos + r.position, r.size), c)
+				draw_rect(Rect2(pos + Vector2(1, 1), Vector2.ONE), Color.WHITE)
+			elif sin(_time * 3.0 + i * 2.1) > 0.5:   # glitter that winks in and out
+				draw_rect(Rect2(pos + Vector2(-1, 0), Vector2(3, 1)), c)
+				draw_rect(Rect2(pos + Vector2(0, -1), Vector2(1, 3)), c)
+		elif shape == HudThemeData.Shape.NIGHTMARE:
+			if i % 4 != 0:
+				draw_rect(Rect2(pos, Vector2(2, 2)), Color(0, 0, 0, 0.6))   # soot
+			elif fposmod(_time + i * 0.9, 5.0) > 0.3:   # eyes, with a blink
+				draw_rect(Rect2(pos, Vector2(2, 1)), c)
+				draw_rect(Rect2(pos + Vector2(5, 0), Vector2(2, 1)), c)
 		elif PATTERNS.has(shape):
 			for r: Rect2 in PATTERNS[shape]:
 				draw_rect(Rect2(pos + r.position, r.size), c)

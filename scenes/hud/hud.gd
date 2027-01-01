@@ -20,13 +20,13 @@ const RARITY_COLORS := [
 	Color("ff5a7a"),
 ]
 
-
 const CURRENCIES := [
 	# id, icon path, tooltip name, hide_if_zero
 	[&"bits", "res://assets/art/ui/bits.png", "BITS", false],
 	[&"keys", "res://assets/art/ui/dungeon-key.png", "DUNGEON KEYS", false],
 ]
-const CHEST_BTN_SIZE := Vector2(34, 20)
+const CHEST_BTN_SIZE := Vector2(34, 26)    # taller chest buttons
+const CHEST_ICON_W := 16 
 const CURRENCY_TEXT_COLOR := Color("f4f4f4")      # theme text; try f5c66b for gold-tinted counts
 const CURRENCY_OUTLINE_COLOR := Color("1a1c2c")   # darkest palette color
 
@@ -86,7 +86,6 @@ const CURRENCY_OUTLINE_COLOR := Color("1a1c2c")   # darkest palette color
 @onready var farm_button: Button = %FarmButton
 @onready var push_button: Button = %PushButton
 @onready var stage_progress: ProgressBar = %StageProgress
-
 
 @onready var party_view: VBoxContainer = %PartyView
 @onready var formation_row: HBoxContainer = %FormationRow
@@ -735,6 +734,8 @@ func _make_currency_slot(id: StringName, icon_path: String, title: String) -> Bu
 	b.custom_minimum_size = CHEST_BTN_SIZE   # or your wider size
 	b.icon = load(icon_path)
 	_setup_icon_button(b)
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.add_theme_constant_override("icon_max_width", CHEST_ICON_W)
 	_add_count_label(b)
 	
 	b.mouse_entered.connect(func():
@@ -748,6 +749,8 @@ func _make_chest_button(cd: ChestData) -> Button:
 	b.custom_minimum_size = CHEST_BTN_SIZE
 	b.icon = cd.icon
 	_setup_icon_button(b)
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.add_theme_constant_override("icon_max_width", CHEST_ICON_W)
 	b.pressed.connect(_on_chest_pressed.bind(cd.id))
 	_hook_hover(b, "%s\nCLICK TO OPEN" % cd.display_name.to_upper())
 	_add_count_label(b)

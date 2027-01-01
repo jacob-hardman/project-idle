@@ -23,6 +23,8 @@ const LOOKS := {
 	F.CAT: ["62434a", "e0a080", "ffd0a6", "fff5ee", 0.0],
 	F.WOLF: ["232f4a", "7486ad", "c4d6ff", "eef2ff", 16.0],
 	F.AQUARIUM: ["0e4a5c", "2fa4b8", "8ee8e0", "f0ffff", 0.0],
+	F.DIAMOND: ["2b4a66", "7fc8ee", "cdf2ff", "ffffff", 55.0],
+	F.NIGHTMARE: ["0b0308", "5a1020", "c21f3a", "ff5a6e", 0.0],
 }
 
 var style: HudThemeData.Frame = HudThemeData.Frame.NONE
@@ -90,6 +92,8 @@ func _draw() -> void:
 		F.CAT: _cat(w, h)
 		F.WOLF: _wolf(w, h)
 		F.AQUARIUM: _aquarium(w, h)
+		F.DIAMOND: _diamond(w, h)
+		F.NIGHTMARE: _nightmare(w, h)
 
 
 #region Theme decorations
@@ -266,6 +270,34 @@ func _fish(pos: Vector2, flip: bool) -> void:
 		for x in rows[y].length():
 			if colors.has(rows[y][x]):
 				_px(pos + Vector2(8 - x if flip else x, y), colors[rows[y][x]])
+
+
+func _diamond(w: float, h: float) -> void:
+	var gem := ["..eeeee..", ".ewwllle.", "ewllllsse", ".elllsse.", "..elsse..", "...ese...", "....e...."]
+	_art(Vector2(floorf(w / 2) - 4, 1), gem)
+	var small := ["..e..", ".ewe.", "ewlse", ".ese.", "..e.."]
+	for c: Vector2 in [Vector2(1, 1), Vector2(w - 6, 1), Vector2(1, h - 6), Vector2(w - 6, h - 6)]:
+		_art(c, small)
+	var spots := [Vector2(9, 8), Vector2(w - 10, h - 12), Vector2(6, h - 18), Vector2(w - 7, 14)]
+	var lit: int = int(_time * 2.0) % spots.size()
+	_sparkle(spots[lit], 2)   # one glint at a time
+
+
+func _nightmare(w: float, h: float) -> void:
+	for x: float in [2.0, w - 3.0]:
+		var side := 1.0 if x < w / 2.0 else -1.0
+		for y in range(2, int(h) - 2):   # creeping thorn vines
+			var bend := roundf(sin(y * 0.35 + _time * 1.5))
+			_px(Vector2(x + bend, y), _line)
+			if y % 7 == 3:
+				_px(Vector2(x + bend + side, y), _light)
+				_px(Vector2(x + bend + side * 2.0, y - 1), _light)
+	for i in 6:   # slow drips from the top
+		var length := 2.0 + floorf(3.0 * (0.5 + 0.5 * sin(_time + i * 1.9)))
+		draw_rect(Rect2(8.0 + i * floorf((w - 18.0) / 5.0), 2, 2, length), _line)
+	if fposmod(_time, 4.5) > 0.25:   # two eyes that blink
+		for eye_x: float in [6.0, w - 14.0]:
+			_art(Vector2(eye_x, h - 7), ["ll....ll", "lw....wl"])
 #endregion
 
 
