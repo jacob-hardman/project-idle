@@ -1,41 +1,42 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3 uid="uid://c5rh3rqcpd2th"]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3 uid="uid://c5rh3rqcpd2th"]
 
+[ext_resource type="PackedScene" uid="uid://8bgrqsy1bu55" path="res://scenes/projectile/warlock-bolt.tscn" id="1_6p5av"]
 [ext_resource type="Script" uid="uid://dviywmo1xcsc1" path="res://data/enemies/enemy_data.gd" id="1_otyqu"]
-[ext_resource type="Texture2D" uid="uid://djdvevj7ft8gu" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack1.png" id="2_6p5av"]
-[ext_resource type="Texture2D" uid="uid://ceol2gi5l5sx7" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack2.png" id="3_ryf53"]
-[ext_resource type="Texture2D" uid="uid://urdm7g0ytn3r" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack3.png" id="4_kwldj"]
-[ext_resource type="Texture2D" uid="uid://d2oosdu0mifux" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack4.png" id="5_pqp48"]
-[ext_resource type="Texture2D" uid="uid://ug4ludjsgq8e" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack5.png" id="6_1rguf"]
-[ext_resource type="Texture2D" uid="uid://bb0rqrvhng0o7" path="res://assets/art/sprites/enemies/goblin/attack/goblin-attack6.png" id="7_12j5w"]
-[ext_resource type="Texture2D" uid="uid://catn12t6mr3ui" path="res://assets/art/sprites/enemies/goblin/idle/goblin-idle1.png" id="8_ur4pe"]
-[ext_resource type="Texture2D" uid="uid://b76erkw7ato7u" path="res://assets/art/sprites/enemies/goblin/idle/goblin-idle2.png" id="9_blutd"]
-[ext_resource type="Texture2D" uid="uid://dcq1uhf371mv6" path="res://assets/art/sprites/enemies/goblin/run/goblin-run1.png" id="10_arijr"]
-[ext_resource type="Texture2D" uid="uid://csufa1v5flq4q" path="res://assets/art/sprites/enemies/goblin/run/goblin-run2.png" id="11_nfqbo"]
-[ext_resource type="Texture2D" uid="uid://cd4so3ks1vkvm" path="res://assets/art/sprites/enemies/goblin/run/goblin-run3.png" id="12_8rpxv"]
-[ext_resource type="Texture2D" uid="uid://bd5714nluwcby" path="res://assets/art/sprites/enemies/goblin/run/goblin-run4.png" id="13_u8xu2"]
-[ext_resource type="Texture2D" uid="uid://rvn5lvl4jcqq" path="res://assets/art/sprites/enemies/goblin/run/goblin-run5.png" id="14_oejq8"]
-[ext_resource type="Texture2D" uid="uid://ce1p3cl7us25i" path="res://assets/art/sprites/enemies/goblin/run/goblin-run6.png" id="15_p1lfp"]
+[ext_resource type="Texture2D" uid="uid://dckmbakl2hjyg" path="res://assets/art/sprites/enemies/goblinWarlock/attack/goblin-warlock-attack1.png" id="2_otyqu"]
+[ext_resource type="Texture2D" uid="uid://c1oeo213uunn2" path="res://assets/art/sprites/enemies/goblinWarlock/attack/goblin-warlock-attack2.png" id="3_6p5av"]
+[ext_resource type="Texture2D" uid="uid://nuj08vw0763u" path="res://assets/art/sprites/enemies/goblinWarlock/attack/goblin-warlock-attack3.png" id="4_ryf53"]
+[ext_resource type="Texture2D" uid="uid://clyx1ck5tj0wj" path="res://assets/art/sprites/enemies/goblinWarlock/attack/goblin-warlock-attack4.png" id="5_kwldj"]
+[ext_resource type="Texture2D" uid="uid://besrm1fxwlxgd" path="res://assets/art/sprites/enemies/goblinWarlock/attack/goblin-warlock-attack5.png" id="6_pqp48"]
+[ext_resource type="Texture2D" uid="uid://dluoekbop105d" path="res://assets/art/sprites/enemies/goblinWarlock/attack/goblin-warlock-attack6.png" id="7_1rguf"]
+[ext_resource type="Texture2D" uid="uid://clrqlenic78v8" path="res://assets/art/sprites/enemies/goblinWarlock/idle/goblin-warlock1.png" id="8_12j5w"]
+[ext_resource type="Texture2D" uid="uid://c557j3j23gmx7" path="res://assets/art/sprites/enemies/goblinWarlock/idle/goblin-warlock2.png" id="9_ur4pe"]
+[ext_resource type="Texture2D" uid="uid://co51m3olpcgj2" path="res://assets/art/sprites/enemies/goblinWarlock/run/goblin-warlock-run1.png" id="10_blutd"]
+[ext_resource type="Texture2D" uid="uid://csf1eul5t68qy" path="res://assets/art/sprites/enemies/goblinWarlock/run/goblin-warlock-run2.png" id="11_arijr"]
+[ext_resource type="Texture2D" uid="uid://6jjfvivykawg" path="res://assets/art/sprites/enemies/goblinWarlock/run/goblin-warlock-run3.png" id="12_nfqbo"]
+[ext_resource type="Texture2D" uid="uid://doh63s7poj1y0" path="res://assets/art/sprites/enemies/goblinWarlock/run/goblin-warlock-run4.png" id="13_8rpxv"]
+[ext_resource type="Texture2D" uid="uid://16rush73rk56" path="res://assets/art/sprites/enemies/goblinWarlock/run/goblin-warlock-run5.png" id="14_u8xu2"]
+[ext_resource type="Texture2D" uid="uid://bhse66vxu83e3" path="res://assets/art/sprites/enemies/goblinWarlock/run/goblin-warlock-run6.png" id="15_oejq8"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_30ekc"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_6p5av")
+"texture": ExtResource("2_otyqu")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_ryf53")
+"texture": ExtResource("3_6p5av")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_kwldj")
+"texture": ExtResource("4_ryf53")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_pqp48")
+"texture": ExtResource("5_kwldj")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_1rguf")
+"texture": ExtResource("6_pqp48")
 }, {
 "duration": 1.0,
-"texture": ExtResource("7_12j5w")
+"texture": ExtResource("7_1rguf")
 }],
 "loop": true,
 "name": &"attack",
@@ -43,10 +44,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_ur4pe")
+"texture": ExtResource("8_12j5w")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_blutd")
+"texture": ExtResource("9_ur4pe")
 }],
 "loop": true,
 "name": &"death",
@@ -54,10 +55,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_ur4pe")
+"texture": ExtResource("8_12j5w")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_blutd")
+"texture": ExtResource("9_ur4pe")
 }],
 "loop": true,
 "name": &"default",
@@ -65,10 +66,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("8_ur4pe")
+"texture": ExtResource("8_12j5w")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_blutd")
+"texture": ExtResource("9_ur4pe")
 }],
 "loop": true,
 "name": &"idle",
@@ -76,22 +77,22 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("10_arijr")
+"texture": ExtResource("10_blutd")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_nfqbo")
+"texture": ExtResource("11_arijr")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_8rpxv")
+"texture": ExtResource("12_nfqbo")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_u8xu2")
+"texture": ExtResource("13_8rpxv")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_oejq8")
+"texture": ExtResource("14_u8xu2")
 }, {
 "duration": 1.0,
-"texture": ExtResource("15_p1lfp")
+"texture": ExtResource("15_oejq8")
 }],
 "loop": true,
 "name": &"run",
@@ -104,13 +105,13 @@ id = &"goblin-warlock"
 display_name = "Goblin Warlock"
 sprite_frames = SubResource("SpriteFrames_30ekc")
 faces_right = true
-attack_range = 60.0
+attack_range = 130.0
 attack_cooldown = 1.5
-move_speed = 30.0
-is_ranged = false
+move_speed = 60.0
+is_ranged = true
 stop_distance = 40.0
 body_radius = 16.0
-hit_frame = 3
+hit_frame = 5
 queue_gap = 10.0
 random_target = false
 reward = 5.0
@@ -125,6 +126,7 @@ effect_chance = 0.1
 strength = 0.0
 intelligence = 0.0
 agility = 0.0
+projectile_scene = ExtResource("1_6p5av")
 projectile_speed = 260.0
-muzzle_offset = Vector2(10, -20)
+muzzle_offset = Vector2(16, 0)
 metadata/_custom_type_script = "uid://dviywmo1xcsc1"

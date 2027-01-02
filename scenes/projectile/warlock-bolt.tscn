@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3 uid="uid://8bgrqsy1bu55"]
+
+[ext_resource type="Script" uid="uid://buxcx4hd5lrqo" path="res://scenes/projectile/projectile.gd" id="1_508vw"]
+[ext_resource type="Texture2D" uid="uid://dqsil1ppi3i6l" path="res://assets/art/sprites/enemies/goblinWarlock/shadow-bolt.png" id="2_508vw"]
+
+[sub_resource type="Gradient" id="Gradient_bolt"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.658824, 0.792157, 0.345098, 1, 0.25098, 0.152941, 0.317647, 1, 0.25098, 0.152941, 0.317647, 0)
+
+[node name="Projectile" type="Node2D"]
+script = ExtResource("1_508vw")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_508vw")
+
+[node name="Trail" type="CPUParticles2D" parent="."]
+show_behind_parent = true
+amount = 24
+lifetime = 0.35
+emission_shape = 1
+emission_sphere_radius = 4.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 14.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_bolt")
+
+[node name="CastBurst" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 16
+lifetime = 0.3
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 25.0
+initial_velocity_max = 55.0
+scale_amount_max = 2.0
+color_ramp = SubResource("Gradient_bolt")
